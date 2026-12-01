@@ -713,9 +713,9 @@ body input[type=file]:focus-visible{outline:2px solid var(--accent);outline-offs
 <meta name="apple-mobile-web-app-title" content="Magic Planner">
 <link rel="apple-touch-icon" href="icon-192.svg">
 
-<link rel="stylesheet" href="./cabinet.css?planner-build=8">
+<link rel="stylesheet" href="./cabinet.css?planner-build=9">
 </head>
-<body data-planner-build="8" data-theme="emerald" data-device="auto">
+<body data-planner-build="9" data-theme="emerald" data-device="auto">
 <div class="app">
   <div class="planner-masthead">
     <button id="cabinetHome" class="brand-button" type="button"><span aria-hidden="true">✦</span> Magic Planner</button>
@@ -778,6 +778,7 @@ body input[type=file]:focus-visible{outline:2px solid var(--accent);outline-offs
       <article class="card cabinet-card"><div class="cabinet-card-heading"><h2>Моё развитие</h2><button class="cabinet-link" data-cabinet-target="month" type="button">Месяц ›</button></div><div id="cabinetDevelopment"></div></article>
     </div>
     <div class="cabinet-shortcuts">
+      <button class="card cabinet-shortcut" data-cabinet-target="students" type="button"><span aria-hidden="true">▦</span><strong>Баланс учеников</strong><span aria-hidden="true">›</span></button>
       <button class="card cabinet-shortcut" data-cabinet-target="helper" type="button"><span aria-hidden="true">▤</span><strong>Помощник по выплатам</strong><span aria-hidden="true">›</span></button>
       <button class="card cabinet-shortcut" data-cabinet-target="savings52" type="button"><span aria-hidden="true">◎</span><strong>Копилки и ОФЗ</strong><span aria-hidden="true">›</span></button>
       <button class="card cabinet-shortcut" data-cabinet-target="body" type="button"><span aria-hidden="true">✧</span><strong>Тело</strong><span aria-hidden="true">›</span></button>
@@ -789,6 +790,28 @@ body input[type=file]:focus-visible{outline:2px solid var(--accent);outline-offs
       <div id="monthPeriodSlot"></div>
     </div>
     <div id="monthViewPlansSlot"></div>
+  </section>
+  <section id="studentBalancePanel" hidden>
+    <div class="row-between student-balance-heading">
+      <p class="small" id="studentBalancePeriod"></p>
+      <button class="btn secondary" id="studentBalanceRefresh" type="button">Обновить</button>
+    </div>
+    <p id="studentBalanceStatus" class="small" role="status"></p>
+    <div id="studentBalanceTable" class="scrollbox" hidden>
+      <table class="student-balance-table">
+        <thead><tr><th scope="col">Ученик</th><th scope="col">Цена урока</th><th scope="col">Осталось уроков</th><th scope="col"><span class="student-balance-sr">Действия</span></th></tr></thead>
+        <tbody id="studentBalanceRows"></tbody>
+      </table>
+    </div>
+    <details id="studentBalanceSetup">
+      <summary>Подключить ученика</summary>
+      <form class="month-plan-form" id="studentBalanceForm">
+        <label>Личная ссылка из «Учёта оплаты»<input class="text-input" name="link" type="password" autocomplete="off" spellcheck="false" required maxlength="600" placeholder="Вставь ссылку ученика"></label>
+        <p class="small">Достаточно подключить один раз в этом браузере. При открытии окна баланс обновляется из журнала.</p>
+        <p class="small" id="studentBalanceFormStatus" role="status"></p>
+        <button class="btn" type="submit">Подключить</button>
+      </form>
+    </details>
   </section>
   <section id="molvaBoard" hidden>
     <div class="molva-board-heading"><button class="btn" type="button" id="molvaAdd">+ Карточка</button></div>
@@ -924,6 +947,7 @@ body input[type=file]:focus-visible{outline:2px solid var(--accent);outline-offs
     <div class="card">
       <div class="section-title">
         <div><h2>💰 Казна</h2><div class="sub">Зарплата, обязательные платежи и мои копилки</div></div>
+        <button id="treasuryStudentBalance" class="btn secondary" type="button">Баланс учеников</button>
       </div>
       <div class="treasury-tabs">
         <button class="btn" data-treasury-tab="overview">Обзор</button>
@@ -1153,7 +1177,7 @@ body input[type=file]:focus-visible{outline:2px solid var(--accent);outline-offs
 <p class="small" id="paymentExpenseMessage" role="status"></p><div class="week-transfer-actions"><button id="paymentExpenseSkip" type="button" class="btn ghost">Уже записано / пропустить</button><button type="submit" class="btn">Записать расход</button></div></form></dialog>
 <div id="toast" class="toast">Сохранено</div><div id="undoBar" class="undo-bar" hidden><span id="undoMessage"></span><button id="undoDelete" class="btn secondary">Отменить удаление</button><button id="dismissUndo" class="icon-btn" aria-label="Закрыть">×</button></div>
 
-<script src="./cabinet.js?planner-build=8"></script>
+<script src="./cabinet.js?planner-build=9"></script>
 <script>
 const KEY='yuliaPlannerV3';
 const OLDKEY='yuliaPlannerV2';
@@ -3465,6 +3489,7 @@ onAuthStateChanged(auth, async (user)=>{
   if(unsubscribeDoc){unsubscribeDoc();unsubscribeDoc=null;}
   clearTimeout(saveTimer);saveTimer=null;deferredRemote=null;
   currentUser=user||null;
+  setStudentJournalAccount(user?.uid||'');
 
   if(!user){
     overlay.classList.remove('hidden');

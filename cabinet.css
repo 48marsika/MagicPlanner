@@ -1,4 +1,4 @@
-/* Magic Planner build: 8 */
+/* Magic Planner build: 9 */
 body[data-theme="emerald"] {
   color-scheme: light;
   --text: #192834;
@@ -277,3 +277,19 @@ button.cabinet-metric {
 @media (max-width:390px) {
   #cabinet .molva-preview button { white-space:normal;flex-shrink:1 }
 }
+
+.student-balance-heading { margin-bottom:8px }
+#studentBalanceStatus { margin:8px 0 }
+.student-balance-table { width:100%;border-spacing:0;font-size:13px }
+.student-balance-table th,.student-balance-table td { padding:8px;text-align:left;border-bottom:1px solid var(--line);overflow-wrap:anywhere }
+.student-balance-table thead th { background:var(--theme-soft) }
+.student-balance-table tbody tr:last-child>* { border-bottom:0 }
+.student-balance-table small { display:block;color:var(--muted);font-weight:400 }
+.student-balance-low { color:var(--accent);font-weight:800 }
+.student-balance-table .btn { padding:4px 8px }
+#studentBalanceSetup { margin-top:14px }
+#studentBalanceSetup summary { color:var(--accent);cursor:pointer;font-weight:650 }
+#studentBalanceForm { margin-top:10px }
+#studentBalanceForm p { margin:0 }
+#studentBalanceFormStatus:empty { display:none }
+.student-balance-sr { position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap }

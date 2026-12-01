@@ -1,4 +1,4 @@
-/* Magic Planner build: 8 */
+/* Magic Planner build: 9 */
 /* Dashboard and the shared monthly plans table. */
 let cabinetPeriod;
 let cabinetDate;
@@ -215,7 +215,7 @@ function openCabinetShortcut(target) {
     }
     return;
   }
-  if (['helper','savings52','body','molva'].includes(target)) {
+  if (['helper','savings52','body','molva','students'].includes(target)) {
     openCabinetFloating(target);
     return;
   }
@@ -237,7 +237,8 @@ function openCabinetFloating(target) {
     helper:['salaryPaymentHelper','Помощник по выплатам'],
     savings52:['savings52','Копилки и ОФЗ'],
     body:['body','Тело'],
-    molva:['molvaBoard','Доска «Молва»']
+    molva:['molvaBoard','Доска «Молва»'],
+    students:['studentBalancePanel','Баланс учеников']
   };
   const [id, title] = sections[target];
   const dialog = cabinetElement('cabinetFloating');
@@ -269,6 +270,7 @@ function openCabinetFloating(target) {
     }
   }, {once:true});
   dialog.showModal();
+  if (target === 'students') openStudentBalance();
 }
 
 function editMonthPlan(index) {
@@ -327,6 +329,7 @@ function initializeCabinet() {
   cabinetElement('plannerNavSlot').append(document.querySelector('.tabbar'));
   initializeCabinetExpense();
   initializeMolvaBoard();
+  initializeStudentBalance();
   cabinetElement('cabinetHome').onclick = () => openPlannerView('cabinet');
   cabinetElement('cabinetTheme').onclick = () => {
     state.settings.appearance = state.settings.appearance === 'graphite' ? 'emerald' : 'graphite';
@@ -562,5 +565,216 @@ function initializeMolvaBoard() {
   host.ondragend = () => {
     draggedMolvaId = null;
     highlightColumn(null);
+  };
+}
+
+/* The student journal publishes encrypted records. Each personal link provides
+   access to one record and is kept out of the planner's cloud state and backups. */
+const studentBalanceLinksKey = 'magic-planner:student-journal-links';
+const studentJournal = new URL('https://48marsika.github.io/student-lessons/');
+const studentBalanceNumber = new Intl.NumberFormat('ru-RU', {maximumFractionDigits:2});
+let studentJournalAccount = '';
+let studentBalanceBusy = false;
+let studentBalanceRows = [];
+
+function journalLinkParts(value) {
+  try {
+    const url = new URL(value.trim());
+    if (url.origin !== studentJournal.origin || url.pathname !== new URL('student.html',studentJournal).pathname || url.username || url.password) return null;
+    const id = url.searchParams.get('u');
+    const key = new URLSearchParams(url.hash.slice(1)).get('k');
+    if (!/^[a-f0-9]{32}$/.test(id || '') || !/^[A-Za-z0-9_-]{86}$/.test(key || '')) return null;
+    return {id,key};
+  } catch {
+    return null;
+  }
+}
+function journalBytes(encoded) {
+  if (!/^[A-Za-z0-9_-]+$/.test(encoded || '')) throw new Error('Invalid record');
+  const standard = encoded.replace(/-/g,'+').replace(/_/g,'/');
+  return Uint8Array.from(atob(standard + '='.repeat((4-standard.length%4)%4)), char=>char.charCodeAt(0));
+}
+async function loadJournalBundle() {
+  const url = new URL('data/records.json',studentJournal);
+  url.searchParams.set('t',Date.now());
+  const response = await fetch(url,{cache:'no-store',credentials:'omit',signal:AbortSignal.timeout(15000)});
+  if (!response.ok) throw new Error('Journal unavailable');
+  const bundle = await response.json();
+  if (bundle.schema !== 1 || !bundle.records) throw new Error('Unknown journal format');
+  return bundle.records;
+}
+async function readJournalStudent(records,{id,key}) {
+  const record = records[id];
+  if (record?.v !== 1) throw new Error('Record unavailable');
+  const secret = journalBytes(key);
+  const iv = journalBytes(record.iv);
+  const ciphertext = journalBytes(record.ct);
+  const mac = journalBytes(record.mac);
+  if (secret.length !== 64 || iv.length !== 16 || mac.length !== 32) throw new Error('Invalid record');
+  const prefix = new TextEncoder().encode('lessons-v1:' + id);
+  const signed = new Uint8Array(prefix.length + iv.length + ciphertext.length);
+  signed.set(prefix);signed.set(iv,prefix.length);signed.set(ciphertext,prefix.length+iv.length);
+  const macKey = await crypto.subtle.importKey('raw',secret.slice(32),{name:'HMAC',hash:'SHA-256'},false,['verify']);
+  if (!await crypto.subtle.verify('HMAC',macKey,mac,signed)) throw new Error('Invalid journal link');
+  const aesKey = await crypto.subtle.importKey('raw',secret.slice(0,32),'AES-CBC',false,['decrypt']);
+  const plain = await crypto.subtle.decrypt({name:'AES-CBC',iv},aesKey,ciphertext);
+  const student = JSON.parse(new TextDecoder().decode(plain));
+  if (!Array.isArray(student.months)) throw new Error('Invalid journal data');
+  return student;
+}
+function journalLessonsRemaining(months,period) {
+  const records = new Map();
+  for (const month of months) {
+    if (/^\d{4}-(0[1-9]|1[0-2])$/.test(month.ym) && month.ym <= period && !records.has(month.ym)) records.set(month.ym,month);
+  }
+  let remaining = null;
+  for (const {subscription,dates} of records.values()) {
+    if (subscription !== null && subscription !== undefined && subscription !== '' && Number.isFinite(Number(subscription))) remaining = (remaining ?? 0) + Number(subscription);
+    const completed = new Set(dates || []).size;
+    if (completed) remaining = (remaining ?? 0) - completed;
+  }
+  return remaining;
+}
+function setStudentJournalAccount(uid) {
+  if (studentJournalAccount === uid) return;
+  if (cabinetElement('cabinetFloatingContent')?.contains(cabinetElement('studentBalancePanel'))) cabinetElement('cabinetFloating').close();
+  studentJournalAccount = uid;
+  studentBalanceRows = [];
+  if (cabinetElement('studentBalanceForm')) {
+    renderStudentBalance([]);
+    setStudentBalanceBusy(false);
+  }
+}
+function studentBalanceStorageKey() {
+  return studentBalanceLinksKey + ':' + studentJournalAccount;
+}
+function readStudentBalanceLinks() {
+  if (!studentJournalAccount) return [];
+  try {
+    const links = JSON.parse(localStorage.getItem(studentBalanceStorageKey()) || '[]');
+    return Array.isArray(links) ? links.filter(link=>link && /^[a-f0-9]{32}$/.test(link.id) && /^[A-Za-z0-9_-]{86}$/.test(link.key)) : [];
+  } catch {
+    return [];
+  }
+}
+function renderStudentBalance(links,period=monthlyFocusPeriod()) {
+  cabinetElement('studentBalancePeriod').textContent = period.label;
+  cabinetElement('studentBalanceTable').hidden = !links.length;
+  const rows = new Map(studentBalanceRows.map(row=>[row.id,row]));
+  cabinetElement('studentBalanceRows').innerHTML = links.map(({id},index)=>{
+    const row = rows.get(id);
+    const student = row?.student;
+    const name = student?.name || 'Ученик ' + (index + 1);
+    const price = student?.price;
+    const amount = price !== '' && price != null && Number.isFinite(Number(price)) ? studentBalanceNumber.format(Number(price))+' ₽' : '—';
+    const remaining = student ? journalLessonsRemaining(student.months,period.key) : null;
+    return `<tr><th scope="row">${esc(name)}${row?.failed ? '<small>Ссылка недоступна</small>' : ''}</th>
+      <td>${amount}</td><td${remaining !== null && remaining <= 0 ? ' class="student-balance-low"' : ''}>${remaining === null ? '—' : studentBalanceNumber.format(remaining)}</td>
+      <td><button class="btn ghost" type="button" data-student-disconnect="${index}" aria-label="${esc('Отключить: '+name)}" title="Отключить">×</button></td></tr>`;
+  }).join('');
+}
+function setStudentBalanceBusy(busy) {
+  studentBalanceBusy = busy;
+  cabinetElement('studentBalanceRefresh').disabled = busy || !readStudentBalanceLinks().length;
+  cabinetElement('studentBalanceForm').querySelector('[type=submit]').disabled = busy || !studentJournalAccount;
+  document.querySelectorAll('[data-student-disconnect]').forEach(button=>button.disabled=busy);
+}
+async function refreshStudentBalance() {
+  if (studentBalanceBusy) return;
+  const status = cabinetElement('studentBalanceStatus');
+  const account = studentJournalAccount;
+  const links = readStudentBalanceLinks();
+  renderStudentBalance(links);
+  if (!links.length) {
+    status.textContent = account ? 'Подключи первую личную ссылку, чтобы увидеть баланс.' : 'Войди в планнер, чтобы подключить журнал.';
+    setStudentBalanceBusy(false);
+    return;
+  }
+  setStudentBalanceBusy(true);
+  status.textContent = 'Обновляю данные из журнала…';
+  try {
+    const records = await loadJournalBundle();
+    const rows = await Promise.all(links.map(async link=>{
+      try { return {id:link.id,student:await readJournalStudent(records,link)}; }
+      catch { return {id:link.id,failed:true}; }
+    }));
+    if (account !== studentJournalAccount) return;
+    studentBalanceRows = rows;
+    status.textContent = studentBalanceRows.some(row=>row.failed)
+      ? 'Часть записей недоступна. При необходимости подключи актуальную ссылку.'
+      : 'Данные из «Учёта оплаты» обновлены.';
+  } catch {
+    if (account !== studentJournalAccount) return;
+    status.textContent = studentBalanceRows.length
+      ? 'Журнал недоступен. Показаны данные последней загрузки.'
+      : 'Журнал недоступен. Попробуй обновить ещё раз.';
+  } finally {
+    if (account === studentJournalAccount) {
+      renderStudentBalance(links);
+      setStudentBalanceBusy(false);
+    }
+  }
+}
+function openStudentBalance() {
+  cabinetElement('studentBalanceSetup').open = !readStudentBalanceLinks().length;
+  void refreshStudentBalance();
+}
+function initializeStudentBalance() {
+  const form = cabinetElement('studentBalanceForm');
+  if (!form) return;
+  const input = form.elements.namedItem('link');
+  const status = cabinetElement('studentBalanceFormStatus');
+  cabinetElement('treasuryStudentBalance').onclick = () => openCabinetFloating('students');
+  cabinetElement('studentBalanceRefresh').onclick = refreshStudentBalance;
+  cabinetElement('cabinetFloating').addEventListener('close',()=>{
+    input.value = '';
+    status.textContent = '';
+  });
+  form.onsubmit = async event=>{
+    event.preventDefault();
+    if (studentBalanceBusy || !studentJournalAccount) return;
+    const account = studentJournalAccount;
+    const link = journalLinkParts(input.value);
+    if (!link) {
+      status.textContent = 'Вставь полную личную ссылку ученика из «Учёта оплаты».';
+      return;
+    }
+    const links = readStudentBalanceLinks();
+    if (links.some(saved=>saved.id===link.id && saved.key===link.key)) {
+      input.value = '';
+      status.textContent = 'Эта ссылка уже подключена.';
+      return;
+    }
+    setStudentBalanceBusy(true);
+    status.textContent = 'Проверяю ссылку…';
+    try {
+      const records = await loadJournalBundle();
+      const student = await readJournalStudent(records,link);
+      if (account !== studentJournalAccount) return;
+      const next = [...links.filter(saved=>saved.id!==link.id),link];
+      localStorage.setItem(studentBalanceStorageKey(),JSON.stringify(next));
+      studentBalanceRows = [...studentBalanceRows.filter(row=>row.id!==link.id),{id:link.id,student}];
+      input.value = '';
+      status.textContent = 'Ученик подключён.';
+      cabinetElement('studentBalanceStatus').textContent = '';
+      renderStudentBalance(next);
+    } catch {
+      if (account === studentJournalAccount) status.textContent = 'Не удалось подключить. Проверь личную ссылку и доступ к журналу.';
+    } finally {
+      if (account === studentJournalAccount) setStudentBalanceBusy(false);
+    }
+  };
+  cabinetElement('studentBalanceRows').onclick = event=>{
+    const button = event.target.closest('[data-student-disconnect]');
+    if (!button || studentBalanceBusy) return;
+    const links = readStudentBalanceLinks();
+    const [removed] = links.splice(Number(button.dataset.studentDisconnect),1);
+    if (!removed) return;
+    localStorage.setItem(studentBalanceStorageKey(),JSON.stringify(links));
+    studentBalanceRows = studentBalanceRows.filter(row=>row.id!==removed.id);
+    status.textContent = 'Ссылка отключена в этом браузере.';
+    renderStudentBalance(links);
+    setStudentBalanceBusy(false);
+    if (!links.length) cabinetElement('studentBalanceSetup').open = true;
   };
 }
