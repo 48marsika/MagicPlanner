@@ -1,4 +1,4 @@
-/* Magic Planner build: 10 */
+/* Magic Planner build: 11 */
 body[data-theme="emerald"] {
   color-scheme: light;
   --text: #192834;
@@ -300,9 +300,16 @@ button.cabinet-metric {
 .cabinet-pot-chart { min-width:0;padding:8px;border:1px solid var(--line);border-radius:13px;background:var(--panel-strong) }
 .cabinet-pot-chart h3 { margin:0 0 5px;font-size:13px;overflow-wrap:anywhere }
 .cabinet-pot-chart h3 span { color:var(--muted);font-size:10px;font-weight:400 }
-.cabinet-pot-goal { display:flex;align-items:center;gap:6px;font-size:13px;line-height:1.2;overflow-wrap:anywhere }
-.cabinet-pot-goal small { display:block;margin-top:2px;color:var(--muted);font-size:10px }
-.cabinet-pot-ring { flex:none;width:38px;aspect-ratio:1;border-radius:50%;display:grid;place-items:center;background:conic-gradient(var(--accent) var(--pot-percent),var(--theme-soft) 0) }
-.cabinet-pot-ring span { display:grid;width:29px;aspect-ratio:1;place-items:center;border-radius:50%;background:var(--panel-strong);font-size:9px;font-weight:700 }
-.cabinet-pot-trend { display:block;width:100%;height:33px;margin-top:3px;overflow:visible }
-.cabinet-pot-months { display:flex;justify-content:space-between;color:var(--muted);font-size:10px }
+.cabinet-pot-breakdown { display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);align-items:center;gap:8px }
+.cabinet-pot-donut { max-width:110px;background:conic-gradient(var(--accent) var(--pot-percent),var(--pot-remaining) var(--pot-percent) 100%) }
+.cabinet-pot-breakdown { --pot-remaining:color-mix(in srgb,var(--accent) 32%,var(--panel-strong)) }
+.cabinet-pot-donut strong { background:var(--panel-strong);font-size:clamp(12px,1.55vw,18px) }
+.cabinet-pot-legend { margin:0;padding:0;list-style:none;font-size:12px;line-height:1.2 }
+.cabinet-pot-legend li { display:grid;grid-template-columns:auto minmax(0,1fr);align-items:start;gap:2px 5px;padding:4px 0;overflow-wrap:anywhere }
+.cabinet-pot-legend i { width:8px;height:8px;border-radius:3px;margin-top:3px;background:var(--accent) }
+.cabinet-pot-legend li:nth-child(2) i { background:var(--pot-remaining) }
+.cabinet-pot-legend strong { grid-column:2 }
+@media (max-width:460px),(min-width:761px) and (max-width:900px) {
+  .cabinet-pot-breakdown { grid-template-columns:1fr }
+  .cabinet-pot-donut { max-width:90px }
+}

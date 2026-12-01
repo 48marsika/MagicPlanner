@@ -1,4 +1,4 @@
-/* Magic Planner build: 10 */
+/* Magic Planner build: 11 */
 /* Dashboard and the shared monthly plans table. */
 let cabinetPeriod;
 let cabinetDate;
@@ -9,7 +9,6 @@ const monthPlanDays = period => {
   const firstNextMonth = shiftMandatoryMonth(period, 1);
   return Number(shiftPlannerDate(firstNextMonth + '-01', -1).slice(-2));
 };
-const cabinetShortMonth = new Intl.DateTimeFormat('ru-RU', {month:'short', timeZone:'UTC'});
 const cabinetPercent = new Intl.NumberFormat('ru-RU', {maximumFractionDigits:1});
 
 const cabinetSavingsLimit = 4;
@@ -18,25 +17,21 @@ function cabinetSavings(period) {
   const {pots, history} = state.savings52;
   const activeIds = new Set(pots.map(pot => pot.id));
   const activeAndArchived = new Map([...pots, ...history.filter(pot => !activeIds.has(pot.id))].map(pot => [pot.id,pot]));
-  const keys = Array.from({length:6}, (_, i) => shiftMandatoryMonth(period,i - 5));
   const includeUndated = period === localPlannerDate().slice(0,7);
   const charts = [...activeAndArchived.values()].map(pot => {
-    const deposits = new Map();
-    let beforeChart = 0;
-    let undated = 0;
+    let saved = 0;
+    let currentContribution = 0;
     for (const cell of pot.cells) {
       if (!cell.done) continue;
       const key = String(cell.paidDate || '').slice(0,7);
-      if (!cabinetDatedDeposit.test(key)) undated += cell.amountCents;
-      else if (key < keys[0]) beforeChart += cell.amountCents;
-      else if (key <= period) deposits.set(key,(deposits.get(key) || 0) + cell.amountCents);
+      if (cabinetDatedDeposit.test(key)) {
+        if (key <= period) saved += cell.amountCents;
+        if (key === period) currentContribution += cell.amountCents;
+      } else if (includeUndated) saved += cell.amountCents;
     }
-    let dated = beforeChart;
-    const points = keys.map(key => ({key, amount:dated += deposits.get(key) || 0}));
     return {
       id:pot.id, name:pot.name || 'Копилка', target:pot.targetCents,
-      archived:!activeIds.has(pot.id), points,
-      saved:dated + (includeUndated ? undated : 0), currentContribution:deposits.get(period) || 0
+      archived:!activeIds.has(pot.id), saved, currentContribution
     };
   });
   return {
@@ -72,28 +67,19 @@ function renderCabinetMetrics(finance, savings) {
 }
 
 function cabinetPotChart(chart) {
-  const ratio = chart.target > 0 ? Math.min(1,chart.saved / chart.target) : 0;
-  const percent = Math.floor(ratio * 100);
-  const goalReached = chart.target > 0 && chart.saved >= chart.target;
-  const goal = chart.target > 0
-    ? goalReached ? 'Цель достигнута' : 'До цели ' + budgetMoney(chart.target - chart.saved)
-    : 'Цель не задана';
-  const scale = Math.max(1,...chart.points.map(point => point.amount));
-  const points = chart.points.map(({key, amount},index) => ({key,amount,x:6 + 24 * index,y:36 - amount * 28 / scale}));
-  const line = points.map(({x,y}) => `${x},${y}`).join(' ');
-  const shortMonth = key => cabinetShortMonth.format(new Date(key + '-01T12:00Z'));
+  const hasTarget = chart.target > 0;
+  const percent = hasTarget ? Math.min(1,chart.saved / chart.target) * 100 : 0;
+  const remaining = hasTarget ? Math.max(0,chart.target - chart.saved) : 0;
+  const label = hasTarget ? Math.floor(percent) + '%' : '—';
   return `<section class="cabinet-pot-chart">
     <h3>${esc(chart.name)}${chart.archived ? ' <span>Архив</span>' : ''}</h3>
-    <div class="cabinet-pot-goal">
-      <div class="cabinet-pot-ring" style="--pot-percent:${ratio * 100}%" aria-hidden="true"><span>${percent}%</span></div>
-      <div><strong>${budgetMoney(chart.saved)}</strong><small>${goal}</small></div>
+    <div class="cabinet-pot-breakdown">
+      <div class="cabinet-donut cabinet-pot-donut" role="img" aria-label="${hasTarget ? label + ' цели' : 'Цель не задана'}" style="--pot-percent:${percent}%"><strong>${label}</strong></div>
+      <ul class="cabinet-pot-legend">
+        <li><i aria-hidden="true"></i><span>Собрано</span><strong>${budgetMoney(chart.saved)}</strong></li>
+        ${hasTarget ? `<li><i aria-hidden="true"></i><span>Осталось</span><strong>${budgetMoney(remaining)}</strong></li>` : '<li class="small">Цель не задана</li>'}
+      </ul>
     </div>
-    <svg class="cabinet-pot-trend" viewBox="0 0 132 42" role="img" aria-label="${esc('Накоплено по месяцам · ' + chart.name)}">
-      <line x1="6" x2="126" y1="36" y2="36" stroke="var(--line)"/>
-      <polyline points="${line}" fill="none" stroke="var(--accent)" stroke-width="2" stroke-linejoin="round"/>
-      ${points.map(({key,amount,x,y}) => `<circle cx="${x}" cy="${y}" r="2.6" fill="var(--panel-strong)" stroke="var(--accent)" stroke-width="1.5"><title>${mandatoryMonthTitle(key)} · ${budgetMoney(amount)}</title></circle>`).join('')}
-    </svg>
-    <div class="cabinet-pot-months" aria-hidden="true"><span>${shortMonth(points[0].key)}</span><span>${shortMonth(points.at(-1).key)}</span></div>
   </section>`;
 }
 function selectedCabinetSavings(charts) {
