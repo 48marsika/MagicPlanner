@@ -1,4 +1,4 @@
-/* Magic Planner build: 12 */
+/* Magic Planner build: 13 */
 body[data-theme="emerald"] {
   color-scheme: light;
   --text: #192834;
@@ -217,6 +217,7 @@ button.cabinet-metric {
 .cabinet-focus { grid-template-columns:repeat(2,minmax(0,1fr)) }
 .cabinet-money-heading { margin:0 0 10px;color:var(--theme-hero-fg) }
 .cabinet-money-heading h2 { font-size:clamp(18px,2.1vw,22px);margin:0 }
+.cabinet-money-actions { display:flex;flex-wrap:wrap;justify-content:flex-end;gap:6px }
 .cabinet-goal-list li { display:flex;align-items:baseline;gap:8px }
 .cabinet-goal-list li>span:first-child { color:var(--accent);flex:none }
 .cabinet-goal-done { color:var(--muted);font-size:11px;margin-left:auto }

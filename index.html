@@ -713,9 +713,9 @@ body input[type=file]:focus-visible{outline:2px solid var(--accent);outline-offs
 <meta name="apple-mobile-web-app-title" content="Magic Planner">
 <link rel="apple-touch-icon" href="icon-192.svg">
 
-<link rel="stylesheet" href="./cabinet.css?planner-build=12">
+<link rel="stylesheet" href="./cabinet.css?planner-build=13">
 </head>
-<body data-planner-build="12" data-theme="emerald" data-device="auto">
+<body data-planner-build="13" data-theme="emerald" data-device="auto">
 <div class="app">
   <div class="planner-masthead">
     <button id="cabinetHome" class="brand-button" type="button"><span aria-hidden="true">✦</span> Magic Planner</button>
@@ -752,7 +752,13 @@ body input[type=file]:focus-visible{outline:2px solid var(--accent);outline-offs
       <div><h2>Молва</h2><p class="small" id="molvaCurrentTask"></p></div>
       <button class="btn secondary" type="button" data-cabinet-target="molva">Открыть доску ›</button>
     </article>
-    <div class="cabinet-card-heading cabinet-money-heading"><h2>Деньги</h2><button class="btn" id="cabinetQuickExpense" type="button">+ Расход</button></div>
+    <div class="cabinet-card-heading cabinet-money-heading">
+      <h2>Деньги</h2>
+      <div class="cabinet-money-actions">
+        <button class="btn" id="cabinetQuickExpense" type="button">+ Расход</button>
+        <button class="btn secondary" type="button" data-cabinet-target="salary-window" aria-haspopup="dialog">ЗП</button>
+      </div>
+    </div>
     <div id="cabinetMetrics" class="cabinet-metrics"></div>
     <div class="cabinet-charts">
       <article class="card cabinet-card">
@@ -1185,7 +1191,7 @@ body input[type=file]:focus-visible{outline:2px solid var(--accent);outline-offs
 <p class="small" id="paymentExpenseMessage" role="status"></p><div class="week-transfer-actions"><button id="paymentExpenseSkip" type="button" class="btn ghost">Уже записано / пропустить</button><button type="submit" class="btn">Записать расход</button></div></form></dialog>
 <div id="toast" class="toast">Сохранено</div><div id="undoBar" class="undo-bar" hidden><span id="undoMessage"></span><button id="undoDelete" class="btn secondary">Отменить удаление</button><button id="dismissUndo" class="icon-btn" aria-label="Закрыть">×</button></div>
 
-<script src="./cabinet.js?planner-build=12"></script>
+<script src="./cabinet.js?planner-build=13"></script>
 <script>
 const KEY='yuliaPlannerV3';
 const OLDKEY='yuliaPlannerV2';

@@ -1,4 +1,4 @@
-/* Magic Planner build: 12 */
+/* Magic Planner build: 13 */
 /* Dashboard and the shared monthly plans table. */
 let cabinetPeriod;
 let cabinetDate;
@@ -277,7 +277,7 @@ function openCabinetShortcut(target) {
     }
     return;
   }
-  if (['helper','savings52','body','molva','students'].includes(target)) {
+  if (['helper','savings52','body','molva','students','salary-window'].includes(target)) {
     openCabinetFloating(target);
     return;
   }
@@ -300,7 +300,8 @@ function openCabinetFloating(target) {
     savings52:['savings52','Копилки и ОФЗ'],
     body:['body','Тело'],
     molva:['molvaBoard','Доска «Молва»'],
-    students:['studentBalancePanel','Баланс учеников']
+    students:['studentBalancePanel','Баланс учеников'],
+    'salary-window':['treasury-salary','ЗП']
   };
   const [id, title] = sections[target];
   const dialog = cabinetElement('cabinetFloating');
@@ -309,6 +310,7 @@ function openCabinetFloating(target) {
   const marker = document.createComment('cabinet floating section');
   const wasHidden = section.hidden;
   const wasOpen = section.open;
+  const previousDisplay = section.style.display;
   const undo = cabinetElement('undoBar');
   const undoMarker = document.createComment('cabinet undo position');
   undo.before(undoMarker);
@@ -319,16 +321,22 @@ function openCabinetFloating(target) {
   section.hidden = false;
   if (target === 'helper') section.open = true;
   if (target === 'molva') renderMolvaBoard();
+  if (target === 'salary-window') {
+    section.style.removeProperty('display');
+    salaryPeriod = cabinetPeriod;
+    renderSalaryMonth();
+  }
   dialog.addEventListener('close', () => {
     marker.replaceWith(section);
     undoMarker.replaceWith(undo);
     section.hidden = wasHidden;
+    if (target === 'salary-window') section.style.display = previousDisplay;
     if (target === 'helper') section.open = wasOpen;
-    if (target === 'savings52') {
+    if (target === 'savings52' || target === 'salary-window') {
       const finance = financeMonthData(cabinetPeriod);
       const savings = cabinetSavings(cabinetPeriod);
       renderCabinetMetrics(finance, savings);
-      renderCabinetSavings(savings);
+      if (target === 'savings52') renderCabinetSavings(savings);
     }
   }, {once:true});
   dialog.showModal();
