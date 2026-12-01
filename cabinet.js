@@ -164,6 +164,7 @@ function renderMonthPlans() {
 }
 
 function refreshOpenCabinet() {
+  renderMolvaBoard();
   const view = document.body.dataset.view;
   if (view !== 'cabinet' && view !== 'month') return;
   const monthLabel = mandatoryMonthTitle(cabinetPeriod);
@@ -213,7 +214,7 @@ function openCabinetShortcut(target) {
     }
     return;
   }
-  if (['helper','savings52','body'].includes(target)) {
+  if (['helper','savings52','body','molva'].includes(target)) {
     openCabinetFloating(target);
     return;
   }
@@ -234,7 +235,8 @@ function openCabinetFloating(target) {
   const sections = {
     helper:['salaryPaymentHelper','Помощник по выплатам'],
     savings52:['savings52','Копилки и ОФЗ'],
-    body:['body','Тело']
+    body:['body','Тело'],
+    molva:['molvaBoard','Доска «Молва»']
   };
   const [id, title] = sections[target];
   const dialog = cabinetElement('cabinetFloating');
@@ -252,6 +254,7 @@ function openCabinetFloating(target) {
   cabinetElement('cabinetFloatingContent').append(section);
   section.hidden = false;
   if (target === 'helper') section.open = true;
+  if (target === 'molva') renderMolvaBoard();
   dialog.addEventListener('close', () => {
     marker.replaceWith(section);
     undoMarker.replaceWith(undo);
@@ -322,6 +325,7 @@ function initializeCabinet() {
   document.body.dataset.view = 'cabinet';
   cabinetElement('plannerNavSlot').append(document.querySelector('.tabbar'));
   initializeCabinetExpense();
+  initializeMolvaBoard();
   cabinetElement('cabinetHome').onclick = () => openPlannerView('cabinet');
   cabinetElement('cabinetTheme').onclick = () => {
     state.settings.appearance = state.settings.appearance === 'graphite' ? 'emerald' : 'graphite';
@@ -422,4 +426,137 @@ function initializeCabinet() {
   }
   window.addEventListener('focus', refreshCabinetDate);
   setInterval(refreshCabinetDate, 60000);
+}
+
+const molvaStages = [['next','Дальше'], ['doing','В работе'], ['done','Готово']];
+let editingMolvaId = null;
+let draggedMolvaId = null;
+
+function renderMolvaBoard() {
+  const active = state.molvaCards.find(card => card.stage === 'doing');
+  cabinetElement('molvaCurrentTask').textContent = active ? 'В работе: ' + active.title : 'Пока нет задач в работе.';
+  if (cabinetElement('molvaBoard').hidden) return;
+  const host = cabinetElement('molvaColumns');
+  host.innerHTML = molvaStages.map(([stage,label]) => {
+    const cards = state.molvaCards.map((card,index) => ({card,index})).filter(({card}) => card.stage === stage);
+    return `<section class="molva-column" data-molva-stage="${stage}">
+      <h3>${label} <span>${cards.length}</span></h3>
+      ${cards.length ? cards.map(({card,index}) => `<article class="molva-card" draggable="true" data-molva-card="${index}">
+        <button class="molva-title" type="button" title="Открыть карточку">${esc(card.title)}</button>
+        ${card.note ? `<p>${esc(card.note)}</p>` : ''}
+        <select class="text-input" aria-label="${esc('Этап: ' + card.title)}">${molvaStageOptions(stage)}</select>
+      </article>`).join('') : '<p class="small molva-empty">Пока пусто</p>'}
+    </section>`;
+  }).join('');
+}
+function molvaStageOptions(current) {
+  return molvaStages.map(([stage,label]) => `<option value="${stage}" ${stage === current ? 'selected' : ''}>${label}</option>`).join('');
+}
+function moveMolvaCard(id, stage) {
+  const index = state.molvaCards.findIndex(card => card.id === id);
+  if (index < 0 || !molvaStages.some(([key]) => key === stage)) return;
+  const card = state.molvaCards[index];
+  if (card.stage === stage) return;
+  state.molvaCards.splice(index,1);
+  card.stage = stage;
+  state.molvaCards.unshift(card);
+  save();
+  renderMolvaBoard();
+  cabinetElement('molvaColumns').querySelector('[data-molva-card="0"] select')?.focus({preventScroll:true});
+}
+
+function initializeMolvaBoard() {
+  const host = cabinetElement('molvaColumns');
+  const dialog = cabinetElement('molvaCardDialog');
+  const form = cabinetElement('molvaCardForm');
+  const title = form.elements.namedItem('title');
+  const note = form.elements.namedItem('note');
+  const stage = form.elements.namedItem('stage');
+  const remove = cabinetElement('molvaCardDelete');
+  const edit = card => {
+    editingMolvaId = card?.id ?? null;
+    cabinetElement('molvaCardDialogTitle').textContent = card ? 'Карточка Молвы' : 'Новая карточка';
+    title.value = card?.title || '';
+    note.value = card?.note || '';
+    stage.innerHTML = molvaStageOptions(card?.stage || 'next');
+    remove.hidden = !card;
+    dialog.showModal();
+    title.focus();
+  };
+  const getCard = element => {
+    const item = element.closest('[data-molva-card]');
+    return item && state.molvaCards[Number(item.dataset.molvaCard)];
+  };
+  cabinetElement('molvaAdd').onclick = () => edit();
+  cabinetElement('molvaCardClose').onclick = () => dialog.close();
+  form.onsubmit = event => {
+    event.preventDefault();
+    const name = title.value.trim();
+    if (!name) {
+      title.value = '';
+      title.reportValidity();
+      return;
+    }
+    const index = state.molvaCards.findIndex(card => card.id === editingMolvaId);
+    if (editingMolvaId && index < 0) {
+      dialog.close();
+      return;
+    }
+    const existing = state.molvaCards[index];
+    const card = {id:existing?.id || crypto.randomUUID(), title:name, note:note.value.trim(), stage:stage.value};
+    if (existing?.stage === card.stage) state.molvaCards[index] = card;
+    else {
+      if (existing) state.molvaCards.splice(index,1);
+      state.molvaCards.unshift(card);
+    }
+    save();
+    dialog.close();
+    renderMolvaBoard();
+    cabinetElement('molvaAdd').focus({preventScroll:true});
+  };
+  remove.onclick = () => {
+    const index = state.molvaCards.findIndex(card => card.id === editingMolvaId);
+    dialog.close();
+    deleteWithUndo(state.molvaCards,index,renderMolvaBoard,'Карточка удалена');
+    cabinetElement('molvaAdd').focus({preventScroll:true});
+  };
+  host.onclick = event => {
+    if (event.target.closest('.molva-title')) edit(getCard(event.target));
+  };
+  host.onchange = event => {
+    if (event.target.matches('select')) moveMolvaCard(getCard(event.target)?.id,event.target.value);
+  };
+  const highlightColumn = column => {
+    host.querySelector('.molva-drop-target')?.classList.remove('molva-drop-target');
+    column?.classList.add('molva-drop-target');
+  };
+  host.ondragstart = event => {
+    const card = getCard(event.target);
+    if (!card) return;
+    draggedMolvaId = card.id;
+    event.dataTransfer.effectAllowed = 'move';
+    event.dataTransfer.setData('text/plain','Молва');
+  };
+  host.ondragover = event => {
+    const column = event.target.closest('[data-molva-stage]');
+    if (!draggedMolvaId || !column) return;
+    event.preventDefault();
+    event.dataTransfer.dropEffect = 'move';
+    highlightColumn(column);
+  };
+  host.ondragleave = event => {
+    if (!host.contains(event.relatedTarget)) highlightColumn(null);
+  };
+  host.ondrop = event => {
+    const column = event.target.closest('[data-molva-stage]');
+    if (!draggedMolvaId || !column) return;
+    event.preventDefault();
+    moveMolvaCard(draggedMolvaId,column.dataset.molvaStage);
+    draggedMolvaId = null;
+    highlightColumn(null);
+  };
+  host.ondragend = () => {
+    draggedMolvaId = null;
+    highlightColumn(null);
+  };
 }
