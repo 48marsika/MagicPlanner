@@ -1,4 +1,4 @@
-/* Magic Planner build: 11 */
+/* Magic Planner build: 12 */
 /* Dashboard and the shared monthly plans table. */
 let cabinetPeriod;
 let cabinetDate;
@@ -18,7 +18,7 @@ function cabinetSavings(period) {
   const activeIds = new Set(pots.map(pot => pot.id));
   const activeAndArchived = new Map([...pots, ...history.filter(pot => !activeIds.has(pot.id))].map(pot => [pot.id,pot]));
   const includeUndated = period === localPlannerDate().slice(0,7);
-  const charts = [...activeAndArchived.values()].map(pot => {
+  const cellCharts = [...activeAndArchived.values()].map(pot => {
     let saved = 0;
     let currentContribution = 0;
     for (const cell of pot.cells) {
@@ -34,10 +34,28 @@ function cabinetSavings(period) {
       archived:!activeIds.has(pot.id), saved, currentContribution
     };
   });
+  const rublesToCents = amount => {
+    const cents = Math.round(parseNum(amount) * 100);
+    return Number.isSafeInteger(cents) ? Math.max(0,cents) : 0;
+  };
+  const treasuryCharts = state.treasury.funds.map(fund => ({
+    id:'treasury:' + fund.id,
+    name:fund.name || 'Копилка',
+    saved:rublesToCents(fund.current),
+    target:rublesToCents(fund.target),
+    treasury:true
+  }));
+  const active = cellCharts.filter(chart => !chart.archived);
+  const archives = cellCharts.filter(chart => chart.archived);
+  const charts = [];
+  for (let i=0;i<Math.max(active.length,treasuryCharts.length);i++) {
+    if (active[i]) charts.push(active[i]);
+    if (treasuryCharts[i]) charts.push(treasuryCharts[i]);
+  }
   return {
-    charts,
-    total:charts.reduce((sum,chart) => sum + chart.saved,0),
-    currentContribution:charts.reduce((sum,chart) => sum + chart.currentContribution,0)
+    charts:[...charts,...archives],
+    total:cellCharts.reduce((sum,chart) => sum + chart.saved,0),
+    currentContribution:cellCharts.reduce((sum,chart) => sum + chart.currentContribution,0)
   };
 }
 
@@ -53,7 +71,7 @@ function renderCabinetMetrics(finance, savings) {
       change:(finance.hasIncome || finance.hasExpenses) && (previous.hasIncome || previous.hasExpenses)
         ? balance - (previous.income - previous.expense) : null, target:'overview'},
     {label:'Накопления', icon:'◎', value:savings.total, target:'savings52',
-      note:savings.currentContribution ? '+' + budgetMoney(savings.currentContribution) + ' за месяц' : 'В копилках'}
+      note:savings.currentContribution ? '+' + budgetMoney(savings.currentContribution) + ' за месяц' : 'В копилках по ячейкам'}
   ];
   cabinetElement('cabinetMetrics').innerHTML = metrics.map(({label, icon, value, change, note, target}) => {
     const delta = change == null ? '' : (change > 0 ? '+' : change < 0 ? '−' : '') + budgetMoney(Math.abs(change)) + ' к прошлому месяцу';
@@ -71,8 +89,9 @@ function cabinetPotChart(chart) {
   const percent = hasTarget ? Math.min(1,chart.saved / chart.target) * 100 : 0;
   const remaining = hasTarget ? Math.max(0,chart.target - chart.saved) : 0;
   const label = hasTarget ? Math.floor(percent) + '%' : '—';
+  const source = chart.treasury ? 'Казна · сейчас' : chart.archived ? 'Архив' : '';
   return `<section class="cabinet-pot-chart">
-    <h3>${esc(chart.name)}${chart.archived ? ' <span>Архив</span>' : ''}</h3>
+    <h3>${esc(chart.name)}${source ? ' <span>' + source + '</span>' : ''}</h3>
     <div class="cabinet-pot-breakdown">
       <div class="cabinet-donut cabinet-pot-donut" role="img" aria-label="${hasTarget ? label + ' цели' : 'Цель не задана'}" style="--pot-percent:${percent}%"><strong>${label}</strong></div>
       <ul class="cabinet-pot-legend">
@@ -98,7 +117,7 @@ function renderCabinetSavings({charts}) {
     const choices = cabinetElement('cabinetSavingsChoices');
     choices.insertAdjacentHTML('beforeend',charts.map((chart,index) => {
       const checked = selectedIds.has(chart.id);
-      return `<label><input type="checkbox" data-savings-chart-index="${index}" ${checked ? 'checked' : selected.length === cabinetSavingsLimit ? 'disabled' : ''}><span>${esc(chart.name)}${chart.archived ? ' · архив' : ''}</span></label>`;
+      return `<label><input type="checkbox" data-savings-chart-index="${index}" ${checked ? 'checked' : selected.length === cabinetSavingsLimit ? 'disabled' : ''}><span>${esc(chart.name)}${chart.treasury ? ' · Казна' : chart.archived ? ' · архив' : ''}</span></label>`;
     }).join(''));
   }
   if (!charts.length) {

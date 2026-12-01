@@ -713,9 +713,9 @@ body input[type=file]:focus-visible{outline:2px solid var(--accent);outline-offs
 <meta name="apple-mobile-web-app-title" content="Magic Planner">
 <link rel="apple-touch-icon" href="icon-192.svg">
 
-<link rel="stylesheet" href="./cabinet.css?planner-build=11">
+<link rel="stylesheet" href="./cabinet.css?planner-build=12">
 </head>
-<body data-planner-build="11" data-theme="emerald" data-device="auto">
+<body data-planner-build="12" data-theme="emerald" data-device="auto">
 <div class="app">
   <div class="planner-masthead">
     <button id="cabinetHome" class="brand-button" type="button"><span aria-hidden="true">✦</span> Magic Planner</button>
@@ -757,7 +757,7 @@ body input[type=file]:focus-visible{outline:2px solid var(--accent);outline-offs
     <div class="cabinet-charts">
       <article class="card cabinet-card">
         <h2>Динамика накоплений</h2>
-        <p class="small">Собрано и осталось до цели на конец выбранного месяца</p>
+        <p class="small">Копилки по ячейкам — на конец выбранного месяца. Копилки из Казны — текущий баланс.</p>
         <details id="cabinetSavingsPicker" hidden>
           <summary>Выбрать копилки</summary>
           <fieldset id="cabinetSavingsChoices"><legend>До 4 копилок на диаграммах</legend></fieldset>
@@ -1185,7 +1185,7 @@ body input[type=file]:focus-visible{outline:2px solid var(--accent);outline-offs
 <p class="small" id="paymentExpenseMessage" role="status"></p><div class="week-transfer-actions"><button id="paymentExpenseSkip" type="button" class="btn ghost">Уже записано / пропустить</button><button type="submit" class="btn">Записать расход</button></div></form></dialog>
 <div id="toast" class="toast">Сохранено</div><div id="undoBar" class="undo-bar" hidden><span id="undoMessage"></span><button id="undoDelete" class="btn secondary">Отменить удаление</button><button id="dismissUndo" class="icon-btn" aria-label="Закрыть">×</button></div>
 
-<script src="./cabinet.js?planner-build=11"></script>
+<script src="./cabinet.js?planner-build=12"></script>
 <script>
 const KEY='yuliaPlannerV3';
 const OLDKEY='yuliaPlannerV2';
@@ -2253,12 +2253,23 @@ function fundCard(f,i){
   c.querySelector('.del').onclick=()=>{deleteWithUndo(state.treasury.funds,i,renderFunds,'Копилка удалена')}
   return c;
 }
+function ensureTreasuryFundIds(){
+  const used=new Set(state.treasury.funds.map(fund=>fund.id).filter(Boolean));
+  state.treasury.funds.forEach((fund,index)=>{
+    if(fund.id)return;
+    let id='legacy-'+index;
+    while(used.has(id))id+='-copy';
+    used.add(id);
+    fund.id=id;
+  });
+}
 function renderFunds(){
+  ensureTreasuryFundIds();
   const box=document.getElementById('fundsGrid');box.innerHTML='';
   state.treasury.funds.forEach((f,i)=>box.appendChild(fundCard(f,i)));
   if(!state.treasury.funds.length)box.innerHTML='<div class="empty">Добавь первую копилку.</div>';
 }
-document.getElementById('addFund').onclick=()=>{state.treasury.funds.push({name:'Новая копилка',goal:'',current:0,target:0,image:''});save();renderFunds();toast('Копилка добавлена')}
+document.getElementById('addFund').onclick=()=>{state.treasury.funds.push({id:crypto.randomUUID(),name:'Новая копилка',goal:'',current:0,target:0,image:''});save();renderFunds();toast('Копилка добавлена')}
 
 
 /* A month owns its source names and sums; later months inherit names only. */
