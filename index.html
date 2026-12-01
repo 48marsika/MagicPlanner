@@ -713,9 +713,9 @@ body input[type=file]:focus-visible{outline:2px solid var(--accent);outline-offs
 <meta name="apple-mobile-web-app-title" content="Magic Planner">
 <link rel="apple-touch-icon" href="icon-192.svg">
 
-<link rel="stylesheet" href="./cabinet.css">
+<link rel="stylesheet" href="./cabinet.css?planner-build=8">
 </head>
-<body data-theme="emerald" data-device="auto">
+<body data-planner-build="8" data-theme="emerald" data-device="auto">
 <div class="app">
   <div class="planner-masthead">
     <button id="cabinetHome" class="brand-button" type="button"><span aria-hidden="true">✦</span> Magic Planner</button>
@@ -1153,7 +1153,7 @@ body input[type=file]:focus-visible{outline:2px solid var(--accent);outline-offs
 <p class="small" id="paymentExpenseMessage" role="status"></p><div class="week-transfer-actions"><button id="paymentExpenseSkip" type="button" class="btn ghost">Уже записано / пропустить</button><button type="submit" class="btn">Записать расход</button></div></form></dialog>
 <div id="toast" class="toast">Сохранено</div><div id="undoBar" class="undo-bar" hidden><span id="undoMessage"></span><button id="undoDelete" class="btn secondary">Отменить удаление</button><button id="dismissUndo" class="icon-btn" aria-label="Закрыть">×</button></div>
 
-<script src="./cabinet.js"></script>
+<script src="./cabinet.js?planner-build=8"></script>
 <script>
 const KEY='yuliaPlannerV3';
 const OLDKEY='yuliaPlannerV2';
@@ -2414,9 +2414,9 @@ document.getElementById('resetBtn').onclick=()=>{if(confirm('Удалить вс
 function openPlannerView(view){
   const miscTarget=view==='plants'?'plants':'body';
   if(view==='body'||view==='plants')view='misc';
+  if(view==='goals'||view==='mandatory'||view==='habits')view='week';
+  if(!document.getElementById(view)?.classList.contains('view'))return;
   if(view==='misc')selectMiscPanel(miscTarget);
-  if(view==='goals')view='week';
-  if(view==='mandatory'||view==='habits')view='week';
   if(view==='week')renderTodayPanel();
   if(view==='treasury')openTreasuryOverview();
   document.querySelectorAll('.navbtn').forEach(button=>{
@@ -3523,7 +3523,7 @@ window.addEventListener('online',()=>{
 
 <script>
 if ('serviceWorker' in navigator) {
-  window.addEventListener('load', () => navigator.serviceWorker.register('./service-worker.js').catch(()=>{}));
+  window.addEventListener('load', () => navigator.serviceWorker.register('./service-worker.js', {updateViaCache:'none'}).catch(()=>{}));
 }
 </script>
 

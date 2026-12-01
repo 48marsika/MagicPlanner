@@ -1,3 +1,4 @@
+/* Magic Planner build: 8 */
 /* Dashboard and the shared monthly plans table. */
 let cabinetPeriod;
 let cabinetDate;
@@ -240,8 +241,8 @@ function openCabinetFloating(target) {
   };
   const [id, title] = sections[target];
   const dialog = cabinetElement('cabinetFloating');
-  if (dialog.open) return;
   const section = cabinetElement(id);
+  if (dialog.open || !section) return;
   const marker = document.createComment('cabinet floating section');
   const wasHidden = section.hidden;
   const wasOpen = section.open;
@@ -433,8 +434,10 @@ let editingMolvaId = null;
 let draggedMolvaId = null;
 
 function renderMolvaBoard() {
+  const preview = cabinetElement('molvaCurrentTask');
+  if (!preview) return;
   const active = state.molvaCards.find(card => card.stage === 'doing');
-  cabinetElement('molvaCurrentTask').textContent = active ? 'В работе: ' + active.title : 'Пока нет задач в работе.';
+  preview.textContent = active ? 'В работе: ' + active.title : 'Пока нет задач в работе.';
   if (cabinetElement('molvaBoard').hidden) return;
   const host = cabinetElement('molvaColumns');
   host.innerHTML = molvaStages.map(([stage,label]) => {
@@ -469,6 +472,7 @@ function initializeMolvaBoard() {
   const host = cabinetElement('molvaColumns');
   const dialog = cabinetElement('molvaCardDialog');
   const form = cabinetElement('molvaCardForm');
+  if (!form) return;
   const title = form.elements.namedItem('title');
   const note = form.elements.namedItem('note');
   const stage = form.elements.namedItem('stage');

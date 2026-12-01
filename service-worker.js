@@ -1,8 +1,62 @@
-const CACHE='magic-planner-v7';
-const ASSETS=['./','./index.html','./cabinet.css','./cabinet.js','./manifest.webmanifest','./icon-192.svg','./icon-512.svg'];
-self.addEventListener('install',e=>e.waitUntil(caches.open(CACHE).then(c=>c.addAll(ASSETS)).then(()=>self.skipWaiting())));
-self.addEventListener('activate',e=>e.waitUntil(caches.keys().then(keys=>Promise.all(keys.filter(k=>k!==CACHE).map(k=>caches.delete(k)))).then(()=>self.clients.claim())));
-self.addEventListener('fetch',e=>{
-  if(e.request.method!=='GET') return;
-  e.respondWith(fetch(e.request).then(r=>{const copy=r.clone();caches.open(CACHE).then(c=>c.put(e.request,copy));return r;}).catch(()=>caches.match(e.request).then(r=>r||caches.match('./index.html'))));
+const BUILD='8';
+const CACHE='magic-planner-v'+BUILD;
+const scope=new URL(self.registration.scope);
+const shell=new URL('index.html?planner-build='+BUILD,scope);
+const releaseAssets=[
+  [shell,'data-planner-build="'+BUILD+'"'],
+  [new URL('cabinet.css?planner-build='+BUILD,scope),'/* Magic Planner build: '+BUILD+' */'],
+  [new URL('cabinet.js?planner-build='+BUILD,scope),'/* Magic Planner build: '+BUILD+' */']
+];
+const assets=['manifest.webmanifest','icon-192.svg','icon-512.svg'].map(path=>new URL(path,scope));
+const releaseUrls=new Set(releaseAssets.map(([url])=>url.href));
+
+self.addEventListener('install', event=>{
+  event.waitUntil((async()=>{
+    // An update activates only when the page and both assets belong to the same release.
+    const files=await Promise.all(releaseAssets.map(async ([url,marker])=>{
+      const response=await fetch(url,{cache:'no-store'});
+      if(!response.ok||!(await response.clone().text()).includes(marker)){
+        throw new Error('Planner release is not available yet: '+url.pathname);
+      }
+      return [url,response];
+    }));
+    const cache=await caches.open(CACHE);
+    await Promise.all(files.map(([url,response])=>cache.put(url,response)));
+    await cache.addAll(assets);
+    await self.skipWaiting();
+  })());
+});
+
+self.addEventListener('activate', event=>{
+  event.waitUntil((async()=>{
+    const names=await caches.keys();
+    await Promise.all(names.filter(name=>name.startsWith('magic-planner-v')&&name!==CACHE).map(name=>caches.delete(name)));
+    await self.clients.claim();
+  })());
+});
+
+self.addEventListener('fetch', event=>{
+  const request=event.request;
+  if(request.method!=='GET')return;
+  const url=new URL(request.url);
+  if(url.origin!==scope.origin||!url.pathname.startsWith(scope.pathname))return;
+  const appNavigation=request.mode==='navigate'&&(url.pathname===scope.pathname||url.pathname===shell.pathname);
+  if(appNavigation){
+    event.respondWith(caches.open(CACHE).then(async cache=>(await cache.match(shell))||fetch(request)));
+    return;
+  }
+  if(releaseUrls.has(url.href)){
+    event.respondWith(caches.open(CACHE).then(async cache=>(await cache.match(request))||fetch(request)));
+    return;
+  }
+  if(request.mode==='navigate')return;
+  event.respondWith(caches.open(CACHE).then(async cache=>{
+    try{
+      const response=await fetch(request);
+      if(response.ok)await cache.put(request,response.clone());
+      return response;
+    }catch(error){
+      return (await cache.match(request))||Response.error();
+    }
+  }));
 });
