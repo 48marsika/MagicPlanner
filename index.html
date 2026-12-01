@@ -744,6 +744,11 @@ body input[type=file]:focus-visible{outline:2px solid var(--accent);outline-offs
         <button id="cabinetCurrent" class="btn ghost" type="button">Сейчас</button>
       </div>
     </div>
+    <div class="cabinet-priorities">
+      <article class="card cabinet-card"><div class="cabinet-card-heading"><h2>Сегодня</h2><button class="cabinet-link" data-cabinet-target="week" type="button">Неделя ›</button></div><div id="cabinetToday"></div></article>
+      <article class="card cabinet-card"><div class="cabinet-card-heading"><h2>Цели на текущий месяц</h2><button class="cabinet-link" data-cabinet-target="month-goals" type="button">Выбрать цели ›</button></div><p id="cabinetCurrentGoalPeriod" class="small"></p><div id="cabinetCurrentGoals"></div></article>
+    </div>
+    <div class="cabinet-card-heading cabinet-money-heading"><h2>Деньги</h2><button class="btn" id="cabinetQuickExpense" type="button">+ Расход</button></div>
     <div id="cabinetMetrics" class="cabinet-metrics"></div>
     <div class="cabinet-charts">
       <article class="card cabinet-card"><h2>Динамика накоплений</h2><p class="small">Взносы в копилки по датам отметок</p><div id="cabinetSavingsChart"></div></article>
@@ -765,9 +770,8 @@ body input[type=file]:focus-visible{outline:2px solid var(--accent);outline-offs
       </article>
     </div>
     <div class="cabinet-focus">
-      <article class="card cabinet-card"><div class="cabinet-card-heading"><h2>Цели на год и месяц</h2><button class="cabinet-link" data-cabinet-target="goals" type="button">Цели ›</button></div><div id="cabinetGoals"></div></article>
+      <article class="card cabinet-card"><div class="cabinet-card-heading"><h2>Обзор целей</h2><button class="cabinet-link" data-cabinet-target="goals" type="button">Цели ›</button></div><div id="cabinetGoals"></div></article>
       <article class="card cabinet-card"><div class="cabinet-card-heading"><h2>Моё развитие</h2><button class="cabinet-link" data-cabinet-target="month" type="button">Месяц ›</button></div><div id="cabinetDevelopment"></div></article>
-      <article class="card cabinet-card"><div class="cabinet-card-heading"><h2>Сегодня</h2><button class="cabinet-link" data-cabinet-target="week" type="button">Неделя ›</button></div><div id="cabinetToday"></div></article>
     </div>
     <div class="cabinet-shortcuts">
       <button class="card cabinet-shortcut" data-cabinet-target="helper" type="button"><span aria-hidden="true">▤</span><strong>Помощник по выплатам</strong><span aria-hidden="true">›</span></button>
@@ -785,6 +789,17 @@ body input[type=file]:focus-visible{outline:2px solid var(--accent);outline-offs
   <dialog id="cabinetFloating" class="week-dialog cabinet-floating" aria-labelledby="cabinetFloatingTitle">
     <div class="cabinet-floating-header"><h2 id="cabinetFloatingTitle"></h2><form method="dialog"><button class="btn ghost" aria-label="Закрыть" autofocus>×</button></form></div>
     <div id="cabinetFloatingContent"></div>
+  </dialog>
+  <dialog id="cabinetExpenseDialog" class="week-dialog" aria-labelledby="cabinetExpenseTitle">
+    <form id="cabinetExpenseForm" class="month-plan-form">
+      <div class="row-between"><h2 id="cabinetExpenseTitle">Новый расход</h2><button id="cabinetExpenseClose" class="btn ghost" type="button" aria-label="Закрыть">×</button></div>
+      <label>Сумма, ₽<input class="text-input" name="amount" inputmode="decimal" required autofocus placeholder="Например, 1250,50"></label>
+      <label>Категория<select class="text-input" name="category" required></select></label>
+      <label>Дата<input class="text-input" name="date" type="date" min="1900-01-01" max="9998-12-31" required></label>
+      <label>Комментарий<input class="text-input" name="note" maxlength="300" placeholder="Необязательно"></label>
+      <p class="small" id="cabinetExpenseMessage" role="status"></p>
+      <button class="btn" type="submit">Записать расход</button>
+    </form>
   </dialog>
   <dialog id="monthPlanDialog" class="week-dialog" aria-labelledby="monthPlanDialogTitle">
     <form id="monthPlanForm" class="month-plan-form">

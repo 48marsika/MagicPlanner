@@ -214,3 +214,30 @@ button.cabinet-metric {
   .planner-masthead .planner-toolbar button { min-width:36px;width:36px }
   #monthPlanDialog .row-between { gap:6px }
 }
+
+.cabinet-priorities { display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;margin:0 0 16px }
+.cabinet-focus { grid-template-columns:repeat(2,minmax(0,1fr)) }
+.cabinet-money-heading { margin:0 0 10px;color:var(--theme-hero-fg) }
+.cabinet-money-heading h2 { font-size:clamp(18px,2.1vw,22px);margin:0 }
+.cabinet-goal-list li { display:flex;align-items:baseline;gap:8px }
+.cabinet-goal-list li>span:first-child { color:var(--accent);flex:none }
+.cabinet-goal-done { color:var(--muted);font-size:11px;margin-left:auto }
+#cabinetExpenseMessage { margin:0 }
+#cabinetExpenseMessage:empty { display:none }
+
+@media (max-width:760px) {
+  .cabinet-priorities,.cabinet-focus { grid-template-columns:1fr }
+}
+@media (prefers-reduced-motion:no-preference) {
+  #cabinetFloating[open],#cabinetExpenseDialog[open] { animation:cabinet-window-in 200ms ease-out }
+  #cabinetFloating[open]::backdrop,#cabinetExpenseDialog[open]::backdrop { animation:cabinet-backdrop-in 200ms ease-out }
+  .cabinet-today-task span { transition:color 150ms ease }
+}
+@keyframes cabinet-window-in {
+  from { opacity:0;transform:translateY(12px) scale(.99) }
+  to { opacity:1;transform:translateY(0) scale(1) }
+}
+@keyframes cabinet-backdrop-in {
+  from { opacity:0 }
+  to { opacity:1 }
+}

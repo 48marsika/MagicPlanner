@@ -111,13 +111,24 @@ function cabinetProgress(name, value, goal) {
     ${goal ? `<progress value="${Math.min(value, goal)}" max="${goal}" aria-label="${esc(name)}"></progress>` : ''}</div>`;
 }
 
+function cabinetGoalList(goals, period) {
+  const ids = state.monthlyGoalChoices[period] || [];
+  const selected = ids.filter(Boolean).map(id => goals.find(goal => goal.id === id)).filter(Boolean);
+  if (!selected.length) return '<p class="small">Цели на месяц пока не выбраны.</p>';
+  return `<ul class="cabinet-goal-list">${selected.map(goal => {
+    const done = Number(goal.progress) >= 100;
+    return `<li><span aria-hidden="true">${done ? '✓' : '○'}</span><span>${esc(goal.text)}</span>${done ? '<span class="cabinet-goal-done">Выполнено</span>' : ''}</li>`;
+  }).join('')}</ul>`;
+}
+
 function renderCabinetFocus() {
-  const goals = state.yearGoals.filter(goal => goal.text.trim());
-  const monthIds = state.monthlyGoalChoices[cabinetPeriod] || [];
-  const monthGoals = monthIds.filter(Boolean).map(id => goals.find(goal => goal.id === id)).filter(Boolean);
+  const goals = state.yearGoals.filter(goal => String(goal.text || '').trim());
+  const current = monthlyFocusPeriod();
+  cabinetElement('cabinetCurrentGoalPeriod').textContent = current.label;
+  cabinetElement('cabinetCurrentGoals').innerHTML = cabinetGoalList(goals, current.key);
   cabinetElement('cabinetGoals').innerHTML = goals.length
     ? cabinetProgress('Годовые цели', goals.filter(goal => Number(goal.progress) >= 100).length, goals.length) +
-      (monthGoals.length ? `<ul class="cabinet-goal-list">${monthGoals.map(goal => `<li>${Number(goal.progress) >= 100 ? '✓ ' : ''}${esc(goal.text)}</li>`).join('')}</ul>` : '<p class="small">Цели на этот месяц пока не выбраны.</p>')
+      (cabinetPeriod === current.key ? '' : '<p class="small">' + mandatoryMonthTitle(cabinetPeriod) + '</p>' + cabinetGoalList(goals, cabinetPeriod))
     : '<p class="small">Добавь годовые цели и выбери из них фокус месяца.</p>';
   const rows = monthPlanRows(cabinetPeriod);
   cabinetElement('cabinetDevelopment').innerHTML = rows.length
@@ -206,12 +217,14 @@ function openCabinetShortcut(target) {
     openCabinetFloating(target);
     return;
   }
-  if (target === 'goals') {
+  if (target === 'goals' || target === 'month-goals') {
     openPlannerView('week');
     const goals = cabinetElement('goals');
     goals.open = true;
     cabinetElement('monthlyGoalBox').open = true;
-    goals.scrollIntoView({block:'start'});
+    const destination = target === 'month-goals' ? cabinetElement('monthlyGoalBox') : goals;
+    destination.scrollIntoView({block:'start'});
+    destination.querySelector('summary').focus({preventScroll:true});
     return;
   }
   openPlannerView(target);
@@ -267,11 +280,48 @@ function editMonthPlan(index) {
   cabinetElement('monthPlanName').focus();
 }
 
+function initializeCabinetExpense() {
+  const dialog = cabinetElement('cabinetExpenseDialog');
+  const form = cabinetElement('cabinetExpenseForm');
+  const message = cabinetElement('cabinetExpenseMessage');
+  const {amount, category, date, note} = form.elements;
+  expenseBudgetCategories.forEach(item => category.add(new Option(item.name, item.id)));
+  cabinetElement('cabinetQuickExpense').onclick = () => {
+    form.reset();
+    date.value = localPlannerDate();
+    message.textContent = '';
+    dialog.showModal();
+  };
+  cabinetElement('cabinetExpenseClose').onclick = () => dialog.close();
+  form.onsubmit = event => {
+    event.preventDefault();
+    const period = date.value.slice(0, 7);
+    const result = addBudgetExpense(period, {date:date.value, category:category.value, amount:amount.value, note:note.value});
+    if (!result.ok) {
+      message.textContent = result.message;
+      return;
+    }
+    save();
+    cabinetPeriod = period;
+    dialog.close();
+    refreshOpenCabinet();
+    animateCabinetUpdate(cabinetElement('cabinetExpensesChart'));
+    toast('Расход записан');
+  };
+}
+
+function animateCabinetUpdate(element) {
+  if (!matchMedia('(prefers-reduced-motion: reduce)').matches) {
+    element.animate([{opacity:.55}, {opacity:1}], {duration:230, easing:'ease-out'});
+  }
+}
+
 function initializeCabinet() {
   cabinetDate = localPlannerDate();
   cabinetPeriod = cabinetDate.slice(0, 7);
   document.body.dataset.view = 'cabinet';
   cabinetElement('plannerNavSlot').append(document.querySelector('.tabbar'));
+  initializeCabinetExpense();
   cabinetElement('cabinetHome').onclick = () => openPlannerView('cabinet');
   cabinetElement('cabinetTheme').onclick = () => {
     state.settings.appearance = state.settings.appearance === 'graphite' ? 'emerald' : 'graphite';
@@ -308,7 +358,11 @@ function initializeCabinet() {
     row.days = e.target.checked ? [...new Set([...row.days, day])].sort((a,b) => a - b) : row.days.filter(mark => mark !== day);
     save();
     updateMonthPlansMeta();
-    if (document.body.dataset.view === 'cabinet') renderCabinetFocus();
+    if (document.body.dataset.view === 'cabinet') {
+      renderCabinetFocus();
+      const progress = cabinetElement('cabinetDevelopment').children[Number(e.target.dataset.planIndex)];
+      if (progress) animateCabinetUpdate(progress);
+    }
   };
   const dialog = cabinetElement('monthPlanDialog');
   cabinetElement('monthPlanClose').onclick = () => dialog.close();
@@ -355,7 +409,7 @@ function initializeCabinet() {
   };
   function refreshCabinetDate() {
     const today = localPlannerDate();
-    if (today === cabinetDate || dialog.open || document.activeElement === cabinetElement('cabinetPeriod')) return;
+    if (today === cabinetDate || document.querySelector('dialog[open]') || document.activeElement === cabinetElement('cabinetPeriod')) return;
     if (cabinetPeriod === cabinetDate.slice(0, 7)) cabinetPeriod = today.slice(0, 7);
     cabinetDate = today;
     refreshOpenCabinet();
