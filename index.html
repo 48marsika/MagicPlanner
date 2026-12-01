@@ -786,6 +786,15 @@ body input[type=file]:focus-visible{outline:2px solid var(--accent);outline-offs
     </div>
     <div id="monthViewPlansSlot"></div>
   </section>
+  <dialog id="weekMoveDialog" class="week-dialog" aria-labelledby="weekMoveTitle">
+    <form id="weekMoveForm" class="month-plan-form">
+      <div class="row-between"><h2 id="weekMoveTitle">Перенести задачу</h2><button id="weekMoveClose" class="btn ghost" type="button" aria-label="Закрыть">×</button></div>
+      <p class="week-move-name" id="weekMoveName"></p>
+      <label>На какой день<select id="weekMoveDate" class="text-input" required></select></label>
+      <p class="small" id="weekMoveHint"></p>
+      <button class="btn" type="submit">Перенести</button>
+    </form>
+  </dialog>
   <dialog id="cabinetFloating" class="week-dialog cabinet-floating" aria-labelledby="cabinetFloatingTitle">
     <div class="cabinet-floating-header"><h2 id="cabinetFloatingTitle"></h2><form method="dialog"><button class="btn ghost" aria-label="Закрыть" autofocus>×</button></form></div>
     <div id="cabinetFloatingContent"></div>
@@ -845,6 +854,7 @@ body input[type=file]:focus-visible{outline:2px solid var(--accent);outline-offs
         <div id="inboxList"></div>
       </details>
       <details class="day-card recurring-panel"><summary>🔁 Повторяющиеся задачи</summary><p class="small">Добавляются в текущую неделю и в каждую новую. Удаление правила не удаляет уже созданные задачи.</p><form id="recurringForm"><input id="recurringText" class="text-input" placeholder="Например: Испанский — 30 минут" aria-label="Название повторяющейся задачи" required maxlength="2000"><fieldset id="recurringDays"><legend>Дни недели</legend></fieldset><button type="submit" class="btn">Добавить повторение</button></form><div id="recurringList"></div></details><details id="weeklyPlanFold" class="planner-fold weekly-plan-fold" data-fold-key="weeklyPlan" open><summary>📅 Планы на неделю</summary><div class="planner-fold-body"><div class="row-between week-plan-heading"><span class="small" id="weekPeriodLabel"></span><button class="btn" id="clearWeekBtn">Новая неделя</button></div><div id="weekGrid" class="grid-week"></div></div></details>
+      <details class="week-history" id="scheduledWeekPanel" hidden><summary>Перенесено на следующую неделю <span id="scheduledWeekCount"></span></summary><ul id="scheduledWeekList"></ul></details>
       <details class="week-history"><summary>📚 История недель <span id="weekHistoryCount"></span></summary><div id="weekHistoryList"></div></details>
       <dialog id="newWeekDialog" class="week-dialog">
         <form method="dialog"><div class="row-between"><h3>Новая неделя</h3><button class="btn ghost" value="cancel" aria-label="Закрыть">×</button></div>
@@ -1153,6 +1163,7 @@ const defaults={
   monthlyPlans:{},
   weekStart:null,
   weekHistory:[],
+  scheduledWeekTasks:[],
   inbox:[],
   recurringTasks:[],
   mandatoryMonths:{},
@@ -1626,6 +1637,7 @@ document.getElementById('confirmNewWeek').onclick=()=>{
   const next=buildNextWeek(state.week,choices),start=nextWeekStart();
   state.weekHistory.push({start:state.weekStart,archivedAt:new Date().toISOString(),tasks:clone(state.week)});
   undoStack.length=0;updateUndoBar();state.week=addRecurringToWeek(next,state.recurringTasks);state.weekStart=start;
+  applyScheduledWeekTasks(start);
   save();document.getElementById('newWeekDialog').close();renderWeek();toast('Прошедшая неделя сохранена в истории');
 };
 
@@ -1780,9 +1792,146 @@ function syncWeekTaskViews(day,index,task){
     const check=row.querySelector('input[type=checkbox]'),text=row.querySelector('.week-task-text');
     if(check)check.checked=!!task.done;
     if(text&&text.value!==task.text)text.value=task.text;
+    row.querySelector('.week-move-button').hidden=!String(task.text||'').trim();
   });
   updateTodayCount();
 }
+let weekMoveSource = null;
+let draggedWeekTask = null;
+const weekMoveDayLabel = new Intl.DateTimeFormat('ru-RU', {timeZone:'UTC', weekday:'long', day:'numeric', month:'long'});
+const weekMoveDialog = () => document.getElementById('weekMoveDialog');
+
+function appendMovedTask(target, task) {
+  const list = state.week[target];
+  const empty = list.findIndex(item => !item.done && !String(item.text || '').trim() && !item.goalId && !item.recurringId);
+  if (empty < 0) list.push(task);
+  else list[empty] = task;
+}
+
+function applyScheduledWeekTasks(start) {
+  const upcoming = [];
+  for (const entry of state.scheduledWeekTasks) {
+    if (mondayForDate(entry.date) > start) upcoming.push(entry);
+    else appendMovedTask(todayWeekContext(entry.date).day, entry.task);
+  }
+  state.scheduledWeekTasks = upcoming;
+}
+
+function renderScheduledWeekTasks() {
+  const count = state.scheduledWeekTasks.length;
+  document.getElementById('scheduledWeekPanel').hidden = !count;
+  document.getElementById('scheduledWeekCount').textContent = '(' + count + ')';
+  const list = document.getElementById('scheduledWeekList');
+  list.replaceChildren(...state.scheduledWeekTasks.map(({date,task}) => {
+    const item = document.createElement('li');
+    item.textContent = weekMoveDayLabel.format(new Date(date + 'T12:00Z')) + ' · ' + task.text;
+    return item;
+  }));
+}
+
+function moveWeekTask(source, date) {
+  if (!source || state.weekStart !== source.start) return false;
+  const list = state.week[source.day];
+  const index = list.indexOf(source.task);
+  if (index < 0 || !String(source.task.text || '').trim()) return false;
+  const target = todayWeekContext(date);
+  const next = shiftPlannerDate(source.start, 7);
+  if (target.monday === source.start && target.day !== source.day) appendMovedTask(target.day, source.task);
+  else if (target.monday === next) state.scheduledWeekTasks.push({date, task:source.task});
+  else return false;
+  list.splice(index, 1);
+  todayDraftIndex = null;
+  save();
+  renderWeek();
+  if (document.body.dataset.view === 'cabinet') {
+    renderCabinetFocus();
+    document.querySelector('#cabinetToday [data-cabinet-move]')?.focus({preventScroll:true});
+  } else {
+    document.querySelector('.day-card[data-week-day="'+target.day+'"] input')?.focus({preventScroll:true});
+  }
+  toast('Перенесено: ' + weekMoveDayLabel.format(new Date(date + 'T12:00Z')));
+  return true;
+}
+
+function openWeekMove(day, task) {
+  if (!String(task?.text || '').trim()) return;
+  weekMoveSource = {day, task, start:state.weekStart};
+  const sourceDate = shiftPlannerDate(state.weekStart, days.indexOf(day));
+  const nextWeek = shiftPlannerDate(state.weekStart, 7);
+  const options = days.map((_, i) => shiftPlannerDate(state.weekStart, i))
+    .filter(date => date !== sourceDate);
+  options.push(nextWeek);
+  const select = document.getElementById('weekMoveDate');
+  select.replaceChildren(...options.map(date => {
+    const label = weekMoveDayLabel.format(new Date(date + 'T12:00Z'));
+    return new Option(label + (date === nextWeek ? ' · следующая неделя' : ''), date);
+  }));
+  select.value = options.find(date => date > sourceDate && todayWeekContext(date).day !== days[6]) || options[0];
+  document.getElementById('weekMoveName').textContent = task.text;
+  select.onchange = () => {
+    document.getElementById('weekMoveHint').textContent = select.value === nextWeek
+      ? 'Задача появится в понедельник после начала новой недели.'
+      : '';
+  };
+  select.onchange();
+  weekMoveDialog().showModal();
+  select.focus();
+}
+
+function weekMoveButton(day, task, fromToday) {
+  const button = document.createElement('button');
+  button.type = 'button';
+  button.className = 'icon-btn week-move-button';
+  button.textContent = '↔';
+  button.title = 'Перенести задачу';
+  button.setAttribute('aria-label', 'Перенести задачу');
+  button.hidden = !String(task.text || '').trim();
+  button.onclick = () => openWeekMove(day, task);
+  if (!fromToday) {
+    button.draggable = true;
+    button.ondragstart = event => {
+      draggedWeekTask = {day, task, start:state.weekStart};
+      event.dataTransfer.effectAllowed = 'move';
+      event.dataTransfer.setData('text/plain', 'Magic Planner');
+    };
+    button.ondragend = () => {
+      draggedWeekTask = null;
+      document.querySelector('.week-drop-target')?.classList.remove('week-drop-target');
+    };
+  }
+  return button;
+}
+
+function bindWeekDropTarget(card, day) {
+  card.dataset.weekDay = day;
+  card.ondragover = event => {
+    if (!draggedWeekTask || draggedWeekTask.day === day) return;
+    event.preventDefault();
+    event.dataTransfer.dropEffect = 'move';
+    document.querySelector('.week-drop-target')?.classList.remove('week-drop-target');
+    card.classList.add('week-drop-target');
+  };
+  card.ondragleave = event => {
+    if (!card.contains(event.relatedTarget)) card.classList.remove('week-drop-target');
+  };
+  card.ondrop = event => {
+    if (!draggedWeekTask) return;
+    event.preventDefault();
+    card.classList.remove('week-drop-target');
+    const source = draggedWeekTask;
+    draggedWeekTask = null;
+    moveWeekTask(source, shiftPlannerDate(state.weekStart, days.indexOf(day)));
+  };
+}
+
+document.getElementById('weekMoveClose').onclick = () => weekMoveDialog().close();
+document.getElementById('weekMoveForm').onsubmit = event => {
+  event.preventDefault();
+  const date = document.getElementById('weekMoveDate').value;
+  weekMoveDialog().close();
+  if (!moveWeekTask(weekMoveSource, date)) toast('Открой задачу заново: недельный план изменился');
+};
+
 function makeWeekTaskRow(day,index,task,fromToday=false){
   const row=document.createElement('div');row.className='task-row';row.setAttribute('data-week-task','');row.dataset.day=day;row.dataset.index=String(index);
   const check=document.createElement('input');check.type='checkbox';check.className='check';check.checked=!!task.done;check.setAttribute('aria-label','Выполнено: '+(task.text||'задача'));
@@ -1796,7 +1945,7 @@ function makeWeekTaskRow(day,index,task,fromToday=false){
   const goal=makeTaskGoalSelect(task);content.append(text,goal);
   const remove=document.createElement('button');remove.className='icon-btn del';remove.textContent='×';remove.setAttribute('aria-label','Удалить задачу');
   remove.onclick=()=>{todayDraftIndex=null;deleteWithUndo(state.week[day],index,renderWeek,'Задача удалена')};
-  row.append(check,content,remove);return row;
+  row.append(check,content,weekMoveButton(day,task,fromToday),remove);return row;
 }
 function renderTodayPanel(){
   ensureWeekMetadata();
@@ -1819,10 +1968,11 @@ function renderTodayPanel(){
 function renderWeek(){
   renderRecurringTasks();ensureWeekMetadata();
   document.getElementById('weekPeriodLabel').textContent=weekRangeLabel(state.weekStart);
-  renderWeekHistory();renderMonthlyFocus();
+  renderWeekHistory();renderScheduledWeekTasks();renderMonthlyFocus();
   const grid=document.getElementById('weekGrid');grid.replaceChildren();
   days.forEach(day=>{
     const card=document.createElement('div');card.className='day-card';
+    bindWeekDropTarget(card,day);
     const head=document.createElement('div');head.className='day-head';
     const heading=document.createElement('h3');heading.textContent=day;
     const add=document.createElement('button');add.className='icon-btn add';add.textContent='＋';add.setAttribute('aria-label','Добавить задачу: '+day);

@@ -241,3 +241,14 @@ button.cabinet-metric {
   from { opacity:0 }
   to { opacity:1 }
 }
+
+.cabinet-today-row { display:flex;align-items:flex-start;justify-content:space-between;gap:8px }
+.cabinet-today-row .cabinet-link { flex:none;padding-top:0 }
+.week-move-name { margin:0;overflow-wrap:anywhere }
+.week-move-button { flex:none }
+.week-move-button[draggable=true] { cursor:grab }
+.week-move-button[draggable=true]:active { cursor:grabbing }
+.day-card.week-drop-target { outline:2px solid var(--accent);outline-offset:-2px;background:var(--theme-soft) }
+@media (prefers-reduced-motion:no-preference) {
+  #weekMoveDialog[open] { animation:cabinet-window-in 200ms ease-out }
+}

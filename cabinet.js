@@ -139,7 +139,7 @@ function renderCabinetFocus() {
   const todayTasks = (context.isCurrent ? state.week[context.day] : []).map((task, index) => ({task,index}))
     .filter(({task}) => String(task.text || '').trim());
   cabinetElement('cabinetToday').innerHTML = todayTasks.length
-    ? `<div class="cabinet-today-list">${todayTasks.map(({task,index}) => `<label class="cabinet-today-task"><input type="checkbox" data-cabinet-today="${index}" ${task.done ? 'checked' : ''}><span>${esc(task.text)}</span></label>`).join('')}</div>`
+    ? `<div class="cabinet-today-list">${todayTasks.map(({task,index}) => `<div class="cabinet-today-row"><label class="cabinet-today-task"><input type="checkbox" data-cabinet-today="${index}" ${task.done ? 'checked' : ''}><span>${esc(task.text)}</span></label><button class="cabinet-link" type="button" data-cabinet-move="${index}" aria-label="${esc('Перенести задачу: ' + task.text)}">Перенести…</button></div>`).join('')}</div>`
     : '<p class="small">В планах на сегодня пока нет задач.</p>';
 }
 
@@ -397,6 +397,12 @@ function initializeCabinet() {
     const target = e.target.closest('[data-cabinet-target]')?.dataset.cabinetTarget;
     if (target) openCabinetShortcut(target);
   });
+  cabinetElement('cabinetToday').onclick = e => {
+    const button = e.target.closest('[data-cabinet-move]');
+    if (!button) return;
+    const context = todayWeekContext();
+    if (context.isCurrent) openWeekMove(context.day, state.week[context.day][Number(button.dataset.cabinetMove)]);
+  };
   cabinetElement('cabinetToday').onchange = e => {
     if (!e.target.matches('[data-cabinet-today]')) return;
     const context = todayWeekContext();
