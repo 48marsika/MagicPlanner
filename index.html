@@ -713,10 +713,19 @@ body input[type=file]:focus-visible{outline:2px solid var(--accent);outline-offs
 <meta name="apple-mobile-web-app-title" content="Magic Planner">
 <link rel="apple-touch-icon" href="icon-192.svg">
 
+<link rel="stylesheet" href="./cabinet.css">
 </head>
-<body data-theme="halloween" data-device="auto">
+<body data-theme="emerald" data-device="auto">
 <div class="app">
-  <div class="planner-toolbar"><button id="openSettings" class="btn ghost" aria-label="Открыть настройки" title="Настройки">⚙️</button></div>
+  <div class="planner-masthead">
+    <button id="cabinetHome" class="brand-button" type="button"><span aria-hidden="true">✦</span> Magic Planner</button>
+    <div id="plannerNavSlot"></div>
+    <div class="planner-toolbar">
+      <button id="cabinetTheme" class="btn ghost" aria-label="Включить синюю тему" title="Тема">☾</button>
+      <button id="openSettings" class="btn ghost" aria-label="Открыть настройки" title="Настройки">⚙︎</button>
+      <div id="cloudStatus" class="cloud-status" data-state="offline">📱 Локально</div>
+    </div>
+  </div>
   <header class="hero">
     <div class="month-hero-text">
     <h1 id="plannerTitle">Мой волшебный планер</h1>
@@ -725,7 +734,68 @@ body input[type=file]:focus-visible{outline:2px solid var(--accent);outline-offs
     <img id="monthArtImage" class="month-art-image" alt="" width="1536" height="1024" decoding="async">
   </header>
 
-  <section id="week" class="view active">
+  <section id="cabinet" class="view active" aria-labelledby="cabinetTitle">
+    <div class="dashboard-heading">
+      <div><h1 id="cabinetTitle">Кабинет</h1><p id="cabinetMonthLabel" class="small"></p></div>
+      <div class="cabinet-period">
+        <button id="cabinetPrev" class="btn secondary" type="button" aria-label="Предыдущий месяц">‹</button>
+        <input id="cabinetPeriod" type="month" min="1900-01" max="9998-12" aria-label="Месяц кабинета">
+        <button id="cabinetNext" class="btn secondary" type="button" aria-label="Следующий месяц">›</button>
+        <button id="cabinetCurrent" class="btn ghost" type="button">Сейчас</button>
+      </div>
+    </div>
+    <div id="cabinetMetrics" class="cabinet-metrics"></div>
+    <div class="cabinet-charts">
+      <article class="card cabinet-card"><h2>Динамика накоплений</h2><p class="small">Взносы в копилки по датам отметок</p><div id="cabinetSavingsChart"></div></article>
+      <article class="card cabinet-card"><h2>Расходы по категориям</h2><p class="small">Фактические расходы за выбранный месяц</p><div id="cabinetExpensesChart"></div></article>
+    </div>
+    <div id="cabinetPlansSlot">
+      <article id="monthPlansCard" class="card cabinet-card month-plans-card">
+        <div class="cabinet-card-heading">
+          <div><h2>Планы на месяц</h2><p id="monthPlansMeta" class="small" aria-live="polite"></p></div>
+          <div class="month-plan-actions">
+            <button id="monthPlansCopy" class="btn secondary" type="button" hidden>Из прошлого месяца</button>
+            <button id="monthPlanAdd" class="btn" type="button">+ План</button>
+          </div>
+        </div>
+        <div id="monthPlansScroll" class="month-plans-scroll" role="region" tabindex="0" aria-label="Дни месяца">
+          <table id="monthPlansTable" class="month-plans-table"></table>
+        </div>
+        <p id="monthPlansEmpty" class="small">Добавь первый план, например «Испанский» или «Спорт», и отмечай дни, когда его выполнила.</p>
+      </article>
+    </div>
+    <div class="cabinet-focus">
+      <article class="card cabinet-card"><div class="cabinet-card-heading"><h2>Цели на год и месяц</h2><button class="cabinet-link" data-cabinet-target="goals" type="button">Цели ›</button></div><div id="cabinetGoals"></div></article>
+      <article class="card cabinet-card"><div class="cabinet-card-heading"><h2>Моё развитие</h2><button class="cabinet-link" data-cabinet-target="month" type="button">Месяц ›</button></div><div id="cabinetDevelopment"></div></article>
+      <article class="card cabinet-card"><div class="cabinet-card-heading"><h2>Сегодня</h2><button class="cabinet-link" data-cabinet-target="week" type="button">Неделя ›</button></div><div id="cabinetToday"></div></article>
+    </div>
+    <div class="cabinet-shortcuts">
+      <button class="card cabinet-shortcut" data-cabinet-target="helper" type="button"><span aria-hidden="true">▤</span><strong>Помощник по выплатам</strong><span aria-hidden="true">›</span></button>
+      <button class="card cabinet-shortcut" data-cabinet-target="savings52" type="button"><span aria-hidden="true">◎</span><strong>Копилки и ОФЗ</strong><span aria-hidden="true">›</span></button>
+      <button class="card cabinet-shortcut" data-cabinet-target="body" type="button"><span aria-hidden="true">✧</span><strong>Тело</strong><span aria-hidden="true">›</span></button>
+    </div>
+  </section>
+  <section id="month" class="view" aria-labelledby="monthViewTitle">
+    <div class="dashboard-heading">
+      <div><h1 id="monthViewTitle">Месяц</h1><p id="monthViewLabel" class="small"></p></div>
+      <div id="monthPeriodSlot"></div>
+    </div>
+    <div id="monthViewPlansSlot"></div>
+  </section>
+  <dialog id="cabinetFloating" class="week-dialog cabinet-floating" aria-labelledby="cabinetFloatingTitle">
+    <div class="cabinet-floating-header"><h2 id="cabinetFloatingTitle"></h2><form method="dialog"><button class="btn ghost" aria-label="Закрыть" autofocus>×</button></form></div>
+    <div id="cabinetFloatingContent"></div>
+  </dialog>
+  <dialog id="monthPlanDialog" class="week-dialog" aria-labelledby="monthPlanDialogTitle">
+    <form id="monthPlanForm" class="month-plan-form">
+      <div class="row-between"><h2 id="monthPlanDialogTitle">Новый план</h2><button id="monthPlanClose" class="btn ghost" type="button" aria-label="Закрыть">×</button></div>
+      <p id="monthPlanDialogPeriod" class="small"></p>
+      <label>Название<input id="monthPlanName" class="text-input" maxlength="160" required placeholder="Например, испанский"></label>
+      <label>Сколько дней в месяце хочу заниматься<input id="monthPlanGoal" class="text-input" type="number" min="1" placeholder="По желанию"></label>
+      <div class="row-between"><button id="monthPlanDelete" class="btn ghost" type="button" hidden>Удалить план</button><button type="submit" class="btn">Сохранить</button></div>
+    </form>
+  </dialog>
+  <section id="week" class="view">
 <div class="card today-card"><div class="section-title"><div><h2>☀️ Сегодня</h2><div class="sub" id="todayDateLabel"></div></div><button id="addTodayTask" class="btn secondary">+ Задача</button></div><p id="todayWeekNotice" class="small"></p><div id="todayTaskList"></div><div class="today-footer"><span id="todayTaskCount" class="small" aria-live="polite"></span><button id="todayNewWeek" class="btn ghost" hidden>Начать текущую неделю</button></div></div>
     <div class="card">
 
@@ -961,6 +1031,8 @@ body input[type=file]:focus-visible{outline:2px solid var(--accent);outline-offs
           <h3>🎨 Оформление</h3>
           <label>Сезонная тема</label>
           <div class="theme-chips">
+            <button class="theme-chip" data-theme-choice="emerald">Изумрудная · светлая</button>
+            <button class="theme-chip" data-theme-choice="graphite">Синяя · графитовая</button>
             <button class="theme-chip" data-theme-choice="monthly">🗓️ По месяцу · автоматически</button>
             <button class="theme-chip" data-theme-choice="autumn">🍂 Осень</button>
             <button class="theme-chip" data-theme-choice="halloween">🎃 Хеллуин</button>
@@ -1004,7 +1076,7 @@ body input[type=file]:focus-visible{outline:2px solid var(--accent);outline-offs
 </div>
 
 
-<div id="cloudStatus" class="cloud-status" data-state="offline">📱 Локально</div>
+
 
 <div id="authOverlay" class="auth-overlay">
   <div class="auth-card">
@@ -1022,7 +1094,9 @@ body input[type=file]:focus-visible{outline:2px solid var(--accent);outline-offs
 </div>
 
 <nav class="tabbar">
-  <button class="navbtn active" data-view="week"><span>📅</span><span>Неделя</span></button>
+  <button class="navbtn active" data-view="cabinet" aria-current="page"><span aria-hidden="true">✦</span><span>Кабинет</span></button>
+  <button class="navbtn" data-view="week"><span>📅</span><span>Неделя</span></button>
+  <button class="navbtn" data-view="month"><span aria-hidden="true">▦</span><span>Месяц</span></button>
 
   <button class="navbtn" data-view="treasury"><span>💰</span><span>Казна</span></button>
   <button class="navbtn" data-view="savings52" aria-label="Копилки и ОФЗ"><span>🐷</span><span>Копилки</span></button>
@@ -1037,6 +1111,7 @@ body input[type=file]:focus-visible{outline:2px solid var(--accent);outline-offs
 <p class="small" id="paymentExpenseMessage" role="status"></p><div class="week-transfer-actions"><button id="paymentExpenseSkip" type="button" class="btn ghost">Уже записано / пропустить</button><button type="submit" class="btn">Записать расход</button></div></form></dialog>
 <div id="toast" class="toast">Сохранено</div><div id="undoBar" class="undo-bar" hidden><span id="undoMessage"></span><button id="undoDelete" class="btn secondary">Отменить удаление</button><button id="dismissUndo" class="icon-btn" aria-label="Закрыть">×</button></div>
 
+<script src="./cabinet.js"></script>
 <script>
 const KEY='yuliaPlannerV3';
 const OLDKEY='yuliaPlannerV2';
@@ -1054,12 +1129,13 @@ function monthlyDates(startY,startM,endY,endM){
 const bodyDates=monthlyDates(2026,8,2027,11);
 
 const defaults={
-  settings:{theme:'halloween',device:'auto',title:'Мой волшебный планер',quote:'Большие перемены складываются из маленьких шагов ✦',opacity:93,customBg:''},
+  settings:{theme:'halloween',appearance:'emerald',device:'auto',title:'Мой волшебный планер',quote:'Большие перемены складываются из маленьких шагов ✦',opacity:93,customBg:''},
   week:Object.fromEntries(days.map(d=>[d,Array.from({length:5},()=>({text:'',done:false}))])),
   habits:[{name:'Чтение',checks:{}},{name:'Английский',checks:{}},{name:'Испанский',checks:{}}],
   yearGoals:[],
   monthGoals:{},
   monthlyGoalChoices:{},
+  monthlyPlans:{},
   weekStart:null,
   weekHistory:[],
   inbox:[],
@@ -2100,7 +2176,7 @@ document.getElementById('bodyNotes').oninput=e=>{state.body.notes=e.target.value
 const monthlyArtNames=["january","february","march","april","may","june","july","august","september","october","november","december"];
 function applyMonthlyTheme(){
   if(document.getElementById('savings52Season'))document.getElementById('savings52Season').textContent=monthlyFocusPeriod().label+' · моя копилка';
-  const automatic=state.settings.monthlyTheme!==false;
+  const automatic=!state.settings.appearance && state.settings.monthlyTheme!==false;
   const img=document.getElementById('monthArtImage');
   if(!automatic){delete document.body.dataset.monthArt;img.removeAttribute('src');return;}
   const month=Number(new Intl.DateTimeFormat('en-US',{timeZone:'Europe/Moscow',month:'numeric'}).format(new Date()));
@@ -2114,26 +2190,39 @@ window.addEventListener('focus',applyMonthlyTheme);
 document.addEventListener('visibilitychange',()=>{if(!document.hidden)applyMonthlyTheme()});
 function applySettings(){
   applyMonthlyTheme();
-  document.body.dataset.theme=state.settings.theme;
+  const appearance=state.settings.appearance;
+  document.body.dataset.theme=appearance||state.settings.theme;
+  document.querySelector('meta[name="theme-color"]').content=appearance==='graphite'?'#151d28':appearance==='emerald'?'#edf3f6':'#2b170f';
+  updateCabinetThemeButton();
   document.body.dataset.device=state.settings.device||'auto';
   document.documentElement.style.setProperty('--panel-alpha',(state.settings.opacity||93)/100);
   document.getElementById('plannerTitle').textContent=state.settings.title;
   document.getElementById('plannerQuote').textContent=state.settings.quote;
-  if(state.settings.customBg && state.settings.monthlyTheme===false){
+  if(state.settings.customBg && !appearance && state.settings.monthlyTheme===false){
     document.body.style.backgroundImage=`linear-gradient(rgba(10,5,3,.18),rgba(10,5,3,.25)),url("${state.settings.customBg}")`;
   }else document.body.style.backgroundImage='';
   document.getElementById('titleInput').value=state.settings.title;
   document.getElementById('quoteInput').value=state.settings.quote;
   document.getElementById('opacityRange').value=state.settings.opacity||93;
-  document.querySelectorAll('[data-theme-choice]').forEach(b=>b.classList.toggle('active',b.dataset.themeChoice===(state.settings.monthlyTheme!==false?'monthly':state.settings.theme)));
+  document.querySelectorAll('[data-theme-choice]').forEach(b=>b.classList.toggle('active',b.dataset.themeChoice===(appearance||(state.settings.monthlyTheme!==false?'monthly':state.settings.theme))));
   document.querySelectorAll('[data-device-choice]').forEach(b=>b.classList.toggle('active',b.dataset.deviceChoice===(state.settings.device||'auto')));
 }
-document.querySelectorAll('[data-theme-choice]').forEach(b=>b.onclick=()=>{state.settings.monthlyTheme=b.dataset.themeChoice==='monthly';if(!state.settings.monthlyTheme)state.settings.theme=b.dataset.themeChoice;state.settings.customBg='';save();applySettings()})
+document.querySelectorAll('[data-theme-choice]').forEach(button=>button.onclick=()=>{
+  const choice=button.dataset.themeChoice;
+  if(choice==='emerald'||choice==='graphite')state.settings.appearance=choice;
+  else{
+    state.settings.appearance='';
+    state.settings.monthlyTheme=choice==='monthly';
+    if(!state.settings.monthlyTheme)state.settings.theme=choice;
+    state.settings.customBg='';
+  }
+  save();applySettings();
+});
 document.querySelectorAll('[data-device-choice]').forEach(b=>b.onclick=()=>{state.settings.device=b.dataset.deviceChoice;save();applySettings();toast('Размер изменён')})
 document.getElementById('opacityRange').oninput=e=>{state.settings.opacity=+e.target.value;save();applySettings()}
 document.getElementById('savePersonal').onclick=()=>{state.settings.title=document.getElementById('titleInput').value||'Мой планер';state.settings.quote=document.getElementById('quoteInput').value||'';save();applySettings();toast()}
 document.getElementById('removeBg').onclick=()=>{state.settings.customBg='';save();applySettings()}
-document.getElementById('bgUpload').onchange=async e=>{const f=e.target.files[0];if(!f)return;state.settings.customBg=await resizeImage(f,1600);state.settings.monthlyTheme=false;save();applySettings();toast('Фон сохранён')}
+document.getElementById('bgUpload').onchange=async e=>{const f=e.target.files[0];if(!f)return;state.settings.customBg=await resizeImage(f,1600);state.settings.appearance='';state.settings.monthlyTheme=false;save();applySettings();toast('Фон сохранён')}
 document.getElementById('exportBtn').onclick=()=>{const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([JSON.stringify(state,null,2)],{type:'application/json'}));a.download='planner-backup-v3.json';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),1000)}
 document.getElementById('importFile').onchange=e=>{const f=e.target.files[0];if(!f)return;const r=new FileReader();r.onload=()=>{try{undoStack.length=0;updateUndoBar();state=deepMerge(defaults,JSON.parse(r.result));save();renderAll();toast('Данные восстановлены')}catch(err){alert('Не удалось прочитать файл')}};r.readAsText(f)}
 document.getElementById('resetBtn').onclick=()=>{if(confirm('Удалить все данные планера?')){undoStack.length=0;updateUndoBar();state=clone(defaults);save();renderAll();toast('Данные очищены')}}
@@ -2147,9 +2236,16 @@ function openPlannerView(view){
   if(view==='mandatory'||view==='habits')view='week';
   if(view==='week')renderTodayPanel();
   if(view==='treasury')openTreasuryOverview();
-  document.querySelectorAll('.navbtn').forEach(button=>button.classList.toggle('active',button.dataset.view===view));
+  document.querySelectorAll('.navbtn').forEach(button=>{
+    const active=button.dataset.view===view;
+    button.classList.toggle('active',active);
+    if(active)button.setAttribute('aria-current','page');
+    else button.removeAttribute('aria-current');
+  });
   document.querySelectorAll('.view').forEach(panel=>panel.classList.toggle('active',panel.id===view));
-  window.scrollTo({top:0,behavior:'smooth'});
+  document.body.dataset.view=view;
+  if(view==='cabinet'||view==='month')showCabinetPeriod(view);
+  window.scrollTo({top:0,behavior:'instant'});
 }
 document.querySelectorAll('.navbtn').forEach(button=>button.onclick=()=>openPlannerView(button.dataset.view));
 document.getElementById('openSettings').onclick=()=>openPlannerView('settings');
@@ -3042,7 +3138,9 @@ function renderAll(){
   renderTreasury();
   renderBody();
   applySettings();
+  refreshOpenCabinet();
 }
+initializeCabinet();
 renderAll();
 </script>
 
