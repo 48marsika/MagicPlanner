@@ -707,15 +707,16 @@ body input[type=file]:focus-visible{outline:2px solid var(--accent);outline-offs
 .helper-edit-actions{display:flex;gap:6px;flex-wrap:wrap}
 </style>
 
-<link rel="manifest" href="manifest.webmanifest">
+<link rel="manifest" href="manifest.webmanifest?v=15">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="apple-mobile-web-app-title" content="Magic Planner">
-<link rel="apple-touch-icon" href="icon-192.svg">
+<link rel="icon" type="image/svg+xml" href="planner-icon.svg">
+<link rel="apple-touch-icon" href="planner-icon-192.png">
 
-<link rel="stylesheet" href="./cabinet.css?planner-build=14">
+<link rel="stylesheet" href="./cabinet.css?planner-build=15">
 </head>
-<body data-planner-build="14" data-theme="emerald" data-device="auto">
+<body data-planner-build="15" data-theme="emerald" data-device="auto">
 <div class="app">
   <div class="planner-masthead">
     <button id="cabinetHome" class="brand-button" type="button"><span aria-hidden="true">✦</span> Magic Planner</button>
@@ -1200,7 +1201,7 @@ body input[type=file]:focus-visible{outline:2px solid var(--accent);outline-offs
 <p class="small" id="paymentExpenseMessage" role="status"></p><div class="week-transfer-actions"><button id="paymentExpenseSkip" type="button" class="btn ghost">Уже записано / пропустить</button><button type="submit" class="btn">Записать расход</button></div></form></dialog>
 <div id="toast" class="toast">Сохранено</div><div id="undoBar" class="undo-bar" hidden><span id="undoMessage"></span><button id="undoDelete" class="btn secondary">Отменить удаление</button><button id="dismissUndo" class="icon-btn" aria-label="Закрыть">×</button></div>
 
-<script src="./cabinet.js?planner-build=14"></script>
+<script src="./cabinet.js?planner-build=15"></script>
 <script>
 const KEY='yuliaPlannerV3';
 const OLDKEY='yuliaPlannerV2';

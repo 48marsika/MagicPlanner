@@ -1,4 +1,4 @@
-const BUILD='14';
+const BUILD='15';
 const CACHE='magic-planner-v'+BUILD;
 const scope=new URL(self.registration.scope);
 const shell=new URL('index.html?planner-build='+BUILD,scope);
@@ -7,7 +7,7 @@ const releaseAssets=[
   [new URL('cabinet.css?planner-build='+BUILD,scope),'/* Magic Planner build: '+BUILD+' */'],
   [new URL('cabinet.js?planner-build='+BUILD,scope),'/* Magic Planner build: '+BUILD+' */']
 ];
-const assets=['manifest.webmanifest','icon-192.svg','icon-512.svg'].map(path=>new URL(path,scope));
+const assets=['manifest.webmanifest?v=15','planner-icon.svg','planner-icon-192.png','planner-icon-512.png'].map(path=>new URL(path,scope));
 const releaseUrls=new Set(releaseAssets.map(([url])=>url.href));
 
 self.addEventListener('install', event=>{
