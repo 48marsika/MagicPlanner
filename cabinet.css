@@ -1,4 +1,4 @@
-/* Magic Planner build: 9 */
+/* Magic Planner build: 10 */
 body[data-theme="emerald"] {
   color-scheme: light;
   --text: #192834;
@@ -132,9 +132,6 @@ button.cabinet-metric {
 .cabinet-link { color:var(--accent);background:none;border:0;padding:5px 3px;font-size:12px;font-weight:700;white-space:nowrap }
 .cabinet-link:hover { text-decoration:underline }
 .cabinet-empty { min-height:155px;display:grid;align-content:center;justify-items:center;gap:4px;text-align:center;color:var(--muted);font-size:14px }
-.cabinet-savings-plot { display:block;width:100%;height:auto;max-height:215px;margin-top:8px }
-.cabinet-savings-plot text { fill:var(--muted);font:11px system-ui,sans-serif }
-.cabinet-savings-plot .cabinet-plot-value { fill:var(--accent);font-weight:bold;font-size:13px }
 .cabinet-expenses { display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.2fr);align-items:center;gap:12px;margin-top:10px }
 .cabinet-donut { display:grid;place-items:center;aspect-ratio:1;width:min(100%,165px);border-radius:50%;justify-self:center }
 .cabinet-donut strong { display:grid;place-items:center;text-align:center;width:69%;aspect-ratio:1;border-radius:50%;background:var(--panel);font-size:clamp(12px,1.65vw,18px) }
@@ -293,3 +290,19 @@ button.cabinet-metric {
 #studentBalanceForm p { margin:0 }
 #studentBalanceFormStatus:empty { display:none }
 .student-balance-sr { position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap }
+
+#cabinetSavingsPicker { margin:7px 0;color:var(--text);font-size:12px }
+#cabinetSavingsPicker summary { color:var(--accent);cursor:pointer;font-weight:650 }
+#cabinetSavingsChoices { border:1px solid var(--line);border-radius:11px;padding:6px 8px;max-height:142px;overflow:auto }
+#cabinetSavingsChoices label { display:flex;align-items:flex-start;gap:6px;padding:2px 0;overflow-wrap:anywhere }
+.cabinet-pot-grid { display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin-top:8px }
+.cabinet-pot-grid:has(> :only-child) { grid-template-columns:1fr }
+.cabinet-pot-chart { min-width:0;padding:8px;border:1px solid var(--line);border-radius:13px;background:var(--panel-strong) }
+.cabinet-pot-chart h3 { margin:0 0 5px;font-size:13px;overflow-wrap:anywhere }
+.cabinet-pot-chart h3 span { color:var(--muted);font-size:10px;font-weight:400 }
+.cabinet-pot-goal { display:flex;align-items:center;gap:6px;font-size:13px;line-height:1.2;overflow-wrap:anywhere }
+.cabinet-pot-goal small { display:block;margin-top:2px;color:var(--muted);font-size:10px }
+.cabinet-pot-ring { flex:none;width:38px;aspect-ratio:1;border-radius:50%;display:grid;place-items:center;background:conic-gradient(var(--accent) var(--pot-percent),var(--theme-soft) 0) }
+.cabinet-pot-ring span { display:grid;width:29px;aspect-ratio:1;place-items:center;border-radius:50%;background:var(--panel-strong);font-size:9px;font-weight:700 }
+.cabinet-pot-trend { display:block;width:100%;height:33px;margin-top:3px;overflow:visible }
+.cabinet-pot-months { display:flex;justify-content:space-between;color:var(--muted);font-size:10px }

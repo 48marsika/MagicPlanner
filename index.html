@@ -713,9 +713,9 @@ body input[type=file]:focus-visible{outline:2px solid var(--accent);outline-offs
 <meta name="apple-mobile-web-app-title" content="Magic Planner">
 <link rel="apple-touch-icon" href="icon-192.svg">
 
-<link rel="stylesheet" href="./cabinet.css?planner-build=9">
+<link rel="stylesheet" href="./cabinet.css?planner-build=10">
 </head>
-<body data-planner-build="9" data-theme="emerald" data-device="auto">
+<body data-planner-build="10" data-theme="emerald" data-device="auto">
 <div class="app">
   <div class="planner-masthead">
     <button id="cabinetHome" class="brand-button" type="button"><span aria-hidden="true">✦</span> Magic Planner</button>
@@ -755,7 +755,15 @@ body input[type=file]:focus-visible{outline:2px solid var(--accent);outline-offs
     <div class="cabinet-card-heading cabinet-money-heading"><h2>Деньги</h2><button class="btn" id="cabinetQuickExpense" type="button">+ Расход</button></div>
     <div id="cabinetMetrics" class="cabinet-metrics"></div>
     <div class="cabinet-charts">
-      <article class="card cabinet-card"><h2>Динамика накоплений</h2><p class="small">Взносы в копилки по датам отметок</p><div id="cabinetSavingsChart"></div></article>
+      <article class="card cabinet-card">
+        <h2>Динамика накоплений</h2>
+        <p class="small">Прогресс каждой копилки за последние 6 месяцев</p>
+        <details id="cabinetSavingsPicker" hidden>
+          <summary>Выбрать копилки</summary>
+          <fieldset id="cabinetSavingsChoices"><legend>До 4 копилок на диаграммах</legend></fieldset>
+        </details>
+        <div id="cabinetSavingsChart"></div>
+      </article>
       <article class="card cabinet-card"><h2>Расходы по категориям</h2><p class="small">Фактические расходы за выбранный месяц</p><div id="cabinetExpensesChart"></div></article>
     </div>
     <div id="cabinetPlansSlot">
@@ -1177,7 +1185,7 @@ body input[type=file]:focus-visible{outline:2px solid var(--accent);outline-offs
 <p class="small" id="paymentExpenseMessage" role="status"></p><div class="week-transfer-actions"><button id="paymentExpenseSkip" type="button" class="btn ghost">Уже записано / пропустить</button><button type="submit" class="btn">Записать расход</button></div></form></dialog>
 <div id="toast" class="toast">Сохранено</div><div id="undoBar" class="undo-bar" hidden><span id="undoMessage"></span><button id="undoDelete" class="btn secondary">Отменить удаление</button><button id="dismissUndo" class="icon-btn" aria-label="Закрыть">×</button></div>
 
-<script src="./cabinet.js?planner-build=9"></script>
+<script src="./cabinet.js?planner-build=10"></script>
 <script>
 const KEY='yuliaPlannerV3';
 const OLDKEY='yuliaPlannerV2';

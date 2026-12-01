@@ -1,4 +1,4 @@
-/* Magic Planner build: 9 */
+/* Magic Planner build: 10 */
 /* Dashboard and the shared monthly plans table. */
 let cabinetPeriod;
 let cabinetDate;
@@ -12,33 +12,43 @@ const monthPlanDays = period => {
 const cabinetShortMonth = new Intl.DateTimeFormat('ru-RU', {month:'short', timeZone:'UTC'});
 const cabinetPercent = new Intl.NumberFormat('ru-RU', {maximumFractionDigits:1});
 
+const cabinetSavingsLimit = 4;
+const cabinetDatedDeposit = /^\d{4}-(0[1-9]|1[0-2])$/;
 function cabinetSavings(period) {
   const {pots, history} = state.savings52;
-  const unique = new Map([...history, ...pots].map(pot => [pot.id, pot]));
-  const monthly = new Map();
-  let undated = 0;
-  let datedTotal = 0;
-  for (const pot of unique.values()) {
+  const activeIds = new Set(pots.map(pot => pot.id));
+  const activeAndArchived = new Map([...pots, ...history.filter(pot => !activeIds.has(pot.id))].map(pot => [pot.id,pot]));
+  const keys = Array.from({length:6}, (_, i) => shiftMandatoryMonth(period,i - 5));
+  const includeUndated = period === localPlannerDate().slice(0,7);
+  const charts = [...activeAndArchived.values()].map(pot => {
+    const deposits = new Map();
+    let beforeChart = 0;
+    let undated = 0;
     for (const cell of pot.cells) {
       if (!cell.done) continue;
-      const key = String(cell.paidDate || '').slice(0, 7);
-      if (/^\d{4}-(0[1-9]|1[0-2])$/.test(key)) {
-        monthly.set(key, (monthly.get(key) || 0) + cell.amountCents);
-        if (key <= period) datedTotal += cell.amountCents;
-      } else {
-        undated += cell.amountCents;
-      }
+      const key = String(cell.paidDate || '').slice(0,7);
+      if (!cabinetDatedDeposit.test(key)) undated += cell.amountCents;
+      else if (key < keys[0]) beforeChart += cell.amountCents;
+      else if (key <= period) deposits.set(key,(deposits.get(key) || 0) + cell.amountCents);
     }
-  }
-  return {monthly, datedTotal, undated};
+    let dated = beforeChart;
+    const points = keys.map(key => ({key, amount:dated += deposits.get(key) || 0}));
+    return {
+      id:pot.id, name:pot.name || 'Копилка', target:pot.targetCents,
+      archived:!activeIds.has(pot.id), points,
+      saved:dated + (includeUndated ? undated : 0), currentContribution:deposits.get(period) || 0
+    };
+  });
+  return {
+    charts,
+    total:charts.reduce((sum,chart) => sum + chart.saved,0),
+    currentContribution:charts.reduce((sum,chart) => sum + chart.currentContribution,0)
+  };
 }
 
 function renderCabinetMetrics(finance, savings) {
   const previous = financeMonthData(shiftMandatoryMonth(cabinetPeriod, -1));
   const balance = finance.income - finance.expense;
-  const currentSavings = savings.monthly.get(cabinetPeriod) || 0;
-  const includeUndated = cabinetPeriod === localPlannerDate().slice(0, 7);
-  const totalSavings = savings.datedTotal + (includeUndated ? savings.undated : 0);
   const metrics = [
     {label:'Доходы', icon:'↓', value:finance.hasIncome ? finance.income : null,
       change:finance.hasIncome && previous.hasIncome ? finance.income - previous.income : null, target:'salary'},
@@ -47,8 +57,8 @@ function renderCabinetMetrics(finance, savings) {
     {label:'Остаток', icon:'≋', value:finance.hasIncome || finance.hasExpenses ? balance : null,
       change:(finance.hasIncome || finance.hasExpenses) && (previous.hasIncome || previous.hasExpenses)
         ? balance - (previous.income - previous.expense) : null, target:'overview'},
-    {label:'Накопления', icon:'◎', value:totalSavings, target:'savings52',
-      note:currentSavings ? '+' + budgetMoney(currentSavings) + ' за месяц' : 'В копилках'}
+    {label:'Накопления', icon:'◎', value:savings.total, target:'savings52',
+      note:savings.currentContribution ? '+' + budgetMoney(savings.currentContribution) + ' за месяц' : 'В копилках'}
   ];
   cabinetElement('cabinetMetrics').innerHTML = metrics.map(({label, icon, value, change, note, target}) => {
     const delta = change == null ? '' : (change > 0 ? '+' : change < 0 ? '−' : '') + budgetMoney(Math.abs(change)) + ' к прошлому месяцу';
@@ -61,28 +71,75 @@ function renderCabinetMetrics(finance, savings) {
   }).join('');
 }
 
-function renderCabinetSavings(savings) {
-  const host = cabinetElement('cabinetSavingsChart');
-  if (!savings.datedTotal) {
-    host.innerHTML = '<div class="cabinet-empty"><p>Здесь появится график после первого взноса с датой.</p><button class="cabinet-link" data-cabinet-target="savings52" type="button">Открыть копилки ›</button></div>';
-    return;
-  }
-  const keys = Array.from({length:6}, (_, i) => shiftMandatoryMonth(cabinetPeriod, i - 5));
-  let total = savings.datedTotal - keys.reduce((sum, key) => sum + (savings.monthly.get(key) || 0), 0);
-  const points = keys.map((key, index) => {
-    total += savings.monthly.get(key) || 0;
-    return {key, amount:total, x:48 + index * 75, y:139 - 112 * total / savings.datedTotal};
-  });
+function cabinetPotChart(chart) {
+  const ratio = chart.target > 0 ? Math.min(1,chart.saved / chart.target) : 0;
+  const percent = Math.floor(ratio * 100);
+  const goalReached = chart.target > 0 && chart.saved >= chart.target;
+  const goal = chart.target > 0
+    ? goalReached ? 'Цель достигнута' : 'До цели ' + budgetMoney(chart.target - chart.saved)
+    : 'Цель не задана';
+  const scale = Math.max(1,...chart.points.map(point => point.amount));
+  const points = chart.points.map(({key, amount},index) => ({key,amount,x:6 + 24 * index,y:36 - amount * 28 / scale}));
   const line = points.map(({x,y}) => `${x},${y}`).join(' ');
-  host.innerHTML = `<svg class="cabinet-savings-plot" viewBox="0 0 456 178" role="img" aria-label="Накопления за последние шесть месяцев">
-    <defs><linearGradient id="cabinetSavingsFade" x2="0" y2="100%"><stop stop-color="var(--accent)" stop-opacity=".24"/><stop offset="100%" stop-color="var(--accent)" stop-opacity="0"/></linearGradient></defs>
-    ${[27, 55, 83, 111, 139].map(y => `<line x1="25" x2="440" y1="${y}" y2="${y}" stroke="var(--line)"/>`).join('')}
-    <polygon points="48,139 ${line} 423,139" fill="url(#cabinetSavingsFade)"/>
-    <polyline points="${line}" fill="none" stroke="var(--accent)" stroke-width="2.5" stroke-linejoin="round"/>
-    ${points.map(({key, amount, x, y}) => `<circle cx="${x}" cy="${y}" r="4" fill="var(--panel-strong)" stroke="var(--accent)" stroke-width="2"><title>${mandatoryMonthTitle(key)} · ${budgetMoney(amount)}</title></circle>
-      <text x="${x}" y="161" text-anchor="middle">${cabinetShortMonth.format(new Date(key + '-01T12:00Z'))}</text>`).join('')}
-    <text class="cabinet-plot-value" x="436" y="16" text-anchor="end">${budgetMoney(savings.datedTotal)}</text>
-  </svg>`;
+  const shortMonth = key => cabinetShortMonth.format(new Date(key + '-01T12:00Z'));
+  return `<section class="cabinet-pot-chart">
+    <h3>${esc(chart.name)}${chart.archived ? ' <span>Архив</span>' : ''}</h3>
+    <div class="cabinet-pot-goal">
+      <div class="cabinet-pot-ring" style="--pot-percent:${ratio * 100}%" aria-hidden="true"><span>${percent}%</span></div>
+      <div><strong>${budgetMoney(chart.saved)}</strong><small>${goal}</small></div>
+    </div>
+    <svg class="cabinet-pot-trend" viewBox="0 0 132 42" role="img" aria-label="${esc('Накоплено по месяцам · ' + chart.name)}">
+      <line x1="6" x2="126" y1="36" y2="36" stroke="var(--line)"/>
+      <polyline points="${line}" fill="none" stroke="var(--accent)" stroke-width="2" stroke-linejoin="round"/>
+      ${points.map(({key,amount,x,y}) => `<circle cx="${x}" cy="${y}" r="2.6" fill="var(--panel-strong)" stroke="var(--accent)" stroke-width="1.5"><title>${mandatoryMonthTitle(key)} · ${budgetMoney(amount)}</title></circle>`).join('')}
+    </svg>
+    <div class="cabinet-pot-months" aria-hidden="true"><span>${shortMonth(points[0].key)}</span><span>${shortMonth(points.at(-1).key)}</span></div>
+  </section>`;
+}
+function selectedCabinetSavings(charts) {
+  const saved = state.settings.savingsChartPots;
+  const selected = Array.isArray(saved) ? new Set(saved) : new Set(charts.slice(0,cabinetSavingsLimit).map(chart => chart.id));
+  return charts.filter(chart => selected.has(chart.id)).slice(0,cabinetSavingsLimit);
+}
+function renderCabinetSavings({charts}) {
+  const host = cabinetElement('cabinetSavingsChart');
+  const picker = cabinetElement('cabinetSavingsPicker');
+  const selected = selectedCabinetSavings(charts);
+  const selectedIds = new Set(selected.map(chart => chart.id));
+  picker.hidden = charts.length <= cabinetSavingsLimit && selected.length === charts.length;
+  cabinetElement('cabinetSavingsChoices').querySelectorAll('label').forEach(label => label.remove());
+  if (!picker.hidden) {
+    const choices = cabinetElement('cabinetSavingsChoices');
+    choices.insertAdjacentHTML('beforeend',charts.map((chart,index) => {
+      const checked = selectedIds.has(chart.id);
+      return `<label><input type="checkbox" data-savings-chart-index="${index}" ${checked ? 'checked' : selected.length === cabinetSavingsLimit ? 'disabled' : ''}><span>${esc(chart.name)}${chart.archived ? ' · архив' : ''}</span></label>`;
+    }).join(''));
+  }
+  if (!charts.length) {
+    host.innerHTML = '<div class="cabinet-empty"><p>Добавь копилку, чтобы увидеть её диаграмму.</p><button class="cabinet-link" data-cabinet-target="savings52" type="button">Открыть копилки ›</button></div>';
+  } else if (!selected.length) {
+    host.innerHTML = '<p class="small">Выбери копилки для диаграмм.</p>';
+  } else {
+    host.innerHTML = `<div class="cabinet-pot-grid">${selected.map(cabinetPotChart).join('')}</div>`;
+  }
+}
+function initializeCabinetSavings() {
+  const choices = cabinetElement('cabinetSavingsChoices');
+  if (!choices) return;
+  choices.onchange = event => {
+    const input = event.target;
+    if (!input.matches('[data-savings-chart-index]')) return;
+    const savings = cabinetSavings(cabinetPeriod);
+    const chart = savings.charts[Number(input.dataset.savingsChartIndex)];
+    if (!chart) return;
+    const ids = new Set(selectedCabinetSavings(savings.charts).map(item => item.id));
+    if (input.checked && ids.size < cabinetSavingsLimit) ids.add(chart.id);
+    if (!input.checked) ids.delete(chart.id);
+    state.settings.savingsChartPots = [...ids];
+    save();
+    renderCabinetSavings(savings);
+    choices.querySelector('[data-savings-chart-index="' + input.dataset.savingsChartIndex + '"]')?.focus({preventScroll:true});
+  };
 }
 
 function renderCabinetExpenses(finance) {
@@ -330,6 +387,7 @@ function initializeCabinet() {
   initializeCabinetExpense();
   initializeMolvaBoard();
   initializeStudentBalance();
+  initializeCabinetSavings();
   cabinetElement('cabinetHome').onclick = () => openPlannerView('cabinet');
   cabinetElement('cabinetTheme').onclick = () => {
     state.settings.appearance = state.settings.appearance === 'graphite' ? 'emerald' : 'graphite';
