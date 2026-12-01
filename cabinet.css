@@ -1,4 +1,4 @@
-/* Magic Planner build: 13 */
+/* Magic Planner build: 14 */
 body[data-theme="emerald"] {
   color-scheme: light;
   --text: #192834;
@@ -314,3 +314,6 @@ button.cabinet-metric {
   .cabinet-pot-breakdown { grid-template-columns:1fr }
   .cabinet-pot-donut { max-width:90px }
 }
+
+.student-row-actions { display:flex;flex-wrap:wrap;gap:3px }
+#studentNameStatus:empty { display:none }

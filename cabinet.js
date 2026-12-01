@@ -1,4 +1,4 @@
-/* Magic Planner build: 13 */
+/* Magic Planner build: 14 */
 /* Dashboard and the shared monthly plans table. */
 let cabinetPeriod;
 let cabinetDate;
@@ -708,6 +708,8 @@ function journalLessonsRemaining(months,period) {
 }
 function setStudentJournalAccount(uid) {
   if (studentJournalAccount === uid) return;
+  const nameDialog = cabinetElement('studentNameDialog');
+  if (nameDialog?.open) nameDialog.close();
   if (cabinetElement('cabinetFloatingContent')?.contains(cabinetElement('studentBalancePanel'))) cabinetElement('cabinetFloating').close();
   studentJournalAccount = uid;
   studentBalanceRows = [];
@@ -728,33 +730,54 @@ function readStudentBalanceLinks() {
     return [];
   }
 }
+function cleanJournalName(name) {
+  return typeof name === 'string' ? name.trim() : '';
+}
+function journalDisplayName(link, student) {
+  return cleanJournalName(link.alias) || cleanJournalName(student?.name) || cleanJournalName(link.journalName);
+}
+function rememberJournalNames(links, rows) {
+  const names = new Map(rows.map(row=>[row.id,cleanJournalName(row.student?.name)]));
+  let changed = false;
+  const next = links.map(link=>{
+    const name = names.get(link.id);
+    if (!name || name === link.journalName) return link;
+    changed = true;
+    return {...link,journalName:name};
+  });
+  if (changed) {
+    try { localStorage.setItem(studentBalanceStorageKey(),JSON.stringify(next)); }
+    catch { /* Names from the current refresh are still available in memory. */ }
+  }
+  return next;
+}
 function renderStudentBalance(links,period=monthlyFocusPeriod()) {
   cabinetElement('studentBalancePeriod').textContent = period.label;
   cabinetElement('studentBalanceTable').hidden = !links.length;
   const rows = new Map(studentBalanceRows.map(row=>[row.id,row]));
-  cabinetElement('studentBalanceRows').innerHTML = links.map(({id},index)=>{
-    const row = rows.get(id);
+  cabinetElement('studentBalanceRows').innerHTML = links.map((link,index)=>{
+    const row = rows.get(link.id);
     const student = row?.student;
-    const name = student?.name || 'Ученик ' + (index + 1);
+    const name = journalDisplayName(link,student) || 'Ученик ' + (index + 1);
     const price = student?.price;
     const amount = price !== '' && price != null && Number.isFinite(Number(price)) ? studentBalanceNumber.format(Number(price))+' ₽' : '—';
     const remaining = student ? journalLessonsRemaining(student.months,period.key) : null;
     return `<tr><th scope="row">${esc(name)}${row?.failed ? '<small>Ссылка недоступна</small>' : ''}</th>
       <td>${amount}</td><td${remaining !== null && remaining <= 0 ? ' class="student-balance-low"' : ''}>${remaining === null ? '—' : studentBalanceNumber.format(remaining)}</td>
-      <td><button class="btn ghost" type="button" data-student-disconnect="${index}" aria-label="${esc('Отключить: '+name)}" title="Отключить">×</button></td></tr>`;
+      <td><div class="student-row-actions"><button class="btn ghost" type="button" data-student-rename="${index}" aria-label="${esc('Изменить имя: '+name)}" title="Изменить имя">✎</button><button class="btn ghost" type="button" data-student-disconnect="${index}" aria-label="${esc('Отключить: '+name)}" title="Отключить">×</button></div></td></tr>`;
   }).join('');
 }
 function setStudentBalanceBusy(busy) {
   studentBalanceBusy = busy;
   cabinetElement('studentBalanceRefresh').disabled = busy || !readStudentBalanceLinks().length;
   cabinetElement('studentBalanceForm').querySelector('[type=submit]').disabled = busy || !studentJournalAccount;
-  document.querySelectorAll('[data-student-disconnect]').forEach(button=>button.disabled=busy);
+  document.querySelectorAll('[data-student-disconnect],[data-student-rename]').forEach(button=>button.disabled=busy);
 }
 async function refreshStudentBalance() {
   if (studentBalanceBusy) return;
   const status = cabinetElement('studentBalanceStatus');
   const account = studentJournalAccount;
-  const links = readStudentBalanceLinks();
+  let links = readStudentBalanceLinks();
   renderStudentBalance(links);
   if (!links.length) {
     status.textContent = account ? 'Подключи первую личную ссылку, чтобы увидеть баланс.' : 'Войди в планнер, чтобы подключить журнал.';
@@ -771,6 +794,7 @@ async function refreshStudentBalance() {
     }));
     if (account !== studentJournalAccount) return;
     studentBalanceRows = rows;
+    links = rememberJournalNames(links,rows);
     status.textContent = studentBalanceRows.some(row=>row.failed)
       ? 'Часть записей недоступна. При необходимости подключи актуальную ссылку.'
       : 'Данные из «Учёта оплаты» обновлены.';
@@ -795,6 +819,33 @@ function initializeStudentBalance() {
   if (!form) return;
   const input = form.elements.namedItem('link');
   const status = cabinetElement('studentBalanceFormStatus');
+  const nameDialog = cabinetElement('studentNameDialog');
+  const nameInput = cabinetElement('studentNameInput');
+  const nameStatus = cabinetElement('studentNameStatus');
+  let editingStudent = null;
+  cabinetElement('studentNameClose').onclick = () => nameDialog.close();
+  cabinetElement('studentNameForm').onsubmit = event=>{
+    event.preventDefault();
+    if (!editingStudent || editingStudent.account !== studentJournalAccount) return;
+    const links = readStudentBalanceLinks();
+    const link = links.find(item=>item.id===editingStudent.id);
+    if (!link) {
+      nameDialog.close();
+      return;
+    }
+    const alias = cleanJournalName(nameInput.value);
+    if (alias) link.alias = alias;
+    else delete link.alias;
+    try {
+      localStorage.setItem(studentBalanceStorageKey(),JSON.stringify(links));
+    } catch {
+      nameStatus.textContent = 'Браузер не смог сохранить имя.';
+      return;
+    }
+    nameDialog.close();
+    renderStudentBalance(links);
+    cabinetElement('studentBalanceRows').querySelector('[data-student-rename="' + links.indexOf(link) + '"]')?.focus();
+  };
   cabinetElement('treasuryStudentBalance').onclick = () => openCabinetFloating('students');
   cabinetElement('studentBalanceRefresh').onclick = refreshStudentBalance;
   cabinetElement('cabinetFloating').addEventListener('close',()=>{
@@ -822,7 +873,11 @@ function initializeStudentBalance() {
       const records = await loadJournalBundle();
       const student = await readJournalStudent(records,link);
       if (account !== studentJournalAccount) return;
-      const next = [...links.filter(saved=>saved.id!==link.id),link];
+      const previous = links.find(saved=>saved.id===link.id);
+      const connected = {...previous,...link};
+      const name = cleanJournalName(student.name);
+      if (name) connected.journalName = name;
+      const next = previous ? links.map(saved=>saved===previous ? connected : saved) : [...links,connected];
       localStorage.setItem(studentBalanceStorageKey(),JSON.stringify(next));
       studentBalanceRows = [...studentBalanceRows.filter(row=>row.id!==link.id),{id:link.id,student}];
       input.value = '';
@@ -836,9 +891,21 @@ function initializeStudentBalance() {
     }
   };
   cabinetElement('studentBalanceRows').onclick = event=>{
-    const button = event.target.closest('[data-student-disconnect]');
+    const button = event.target.closest('[data-student-disconnect],[data-student-rename]');
     if (!button || studentBalanceBusy) return;
     const links = readStudentBalanceLinks();
+    if (button.hasAttribute('data-student-rename')) {
+      const link = links[Number(button.dataset.studentRename)];
+      if (!link) return;
+      const student = studentBalanceRows.find(row=>row.id===link.id)?.student;
+      editingStudent = {id:link.id,account:studentJournalAccount};
+      nameInput.value = cleanJournalName(link.alias);
+      nameInput.placeholder = journalDisplayName({...link,alias:''},student) || 'Например, Анна';
+      nameStatus.textContent = '';
+      nameDialog.showModal();
+      nameInput.focus();
+      return;
+    }
     const [removed] = links.splice(Number(button.dataset.studentDisconnect),1);
     if (!removed) return;
     localStorage.setItem(studentBalanceStorageKey(),JSON.stringify(links));

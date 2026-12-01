@@ -713,9 +713,9 @@ body input[type=file]:focus-visible{outline:2px solid var(--accent);outline-offs
 <meta name="apple-mobile-web-app-title" content="Magic Planner">
 <link rel="apple-touch-icon" href="icon-192.svg">
 
-<link rel="stylesheet" href="./cabinet.css?planner-build=13">
+<link rel="stylesheet" href="./cabinet.css?planner-build=14">
 </head>
-<body data-planner-build="13" data-theme="emerald" data-device="auto">
+<body data-planner-build="14" data-theme="emerald" data-device="auto">
 <div class="app">
   <div class="planner-masthead">
     <button id="cabinetHome" class="brand-button" type="button"><span aria-hidden="true">✦</span> Magic Planner</button>
@@ -827,6 +827,15 @@ body input[type=file]:focus-visible{outline:2px solid var(--accent);outline-offs
       </form>
     </details>
   </section>
+  <dialog id="studentNameDialog" class="week-dialog" aria-labelledby="studentNameTitle">
+    <form id="studentNameForm" class="month-plan-form">
+      <div class="row-between"><h2 id="studentNameTitle">Имя ученика</h2><button class="btn ghost" id="studentNameClose" type="button" aria-label="Закрыть">×</button></div>
+      <label>Имя в планнере<input id="studentNameInput" class="text-input" maxlength="120" autocomplete="off"></label>
+      <p class="small">Оставь поле пустым, чтобы использовать имя из журнала.</p>
+      <p id="studentNameStatus" class="small" role="status"></p>
+      <button class="btn" type="submit">Сохранить</button>
+    </form>
+  </dialog>
   <section id="molvaBoard" hidden>
     <div class="molva-board-heading"><button class="btn" type="button" id="molvaAdd">+ Карточка</button></div>
     <div class="molva-board-columns" id="molvaColumns"></div>
@@ -1191,7 +1200,7 @@ body input[type=file]:focus-visible{outline:2px solid var(--accent);outline-offs
 <p class="small" id="paymentExpenseMessage" role="status"></p><div class="week-transfer-actions"><button id="paymentExpenseSkip" type="button" class="btn ghost">Уже записано / пропустить</button><button type="submit" class="btn">Записать расход</button></div></form></dialog>
 <div id="toast" class="toast">Сохранено</div><div id="undoBar" class="undo-bar" hidden><span id="undoMessage"></span><button id="undoDelete" class="btn secondary">Отменить удаление</button><button id="dismissUndo" class="icon-btn" aria-label="Закрыть">×</button></div>
 
-<script src="./cabinet.js?planner-build=13"></script>
+<script src="./cabinet.js?planner-build=14"></script>
 <script>
 const KEY='yuliaPlannerV3';
 const OLDKEY='yuliaPlannerV2';
