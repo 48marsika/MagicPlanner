@@ -4,21 +4,21 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<meta name="theme-color" content="#2b170f">
+<meta name="theme-color" content="#edf3f6">
 <title>Мой волшебный планер V4 Cloud</title>
 <style>
 :root{
   --panel-alpha:.93;
-  --panel:rgba(255,248,239,var(--panel-alpha));
-  --panel-strong:rgba(255,252,247,.98);
-  --text:#2c1d16;
-  --muted:#806d61;
-  --accent:#a56b39;
-  --accent-dark:#5d341e;
-  --line:rgba(67,43,30,.16);
-  --nav:#29160f;
-  --navText:#f7e7d4;
-  --shadow:0 12px 38px rgba(20,9,5,.24);
+  --panel:#f7fbfc;
+  --panel-strong:#fbfdfe;
+  --text:#192834;
+  --muted:#4c6270;
+  --accent:#087c62;
+  --accent-dark:#08745c;
+  --line:#d3e1e7;
+  --nav:#edf4f6;
+  --navText:#192834;
+  --shadow:0 5px 20px color-mix(in srgb,var(--text) 9%,transparent);
   --radius:24px;
   --content-width:1180px;
 }
@@ -27,55 +27,14 @@ html,body{margin:0;min-height:100%;font-family:Inter,system-ui,-apple-system,Seg
 button,input,select,textarea{font:inherit}
 button{cursor:pointer}
 body{
-  background:linear-gradient(160deg,#32180d,#5b2c14 45%,#170f18);
+  background:var(--nav);
   background-attachment:fixed;background-size:cover;background-position:center;
   transition:background .3s ease;
 }
-body::before{content:"";position:fixed;inset:0;pointer-events:none;z-index:-3;background:linear-gradient(rgba(10,5,3,.04),rgba(10,5,3,.2))}
-body::after{content:"🎃 ✦ 🕯️ ✧ 🔮 ✦ 🎃";position:fixed;left:0;right:0;top:6px;z-index:-2;text-align:center;letter-spacing:24px;font-size:23px;opacity:.33;pointer-events:none}
+body::before{content:"";position:fixed;inset:0;pointer-events:none;z-index:-3;background:transparent}
 
-body[data-theme="autumn"]{background:radial-gradient(circle at 18% 12%,rgba(255,185,91,.38),transparent 28%),linear-gradient(160deg,#4b2816,#87431f 48%,#2c1a15)}
-body[data-theme="autumn"]::after{content:"🍂 ✧ 🍁 ✦ 🍂 ✧ 🍁";opacity:.35}
-
-body[data-theme="halloween"]{
-  background:
-    radial-gradient(circle at 12% 10%,rgba(255,139,38,.40),transparent 24%),
-    radial-gradient(circle at 82% 12%,rgba(135,73,172,.34),transparent 25%),
-    radial-gradient(circle at 65% 72%,rgba(255,88,22,.17),transparent 30%),
-    linear-gradient(155deg,#26100b,#4c1d12 45%,#160f20);
-}
-body[data-theme="halloween"]::after{content:"🎃 ✦ 🕯️ ✧ 🔮 ✦ 🦇 ✧ 🎃";opacity:.38}
-
-body[data-theme="christmas"]{
-  background:
-    radial-gradient(circle at 10% 10%,rgba(255,255,255,.96) 0 2px,transparent 3px),
-    radial-gradient(circle at 75% 18%,rgba(255,255,255,.92) 0 2px,transparent 3px),
-    radial-gradient(circle at 38% 38%,rgba(255,255,255,.85) 0 1.5px,transparent 2.5px),
-    radial-gradient(circle at 60% 76%,rgba(255,255,255,.72) 0 1px,transparent 2px),
-    linear-gradient(155deg,#ffffff,#eaf5ff 44%,#c9e0f4 74%,#a8cbe8);
-  background-size:115px 115px,145px 145px,88px 88px,76px 76px,cover;
-}
-body[data-theme="christmas"]::after{content:"❄️ ✦ ❄️ ✧ ✨ ❄️ ✦ ✨ ❄️";opacity:.72}
-
-body[data-theme="spring"]{
-  background:
-    radial-gradient(circle at 16% 12%,rgba(255,230,239,.9),transparent 30%),
-    radial-gradient(circle at 82% 15%,rgba(255,180,214,.68),transparent 28%),
-    radial-gradient(circle at 50% 75%,rgba(255,210,229,.55),transparent 34%),
-    linear-gradient(155deg,#fff7fb,#f9d5e5 48%,#e9b9d3);
-}
-body[data-theme="spring"]::after{content:"🌸 ✧ 🌷 ✦ 🌺 ✧ 🌸 ✦ 🌷";opacity:.62}
-
-body[data-theme="summer"]{
-  background:
-    radial-gradient(circle at 22% 10%,rgba(255,255,255,.58),transparent 20%),
-    linear-gradient(180deg,#c9fff8 0%,#8cf1e6 24%,#58ddd5 48%,#27c8c6 69%,#19aeb9 100%);
-}
-body[data-theme="summer"]::after{content:"✨ 🌊 ✧ 🫧 ✦ 🐚 ✧ 🌊 ✨";opacity:.5}
-
-body[data-theme="dark"]{background:radial-gradient(circle at 70% 12%,rgba(132,105,185,.25),transparent 26%),linear-gradient(160deg,#0c0b10,#1b1724 52%,#0a090d)}
-body[data-theme="dark"]::after{content:"✦ ✧ ☾ ✦ ✧ ☾";opacity:.35}
-
+body:not([data-month-art]){background:var(--theme-background,var(--theme-hero))}
+body::after{display:none}
 body[data-device="phone"]{--content-width:430px}
 body[data-device="tablet"]{--content-width:820px}
 body[data-device="laptop"]{--content-width:1180px}
@@ -84,40 +43,40 @@ body[data-device="auto"]{--content-width:1180px}
 @media(max-width:520px){body[data-device="auto"]{--content-width:430px}}
 
 .app{width:min(calc(100% - 18px),var(--content-width));margin:0 auto;padding:14px 0 108px}
-.hero{padding:14px 10px 8px;text-align:center;color:#fff9f0;text-shadow:0 3px 20px rgba(0,0,0,.32)}
-body[data-theme="christmas"] .hero,body[data-theme="spring"] .hero,body[data-theme="summer"] .hero{color:#3b2d31;text-shadow:none}
-.hero h1{font-family:Georgia,serif;font-weight:500;font-size:clamp(32px,6vw,58px);margin:4px 0}
+.hero{padding:14px 10px 8px;text-align:center;color:var(--theme-hero-fg);text-shadow:none}
+body[data-theme="christmas"] .hero,body[data-theme="spring"] .hero,body[data-theme="summer"] .hero{color:var(--theme-hero-fg);text-shadow:none}
+.hero h1{font-family:inherit;font-weight:500;font-size:clamp(32px,6vw,58px);margin:4px 0}
 .hero p{margin:0;font-size:13px;letter-spacing:.08em}
-.card{background:var(--panel);backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px);border:1px solid rgba(255,255,255,.38);box-shadow:var(--shadow);border-radius:var(--radius);padding:16px;margin:12px 0}
+.card{background:var(--panel);backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px);border:1px solid var(--line);box-shadow:var(--shadow);border-radius:var(--radius);padding:16px;margin:12px 0}
 .section-title{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:12px}
-.section-title h2{font-family:Georgia,serif;font-size:clamp(28px,5vw,38px);font-weight:500;margin:0}
+.section-title h2{font-family:inherit;font-size:clamp(28px,5vw,38px);font-weight:500;margin:0}
 .sub{color:var(--muted);font-size:13px}
-.btn{border:0;border-radius:14px;padding:10px 14px;background:var(--accent-dark);color:white;box-shadow:0 4px 12px rgba(40,20,10,.15)}
-.btn.secondary{background:#eadbc9;color:#402d22}
+.btn{border:0;border-radius:14px;padding:10px 14px;background:var(--accent-dark);color:var(--on-accent);box-shadow:var(--shadow)}
+.btn.secondary{background:var(--theme-soft);color:var(--text)}
 .btn.ghost{background:transparent;border:1px solid var(--line);color:var(--text);box-shadow:none}
-.btn.danger{background:#713333}
+.btn.danger{background:var(--text)}
 .btn.big{min-height:46px}
 .icon-btn{border:0;background:transparent;font-size:20px;color:var(--muted);padding:6px}
-.badge{display:inline-flex;align-items:center;padding:5px 9px;border-radius:999px;background:#efdfcf;color:#6b5547;font-size:12px}
+.badge{display:inline-flex;align-items:center;padding:5px 9px;border-radius:999px;background:var(--theme-soft);color:var(--muted);font-size:12px}
 .text-input{width:100%;border:0;border-bottom:1px solid var(--line);background:transparent;padding:8px 4px;outline:none;color:var(--text)}
 .text-input:focus{border-bottom-color:var(--accent)}
 .check{width:25px;height:25px;accent-color:var(--accent)}
 .row-between{display:flex;align-items:center;justify-content:space-between;gap:10px}
-.scrollbox{overflow:auto;border-radius:16px;border:1px solid var(--line);background:rgba(255,255,255,.3)}
+.scrollbox{overflow:auto;border-radius:16px;border:1px solid var(--line);background:var(--panel-strong)}
 .sticky-table{border-collapse:collapse;width:max-content;min-width:100%}
-.sticky-table th,.sticky-table td{border-bottom:1px solid var(--line);border-right:1px solid var(--line);padding:9px;text-align:center;background:rgba(255,250,244,.76)}
-.sticky-table th{font-size:12px;background:rgba(235,219,201,.9);position:sticky;top:0;z-index:3}
-.sticky-table th:first-child,.sticky-table td:first-child{position:sticky;left:0;z-index:2;text-align:left;background:rgba(255,248,240,.99);min-width:180px}
+.sticky-table th,.sticky-table td{border-bottom:1px solid var(--line);border-right:1px solid var(--line);padding:9px;text-align:center;background:var(--panel-strong)}
+.sticky-table th{font-size:12px;background:var(--theme-soft);position:sticky;top:0;z-index:3}
+.sticky-table th:first-child,.sticky-table td:first-child{position:sticky;left:0;z-index:2;text-align:left;background:var(--panel-strong);min-width:180px}
 .sticky-table th:first-child{z-index:4}
 .habit-name,.pay-name{border:0;background:transparent;width:160px;outline:none;color:var(--text)}
 .month-nav{display:flex;align-items:center;justify-content:center;gap:8px;flex-wrap:wrap;margin-bottom:10px}
 .month-nav strong{min-width:160px;text-align:center}
 .period-select{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
-.period-select select,.period-select input{border:1px solid var(--line);border-radius:12px;padding:10px;background:#fffaf5;color:var(--text)}
+.period-select select,.period-select input{border:1px solid var(--line);border-radius:12px;padding:10px;background:var(--panel-strong);color:var(--text)}
 .grid-week{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
-.day-card{background:rgba(255,252,247,.82);border:1px solid var(--line);border-radius:18px;padding:13px}
+.day-card{background:var(--panel-strong);border:1px solid var(--line);border-radius:18px;padding:13px}
 .day-head{display:flex;align-items:center;justify-content:space-between;margin-bottom:8px}
-.day-head h3{font-family:Georgia,serif;font-size:22px;margin:0}
+.day-head h3{font-family:inherit;font-size:22px;margin:0}
 .task-row,.goal-row,.fund-row,.transaction-row{display:flex;align-items:center;gap:8px;padding:7px 0;border-bottom:1px solid var(--line)}
 .goal-row .goaltext{flex:1;min-width:0}
 .goal-row .goaltext.goal-done{opacity:.65;text-decoration:line-through}
@@ -125,74 +84,74 @@ body[data-theme="christmas"] .hero,body[data-theme="spring"] .hero,body[data-the
 .treasury-tabs{display:flex;gap:8px;overflow:auto;margin-bottom:12px;padding-bottom:2px}
 .treasury-tabs .btn{white-space:nowrap}
 .kpi-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}
-.kpi{background:rgba(255,252,247,.86);border:1px solid var(--line);border-radius:18px;padding:13px}
+.kpi{background:var(--panel-strong);border:1px solid var(--line);border-radius:18px;padding:13px}
 .kpi .label{font-size:12px;color:var(--muted)}
 .kpi input{width:100%;font-size:clamp(22px,4vw,34px);font-weight:700;border:0;background:transparent;color:var(--text);outline:none}
 .kpi .smallnote{font-size:11px;color:var(--muted);margin-top:3px}
 .category-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:12px}
-.category-card{background:rgba(255,252,247,.82);border:1px solid var(--line);border-radius:18px;padding:13px}
+.category-card{background:var(--panel-strong);border:1px solid var(--line);border-radius:18px;padding:13px}
 .cat-row{display:flex;align-items:center;gap:8px;padding:6px 0;border-bottom:1px solid var(--line)}
 .cat-row:last-child{border-bottom:0}
 .cat-row .amount{margin-left:auto;font-weight:700}
 .funds-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
-.fund-card{background:rgba(255,252,247,.86);border:1px solid var(--line);border-radius:18px;padding:13px}
+.fund-card{background:var(--panel-strong);border:1px solid var(--line);border-radius:18px;padding:13px}
 .fund-top{display:flex;gap:12px;align-items:flex-start}
-.fund-img{width:88px;height:88px;border-radius:16px;object-fit:cover;background:#efe3d6;border:1px solid var(--line);flex:0 0 auto}
+.fund-img{width:88px;height:88px;border-radius:16px;object-fit:cover;background:var(--theme-soft);border:1px solid var(--line);flex:0 0 auto}
 .fund-img.placeholder{display:flex;align-items:center;justify-content:center;font-size:30px}
 .fund-meta{min-width:0;flex:1}
-.fund-meta h4{margin:0 0 4px;font-family:Georgia,serif;font-size:19px}
+.fund-meta h4{margin:0 0 4px;font-family:inherit;font-size:19px}
 .fund-goal{font-size:12px;color:var(--muted);min-height:32px}
-.progress{height:10px;border-radius:99px;background:#eadfd6;overflow:hidden;margin:8px 0}
-.progress>span{display:block;height:100%;background:linear-gradient(90deg,var(--accent),#cda97e);border-radius:99px}
+.progress{height:10px;border-radius:99px;background:var(--theme-soft);overflow:hidden;margin:8px 0}
+.progress>span{display:block;height:100%;background:var(--accent);border-radius:99px}
 .fund-editor{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:10px}
 .fund-editor .full{grid-column:1/-1}
 .fund-editor input,.fund-editor textarea,.transaction-form input,.transaction-form select,.notes-box,.settings-grid input,.settings-grid select,.settings-grid textarea,.manual-save-bar input{
-  width:100%;border:1px solid var(--line);border-radius:12px;background:#fffaf5;padding:10px;color:var(--text)
+  width:100%;border:1px solid var(--line);border-radius:12px;background:var(--panel-strong);padding:10px;color:var(--text)
 }
 .transaction-form{display:grid;grid-template-columns:1.05fr .85fr .85fr 1fr auto;gap:8px;margin-bottom:10px}
 .transaction-list{display:grid;gap:6px}
-.transaction-row{background:rgba(255,255,255,.38);padding:9px;border-radius:12px;border:1px solid var(--line)}
+.transaction-row{background:var(--panel-strong);padding:9px;border-radius:12px;border:1px solid var(--line)}
 .transaction-row .amount{margin-left:auto;font-weight:700}
-.amount.income{color:#2f7651}.amount.expense{color:#9a3d3d}
+.amount.income{color:var(--accent)}.amount.expense{color:var(--accent)}
 .notes-box{min-height:92px;resize:vertical}
 .body-table{border-collapse:collapse;width:100%;min-width:560px}
 .body-table th,.body-table td{border:1px solid var(--line);padding:8px;text-align:center}
-.body-table th{background:rgba(235,219,201,.88)}
-.body-table td:first-child{font-weight:700;background:rgba(255,249,243,.95)}
-.body-table input{width:82px;border:1px solid transparent;background:rgba(255,255,255,.28);border-radius:8px;padding:7px;text-align:center;outline:none}
-.body-table input:focus{border-color:var(--accent);background:white}
+.body-table th{background:var(--theme-soft)}
+.body-table td:first-child{font-weight:700;background:var(--panel-strong)}
+.body-table input{width:82px;border:1px solid transparent;background:var(--panel-strong);border-radius:8px;padding:7px;text-align:center;outline:none}
+.body-table input:focus{border-color:var(--accent);background:var(--panel-strong)}
 .settings-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
-.setting{background:rgba(255,252,247,.82);border:1px solid var(--line);border-radius:18px;padding:14px}
-.setting h3{font-family:Georgia,serif;margin:0 0 8px}
+.setting{background:var(--panel-strong);border:1px solid var(--line);border-radius:18px;padding:14px}
+.setting h3{font-family:inherit;margin:0 0 8px}
 .setting label{display:block;font-size:12px;color:var(--muted);margin:9px 0 5px}
 .theme-chips{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
-.theme-chip{border:1px solid var(--line);border-radius:14px;padding:10px;background:#fffaf5;color:var(--text)}
+.theme-chip{border:1px solid var(--line);border-radius:14px;padding:10px;background:var(--panel-strong);color:var(--text)}
 .theme-chip.active{outline:2px solid var(--accent)}
 .device-preview{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}
-.device-btn{border:1px solid var(--line);background:#fffaf5;border-radius:12px;padding:10px 6px}
-.device-btn.active{background:#eadbc9;font-weight:700}
+.device-btn{border:1px solid var(--line);background:var(--panel-strong);border-radius:12px;padding:10px 6px}
+.device-btn.active{background:var(--theme-soft);font-weight:700}
 .view{display:none}.view.active{display:block}
 
 /* Habit statistics follow the local calendar. */
 /* HABITS: только сегодняшний день и статистика */
 .habit-summary-list{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,260px),1fr));gap:12px;margin:10px 0 18px}
-.habit-summary-card{background:rgba(255,252,247,.88);border:1px solid var(--line);border-radius:16px;padding:15px;min-width:0}
+.habit-summary-card{background:var(--panel-strong);border:1px solid var(--line);border-radius:16px;padding:15px;min-width:0}
 .habit-summary-name{font-weight:750;color:var(--text);font-size:17px;overflow-wrap:anywhere;margin-bottom:10px}
 .habit-metric{margin-top:11px}
 .habit-metric-row{display:flex;justify-content:space-between;align-items:baseline;gap:6px}
 .habit-metric-label{font-size:13px;color:var(--text);font-weight:600}
 .habit-metric-percent{font-size:20px;font-weight:750;color:var(--text);font-variant-numeric:tabular-nums}
-.habit-metric-track{height:9px;overflow:hidden;background:#e9dacc;border-radius:999px;margin:6px 0}
-.habit-metric-track>span{display:block;height:100%;background:linear-gradient(90deg,var(--accent),#bf9d72);border-radius:999px;transition:width .18s ease}
+.habit-metric-track{height:9px;overflow:hidden;background:var(--theme-soft);border-radius:999px;margin:6px 0}
+.habit-metric-track>span{display:block;height:100%;background:var(--accent);border-radius:999px;transition:width .18s ease}
 .habit-metric-note{font-size:12px;color:var(--muted);font-variant-numeric:tabular-nums}
 .habit-today-heading{display:flex;justify-content:space-between;gap:10px;align-items:center;flex-wrap:wrap;margin:8px 0 12px}
-.habit-today-heading strong{font-family:Georgia,serif;font-size:19px;color:var(--text)}
+.habit-today-heading strong{font-family:inherit;font-size:19px;color:var(--text)}
 .habit-today-table{border-collapse:collapse;width:100%;table-layout:fixed}
 .habit-today-table th,.habit-today-table td{border:1px solid var(--line);padding:11px 9px;text-align:left}
-.habit-today-table th{background:rgba(235,219,201,.9);color:var(--text);font-size:13px}
+.habit-today-table th{background:var(--theme-soft);color:var(--text);font-size:13px}
 .habit-today-table th:nth-child(2),.habit-today-table td:nth-child(2){width:88px;text-align:center}
 .habit-today-table th:last-child,.habit-today-table td:last-child{width:48px;text-align:center}
-.habit-today-table td:first-child{background:rgba(255,249,243,.95)}
+.habit-today-table td:first-child{background:var(--panel-strong)}
 .habit-today-table .habit-name{display:block;width:100%;font-size:15px;min-width:0}
 .habit-today-table input[type=checkbox]{width:29px;height:29px;accent-color:var(--accent);vertical-align:middle;cursor:pointer}
 .habit-hint{margin-top:10px;line-height:1.5}
@@ -201,15 +160,15 @@ body[data-theme="christmas"] .hero,body[data-theme="spring"] .hero,body[data-the
 /* PAYMENT-MONTH-V3: в Казне виден один выбранный месяц, по умолчанию сегодняшний. */
 .payments-section-heading{margin-bottom:14px;flex-wrap:wrap}
 .payments-section-heading h3{font-size:22px}
-.payments-month-nav{display:flex;flex-wrap:wrap;align-items:center;gap:8px;padding:12px;margin-bottom:12px;border:1px solid var(--line);border-radius:16px;background:rgba(255,249,243,.82)}
-.payments-month-nav strong{font-family:Georgia,serif;font-size:19px;font-weight:700;color:var(--text);text-align:center;min-width:165px}
+.payments-month-nav{display:flex;flex-wrap:wrap;align-items:center;gap:8px;padding:12px;margin-bottom:12px;border:1px solid var(--line);border-radius:16px;background:var(--panel-strong)}
+.payments-month-nav strong{font-family:inherit;font-size:19px;font-weight:700;color:var(--text);text-align:center;min-width:165px}
 .payments-month-nav button{min-height:40px}
 .payments-month-nav #paymentMonthToday{margin-left:auto}
 .payments-month-nav button:disabled{opacity:.55;cursor:default}
-.payments-month-wrap{border:1px solid var(--line);border-radius:16px;overflow:hidden;background:rgba(255,255,255,.36)}
+.payments-month-wrap{border:1px solid var(--line);border-radius:16px;overflow:hidden;background:var(--panel-strong)}
 .payments-month-table{border-collapse:collapse;width:100%;table-layout:fixed}
-.payments-month-table th,.payments-month-table td{border-bottom:1px solid var(--line);padding:11px 10px;text-align:center;background:rgba(255,250,244,.72)}
-.payments-month-table th{background:rgba(235,219,201,.90);font-size:13px;color:var(--text)}
+.payments-month-table th,.payments-month-table td{border-bottom:1px solid var(--line);padding:11px 10px;text-align:center;background:var(--panel-strong)}
+.payments-month-table th{background:var(--theme-soft);font-size:13px;color:var(--text)}
 .payments-month-table tr:last-child td{border-bottom:0}
 .payments-month-table th:first-child,.payments-month-table td:first-child{text-align:left;width:auto}
 .payments-month-table th:nth-child(2),.payments-month-table td:nth-child(2){width:115px}
@@ -230,12 +189,12 @@ body[data-theme="christmas"] .hero,body[data-theme="spring"] .hero,body[data-the
 .tabbar{
   position:fixed;bottom:0;left:50%;transform:translateX(-50%);z-index:40;
   width:min(100%,var(--content-width));display:grid;grid-template-columns:repeat(6,1fr);gap:3px;
-  background:rgba(41,22,15,.96);padding:8px 6px calc(8px + env(safe-area-inset-bottom));
-  backdrop-filter:blur(18px);border-top:1px solid rgba(255,255,255,.1)
+  background:var(--nav);padding:8px 6px calc(8px + env(safe-area-inset-bottom));
+  backdrop-filter:blur(18px);border-top:1px solid var(--line)
 }
 .navbtn{border:0;background:transparent;color:var(--navText);border-radius:13px;padding:8px 3px;font-size:11px;display:flex;flex-direction:column;gap:3px;align-items:center;opacity:.73}
-.navbtn span:first-child{font-size:20px}.navbtn.active{opacity:1;background:rgba(213,145,72,.2)}
-.toast{position:fixed;left:50%;bottom:90px;transform:translateX(-50%);z-index:60;background:#21140e;color:#fff4e8;padding:10px 14px;border-radius:12px;opacity:0;transition:.2s;pointer-events:none}
+.navbtn span:first-child{font-size:20px}.navbtn.active{opacity:1;background:var(--theme-soft)}
+.toast{position:fixed;left:50%;bottom:90px;transform:translateX(-50%);z-index:60;background:var(--theme-hero);color:var(--theme-hero-fg);padding:10px 14px;border-radius:12px;opacity:0;transition:.2s;pointer-events:none}
 .toast.show{opacity:1}
 .small{font-size:12px;color:var(--muted)}
 .empty{font-size:13px;color:var(--muted);padding:10px;text-align:center}
@@ -265,50 +224,50 @@ body[data-theme="christmas"] .hero,body[data-theme="spring"] .hero,body[data-the
 .cloud-status{
   position:fixed;right:12px;top:12px;z-index:80;
   display:flex;align-items:center;gap:7px;
-  background:rgba(39,22,15,.90);color:#fff3e6;
-  border:1px solid rgba(255,255,255,.14);
+  background:var(--theme-hero);color:var(--theme-hero-fg);
+  border:1px solid var(--line);
   border-radius:999px;padding:8px 11px;font-size:12px;
-  box-shadow:0 7px 20px rgba(0,0,0,.18);
+  box-shadow:var(--shadow);
   backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);
 }
-.cloud-status[data-state="ok"]{background:rgba(40,92,68,.92)}
-.cloud-status[data-state="sync"]{background:rgba(117,77,34,.94)}
-.cloud-status[data-state="offline"]{background:rgba(95,73,61,.94)}
-.cloud-status[data-state="error"]{background:rgba(112,45,45,.94)}
+.cloud-status[data-state="ok"]{background:var(--theme-hero)}
+.cloud-status[data-state="sync"]{background:var(--theme-hero)}
+.cloud-status[data-state="offline"]{background:var(--theme-hero)}
+.cloud-status[data-state="error"]{background:var(--theme-hero)}
 .auth-overlay{
   position:fixed;inset:0;z-index:100;
-  background:linear-gradient(160deg,rgba(37,16,11,.96),rgba(67,25,16,.97) 46%,rgba(21,15,31,.98));
+  background:var(--theme-hero);
   display:flex;align-items:center;justify-content:center;
   padding:20px;
 }
 .auth-overlay.hidden{display:none}
 .auth-card{
   width:min(420px,100%);
-  background:rgba(255,248,239,.97);
+  background:var(--panel-strong);
   border-radius:26px;padding:22px;
-  box-shadow:0 22px 60px rgba(0,0,0,.35);
-  border:1px solid rgba(255,255,255,.35);
+  box-shadow:var(--shadow);
+  border:1px solid var(--line);
 }
-.auth-card h2{font-family:Georgia,serif;font-size:32px;margin:0 0 6px;font-weight:500}
-.auth-card p{color:#806d61;margin:0 0 15px;font-size:13px;line-height:1.45}
-.auth-card label{display:block;font-size:12px;color:#806d61;margin:10px 0 5px}
+.auth-card h2{font-family:inherit;font-size:32px;margin:0 0 6px;font-weight:500}
+.auth-card p{color:var(--muted);margin:0 0 15px;font-size:13px;line-height:1.45}
+.auth-card label{display:block;font-size:12px;color:var(--muted);margin:10px 0 5px}
 .auth-card input{
-  width:100%;border:1px solid rgba(67,43,30,.18);
-  background:#fffaf5;border-radius:13px;padding:12px;
-  color:#2c1d16;font:inherit;
+  width:100%;border:1px solid var(--line);
+  background:var(--panel-strong);border-radius:13px;padding:12px;
+  color:var(--text);font:inherit;
 }
 .auth-card button{
   width:100%;border:0;border-radius:14px;padding:12px 14px;
-  background:#5d341e;color:white;margin-top:13px;font:inherit;font-weight:700;
+  background:var(--accent-dark);color:var(--on-accent);margin-top:13px;font:inherit;font-weight:700;
 }
-.auth-error{min-height:18px;color:#9a3d3d;font-size:12px;margin-top:8px}
+.auth-error{min-height:18px;color:var(--accent);font-size:12px;margin-top:8px}
 .cloud-account{
-  margin-top:12px;padding-top:12px;border-top:1px solid rgba(67,43,30,.12);
+  margin-top:12px;padding-top:12px;border-top:1px solid var(--line);
   display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap
 }
-.cloud-account .email{font-size:12px;color:#806d61;overflow-wrap:anywhere}
+.cloud-account .email{font-size:12px;color:var(--muted);overflow-wrap:anywhere}
 .cloud-account button{
-  width:auto;margin:0;background:#eadbc9;color:#402d22;padding:8px 11px;font-weight:600
+  width:auto;margin:0;background:var(--theme-soft);color:var(--text);padding:8px 11px;font-weight:600
 }
 @media(max-width:520px){
   .cloud-status{top:8px;right:8px;font-size:11px;padding:7px 9px}
@@ -350,7 +309,7 @@ body:not([data-month-art]) .month-hero-text{padding:0}
 body[data-month-art="january"] .btn:not(.secondary):not(.ghost):not(.danger),body[data-month-art="february"] .btn:not(.secondary):not(.ghost):not(.danger),body[data-month-art="october"] .btn:not(.secondary):not(.ghost):not(.danger){color:var(--on-accent)}
 
 .monthly-goal-box{margin-bottom:16px}
-.monthly-goal-box h3{font-family:Georgia,serif;font-weight:500;font-size:24px;margin:0}
+.monthly-goal-box h3{font-family:inherit;font-weight:500;font-size:24px;margin:0}
 .monthly-goal-box .row-between{flex-wrap:wrap}
 .monthly-goal-selects{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}
 .monthly-goal-selects select{width:100%;min-width:0;min-height:46px;border:1px solid var(--line);border-radius:12px;padding:10px;background:var(--panel-strong);color:var(--text)}
@@ -365,7 +324,7 @@ body[data-month-art="january"] .btn:not(.secondary):not(.ghost):not(.danger),bod
 .week-history-entry ul{margin:0;padding-left:22px;overflow-wrap:anywhere}
 .archived-done{opacity:.7;text-decoration:line-through}
 .week-dialog{width:min(700px,calc(100% - 24px));max-height:85dvh;overflow:auto;border:1px solid var(--line);border-radius:22px;padding:22px;background:var(--panel-strong);color:var(--text)}
-.week-dialog::backdrop{background:#0008}
+.week-dialog::backdrop{background:color-mix(in srgb,var(--text) 35%,transparent)}
 .week-dialog h3{margin:0}
 .week-transfer-actions{display:flex;gap:10px;justify-content:flex-end;flex-wrap:wrap;margin:16px 0}
 .week-transfer-row{display:grid;grid-template-columns:1fr 160px;gap:12px;align-items:center;padding:12px 0;border-bottom:1px solid var(--line)}
@@ -375,7 +334,7 @@ body[data-month-art="january"] .btn:not(.secondary):not(.ghost):not(.danger),bod
 @media(max-width:480px){.week-transfer-row{grid-template-columns:1fr}.week-dialog{padding:16px}}
 
 .inbox-panel{margin-bottom:16px}
-.inbox-panel>summary{font-family:Georgia,serif;font-size:23px;cursor:pointer}
+.inbox-panel>summary{font-family:inherit;font-size:23px;cursor:pointer}
 .inbox-form{display:flex;gap:10px;margin:12px 0}
 .inbox-form input{min-width:0;flex:1}
 .inbox-row{display:flex;gap:12px;align-items:center;padding:12px 0;border-top:1px solid var(--line)}
@@ -389,7 +348,7 @@ body[data-month-art="january"] .btn:not(.secondary):not(.ghost):not(.danger),bod
 .undo-bar[hidden]{display:none}
 .undo-bar{position:fixed;z-index:100;bottom:100px;left:50%;transform:translateX(-50%);display:flex;align-items:center;gap:10px;flex-wrap:wrap;width:max-content;max-width:calc(100% - 24px);padding:12px 16px;border-radius:16px;border:1px solid var(--line);background:var(--panel-strong);color:var(--text);box-shadow:var(--shadow)}
 .recurring-panel{margin-bottom:16px}
-.recurring-panel>summary{font-family:Georgia,serif;font-size:23px;cursor:pointer}
+.recurring-panel>summary{font-family:inherit;font-size:23px;cursor:pointer}
 #recurringDays{display:flex;flex-wrap:wrap;gap:10px;border:1px solid var(--line);border-radius:12px;margin:12px 0}
 #recurringDays label{display:flex;align-items:center;gap:5px;font-size:13px;padding:5px}
 #recurringDays input{accent-color:var(--accent)}
@@ -425,14 +384,14 @@ body[data-month-art="january"] .btn:not(.secondary):not(.ghost):not(.danger),bod
 .budget-kpis{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin:18px 0}
 .budget-kpi{padding:16px;border:1px solid var(--line);border-radius:16px;background:var(--panel-strong)}
 .budget-kpi span{display:block;font-size:13px;color:var(--muted)}
-.budget-kpi strong{display:block;font-family:Georgia,serif;font-size:clamp(23px,3vw,33px);margin-top:5px}
+.budget-kpi strong{display:block;font-family:inherit;font-size:clamp(23px,3vw,33px);margin-top:5px}
 .budget-over-text{color:var(--text)!important;font-weight:750;text-decoration:underline;text-decoration-style:dotted;text-underline-offset:4px}
 .budget-table{border-collapse:collapse;width:100%;min-width:550px}
 .budget-table th,.budget-table td{text-align:right;padding:12px;border-bottom:1px solid var(--line);white-space:nowrap}
 .budget-table th:first-child{text-align:left}
 .budget-table input{width:115px;padding:9px;border:1px solid var(--line);border-radius:9px;background:var(--panel-strong);color:var(--text);text-align:right}
 .budget-chart-panel{padding-top:16px;margin-top:16px;border-top:1px solid var(--line)}
-.budget-chart-panel h3,.budget-entry h3{font-family:Georgia,serif;font-weight:500;font-size:24px}
+.budget-chart-panel h3,.budget-entry h3{font-family:inherit;font-weight:500;font-size:24px}
 .budget-legend{display:flex;flex-wrap:wrap;gap:16px;font-size:12px;margin:10px 0}
 .budget-plan-key{color:var(--budget-plan)}.budget-actual-key{color:var(--budget-actual)}.budget-over-key{color:var(--budget-over)}
 .budget-chart-scroll{overflow-x:auto}
@@ -448,7 +407,7 @@ body[data-month-art="january"] .btn:not(.secondary):not(.ghost):not(.danger),bod
 @media(max-width:390px){.budget-expense-form{grid-template-columns:1fr}}
 
 .budget-summary{margin-top:28px;border-top:2px solid var(--line);padding-top:20px}
-.budget-summary h3{font-family:Georgia,serif;font-weight:500;font-size:25px}
+.budget-summary h3{font-family:inherit;font-weight:500;font-size:25px}
 .budget-summary select{padding:9px;border:1px solid var(--line);border-radius:10px;background:var(--panel-strong);color:var(--text)}
 .budget-summary-table tfoot{font-weight:700}
 .budget-summary-table th:first-child{position:sticky;left:0;z-index:1;background:var(--panel-strong)}
@@ -456,7 +415,7 @@ body[data-month-art="january"] .btn:not(.secondary):not(.ghost):not(.danger),bod
 .budget-summary .budget-chart-scroll svg{min-width:720px}
 
 .salary-total{padding:20px;margin:16px 0;border:1px solid var(--line);border-radius:18px;background:var(--panel-strong)}
-.salary-total>span{font-size:13px;color:var(--muted)}.salary-total>strong{display:block;font-family:Georgia,serif;font-size:38px;margin:6px 0}
+.salary-total>span{font-size:13px;color:var(--muted)}.salary-total>strong{display:block;font-family:inherit;font-size:38px;margin:6px 0}
 .salary-table{width:100%;border-collapse:collapse;min-width:400px}
 .salary-table th,.salary-table td{padding:11px;border-bottom:1px solid var(--line);text-align:left}
 .salary-table th:nth-child(2),.salary-table td:nth-child(2){text-align:right}
@@ -466,7 +425,7 @@ body[data-month-art="january"] .btn:not(.secondary):not(.ghost):not(.danger),bod
 .salary-table input[aria-invalid=true]{border-color:var(--accent);border-style:dashed}
 .salary-add{display:flex;gap:10px;margin-top:16px}.salary-add input{min-width:0;flex:1}
 .salary-chart-panel{border-top:1px solid var(--line);padding-top:15px;margin-top:22px}
-.salary-chart-panel h3{font-family:Georgia,serif;font-size:25px;font-weight:500}
+.salary-chart-panel h3{font-family:inherit;font-size:25px;font-weight:500}
 .salary-chart-scroll{overflow-x:auto;margin-top:15px}.salary-chart-scroll svg{display:block;width:100%;min-width:620px;height:auto}
 #salaryMonthPicker{width:auto;padding:10px;border:1px solid var(--line);border-radius:10px;background:var(--panel-strong);color:var(--text)}
 @media(max-width:480px){.salary-add{flex-wrap:wrap}.salary-add input{flex-basis:100%}.salary-table{min-width:320px}.salary-table th,.salary-table td{padding:8px 5px}.salary-table td:nth-child(2){width:115px}.salary-table td:last-child,.salary-table th:last-child{width:40px}}
@@ -482,7 +441,7 @@ body[data-month-art="january"] .btn:not(.secondary):not(.ghost):not(.danger),bod
 .week-extra-section{scroll-margin-top:20px}
 .tabbar .navbtn{font-size:11px;padding:8px 3px}
 
-.budget-dynamics>summary{cursor:pointer;font-family:Georgia,serif;font-weight:500;font-size:25px;padding:8px 0}
+.budget-dynamics>summary{cursor:pointer;font-family:inherit;font-weight:500;font-size:25px;padding:8px 0}
 .budget-dynamics>summary:focus-visible{outline:2px solid var(--accent);outline-offset:4px;border-radius:6px}
 
 /* Rounded surfaces and theme-derived semantic colours. */
@@ -531,11 +490,11 @@ body :is(input[type=checkbox],input[type=range]){accent-color:var(--accent)}
 
 
 .salary-payment-helper{margin-top:18px;padding-top:14px;border-top:1px solid var(--line)}
-.salary-payment-helper>summary{font-family:Georgia,serif;font-size:23px;cursor:pointer;padding:7px 0;border-radius:14px}
+.salary-payment-helper>summary{font-family:inherit;font-size:23px;cursor:pointer;padding:7px 0;border-radius:14px}
 .helper-month-nav{margin-top:12px}.helper-month-nav strong{min-width:120px}
 .helper-payment-columns{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}
 .helper-payment-column{padding:14px;border:1px solid var(--line);border-radius:22px;background:var(--panel-strong);min-width:0}
-.helper-payment-column h4{font-family:Georgia,serif;font-size:22px;font-weight:500;margin:0 0 5px}
+.helper-payment-column h4{font-family:inherit;font-size:22px;font-weight:500;margin:0 0 5px}
 .helper-payment-row{display:flex;align-items:center;gap:7px;flex-wrap:wrap;padding:12px 0;border-top:1px solid var(--line)}
 .helper-payment-row>label:first-child{display:flex;align-items:center;gap:8px;flex:1;min-width:0;overflow-wrap:anywhere}
 .helper-payment-row input[type=checkbox]{width:24px;height:24px;accent-color:var(--accent);flex-shrink:0}
@@ -550,7 +509,7 @@ body :is(input[type=checkbox],input[type=range]){accent-color:var(--accent)}
 .plant-card{overflow:hidden;border:1px solid var(--line);border-radius:24px;background:var(--panel-strong);min-width:0}
 .plant-image{display:block;width:100%;height:auto;aspect-ratio:1;object-fit:contain;border-radius:22px}
 .plant-image-empty{display:grid;place-items:center;font-size:80px;background:var(--month-soft,var(--panel))}
-.plant-content{padding:18px}.plant-content h3{font-family:Georgia,serif;font-size:27px;font-weight:500;margin:0}
+.plant-content{padding:18px}.plant-content h3{font-family:inherit;font-size:27px;font-weight:500;margin:0}
 .plant-content p,.plant-content dd{line-height:1.55;overflow-wrap:anywhere}
 .plant-content dt{color:var(--muted);font-size:12px;font-weight:700;margin-top:12px}
 .plant-content dd{margin:3px 0 0;font-size:14px}
@@ -587,7 +546,7 @@ body :is(input[type=checkbox],input[type=range]){accent-color:var(--accent)}
 .savings52-hero{display:flex;align-items:center;justify-content:space-between;gap:20px;padding:clamp(20px,4vw,36px);border:1px solid var(--line);border-radius:28px;overflow:hidden;position:relative;background:linear-gradient(135deg,var(--panel-strong),var(--s52-soft));isolation:isolate}
 .savings52-hero::after{content:"";position:absolute;width:260px;height:260px;border:1px solid var(--line);border-radius:50%;right:-70px;top:-95px;z-index:-1;box-shadow:0 0 0 24px color-mix(in srgb,var(--accent) 5%,transparent),0 0 0 55px color-mix(in srgb,var(--accent) 3%,transparent)}
 .savings52-eyebrow{font-size:11px;letter-spacing:.09em;text-transform:uppercase;color:var(--muted);font-weight:700}
-.savings52-hero h2{font-family:Georgia,serif;font-size:clamp(34px,5vw,54px);font-weight:400;margin:12px 0 8px;color:var(--text)}
+.savings52-hero h2{font-family:inherit;font-size:clamp(34px,5vw,54px);font-weight:400;margin:12px 0 8px;color:var(--text)}
 .savings52-hero h2 span{color:var(--accent)}
 .savings52-hero p{margin:0;color:var(--muted);line-height:1.6}
 .savings52-hero-tags{display:flex;gap:7px;flex-wrap:wrap;margin-top:18px}
@@ -605,7 +564,7 @@ body :is(input[type=checkbox],input[type=range]){accent-color:var(--accent)}
 .savings52-draw .btn:not(:disabled):active{transform:translateY(3px);box-shadow:0 1px 0 var(--accent)}
 .savings52-cell{position:relative;min-height:128px;align-content:center;border-radius:24px;background:linear-gradient(155deg,var(--panel-strong) 25%,var(--s52-soft));border:1px solid var(--line);box-shadow:0 5px 0 var(--line),0 9px 15px color-mix(in srgb,var(--accent) 7%,transparent),inset 0 1px 0 var(--panel);transition:transform .16s ease,box-shadow .16s ease}
 .savings52-number{display:inline-block;padding:4px 8px;border-radius:999px;font-size:11px;line-height:1;background:var(--panel);border:1px solid var(--line);color:var(--muted)}
-.savings52-cell>strong{font-family:Georgia,serif;font-weight:500;font-size:clamp(17px,2vw,23px);font-variant-numeric:tabular-nums}
+.savings52-cell>strong{font-family:inherit;font-weight:500;font-size:clamp(17px,2vw,23px);font-variant-numeric:tabular-nums}
 .savings52-cell .small{font-size:10px;min-height:14px}
 .savings52-cell.savings52-selected{outline:3px solid var(--accent);outline-offset:3px;box-shadow:0 5px 0 var(--accent),0 12px 24px color-mix(in srgb,var(--accent) 18%,transparent);background:var(--s52-soft)}
 .savings52-cell.savings52-done{opacity:.62;box-shadow:inset 0 2px 5px color-mix(in srgb,var(--text) 7%,transparent);border-style:dashed;background:var(--s52-soft)}
@@ -630,7 +589,7 @@ body :is(input[type=checkbox],input[type=range]){accent-color:var(--accent)}
 #ofzPaymentMonths label{display:flex;gap:6px;align-items:center}
 .ofz-goal{margin:18px 0}
 .ofz-goal input{width:110px;padding:10px;border:1px solid var(--line);border-radius:12px;background:var(--panel-strong);color:var(--text)}
-#savingsOfzPanel h2{font-family:Georgia,serif;font-size:34px;font-weight:500}
+#savingsOfzPanel h2{font-family:inherit;font-size:34px;font-weight:500}
 #savingsOfzPanel details>summary{cursor:pointer}
 #ofzKpis{grid-template-columns:repeat(4,minmax(0,1fr))}
 @media(max-width:620px){#ofzKpis{grid-template-columns:1fr 1fr}#ofzPaymentMonths{grid-template-columns:1fr 1fr}}
@@ -639,7 +598,7 @@ body :is(input[type=checkbox],input[type=range]){accent-color:var(--accent)}
 #savings52HistoryList p{display:flex;gap:12px;align-items:center;flex-wrap:wrap}
 .savings52-footer .btn{min-height:42px}
 
-.planner-fold>summary{font-family:Georgia,serif;font-size:clamp(22px,3vw,29px);font-weight:500;cursor:pointer;padding:10px 0;color:var(--text);line-height:1.4}
+.planner-fold>summary{font-family:inherit;font-size:clamp(22px,3vw,29px);font-weight:500;cursor:pointer;padding:10px 0;color:var(--text);line-height:1.4}
 .planner-fold>summary .badge{font-family:inherit;font-size:12px;margin-left:10px}
 .planner-fold-body{padding-top:14px}
 #mandatory>.planner-fold-body>.card,#habits>.planner-fold-body>.card{padding:0;margin:0;border:0;background:transparent;box-shadow:none}
@@ -656,7 +615,7 @@ body :is(input[type=checkbox],input[type=range]){accent-color:var(--accent)}
 .finance-annual{border-color:var(--accent)}
 .finance-pair{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:18px}
 .finance-column{min-width:0}
-.finance-column h4{font-family:Georgia,serif;font-weight:500;font-size:23px;margin:6px 0 12px}
+.finance-column h4{font-family:inherit;font-weight:500;font-size:23px;margin:6px 0 12px}
 .finance-table{width:100%;border-collapse:separate;border-spacing:0;font-size:13px}
 .finance-table th,.finance-table td{padding:10px;border-bottom:1px solid var(--line);text-align:left;overflow-wrap:anywhere}
 .finance-table td:last-child{text-align:right;white-space:nowrap}
@@ -714,9 +673,9 @@ body input[type=file]:focus-visible{outline:2px solid var(--accent);outline-offs
 <link rel="icon" type="image/svg+xml" href="planner-icon.svg">
 <link rel="apple-touch-icon" href="planner-icon-192.png">
 
-<link rel="stylesheet" href="./cabinet.css?planner-build=20">
+<link rel="stylesheet" href="./cabinet.css?planner-build=21">
 </head>
-<body data-planner-build="20" data-theme="emerald" data-device="auto">
+<body data-planner-build="21" data-theme="emerald" data-device="auto">
 <div class="app">
   <div class="planner-masthead">
     <button id="cabinetHome" class="brand-button" type="button"><span aria-hidden="true">✦</span> Magic Planner</button>
@@ -724,7 +683,7 @@ body input[type=file]:focus-visible{outline:2px solid var(--accent);outline-offs
     <div class="planner-toolbar">
       <button id="cabinetTheme" class="btn ghost" aria-label="Включить синюю тему" title="Тема">☾</button>
       <button id="openSettings" class="btn ghost" aria-label="Открыть настройки" title="Настройки">⚙︎</button>
-      <div id="cloudStatus" class="cloud-status" data-state="offline">📱 Локально</div>
+      <div id="cloudStatus" class="cloud-status" data-state="offline">▯ Локально</div>
     </div>
   </div>
   <header class="hero">
@@ -918,15 +877,15 @@ body input[type=file]:focus-visible{outline:2px solid var(--accent);outline-offs
     <div class="card">
 
       <details id="salaryPaymentHelper" class="card salary-payment-helper planner-fold">
-<summary>💳 Помощник по выплатам</summary>
+<summary>▤ Помощник по выплатам</summary>
 <div class="month-nav helper-month-nav"><button id="helperPrev" class="btn ghost" type="button" aria-label="Предыдущий месяц помощника">←</button><strong id="helperMonthTitle"></strong><button id="helperNext" class="btn ghost" type="button" aria-label="Следующий месяц помощника">→</button><button id="helperToday" class="btn secondary" type="button">Сейчас</button></div>
 <p class="small">Отметь, что оплачено. Дата подставляется при отметке — её можно изменить. Отметки сохраняются отдельно для каждого месяца.</p>
 <div id="helperPaymentColumns" class="helper-payment-columns"></div>
 <p class="small">Это список распределения выплат. Сами расходы записывай в «Казне → Расходы».</p>
 <div class="helper-payment-column helper-balance"><label for="helperBalance">Остаток месяца, ₽</label><input id="helperBalance" type="text" inputmode="decimal" maxlength="24" placeholder="Введи сумму"><span class="small" id="helperBalanceStatus" role="status"></span></div>
 </details>
-<details id="goals" class="card planner-fold" data-fold-key="yearGoals" open><summary>🎯 Цели на год <span class="badge" id="yearGoalCount">Выполнено 0 из 0</span></summary><div class="planner-fold-body"><div class="row-between"><strong>Мои цели</strong><button class="btn secondary big" id="addYearGoal">+ Добавить цель</button></div><div id="yearGoals"></div></div></details>
-<details id="monthlyGoalBox" class="day-card monthly-goal-box planner-fold" data-fold-key="monthlyGoals" open><summary>🎯 Цели на месяц <span class="badge" id="monthlyGoalPeriod"></span></summary><div class="planner-fold-body">
+<details id="goals" class="card planner-fold" data-fold-key="yearGoals" open><summary>◎ Цели на год <span class="badge" id="yearGoalCount">Выполнено 0 из 0</span></summary><div class="planner-fold-body"><div class="row-between"><strong>Мои цели</strong><button class="btn secondary big" id="addYearGoal">+ Добавить цель</button></div><div id="yearGoals"></div></div></details>
+<details id="monthlyGoalBox" class="day-card monthly-goal-box planner-fold" data-fold-key="monthlyGoals" open><summary>◎ Цели на месяц <span class="badge" id="monthlyGoalPeriod"></span></summary><div class="planner-fold-body">
         
         <p class="small">Выбери до трёх целей из общего списка или добавь новую здесь. Изменения названий появятся автоматически.</p>
         <div class="monthly-goal-selects">
@@ -942,14 +901,14 @@ body input[type=file]:focus-visible{outline:2px solid var(--accent);outline-offs
 
       </div></details>
       <details hidden class="inbox-panel day-card" open>
-        <summary>📥 Входящие <span id="inboxCount"></span></summary>
+        <summary>↓ Входящие <span id="inboxCount"></span></summary>
         <p class="small">Запиши дело сейчас — день можно выбрать позже.</p>
         <form id="inboxForm" class="inbox-form"><input id="inboxText" class="text-input" placeholder="Записать задачу или идею…" aria-label="Новая запись во входящих" required maxlength="2000"><button class="btn" type="submit">Добавить</button></form>
         <div id="inboxList"></div>
       </details>
-      <details class="day-card recurring-panel"><summary>🔁 Повторяющиеся задачи</summary><p class="small">Добавляются в текущую неделю и в каждую новую. Удаление правила не удаляет уже созданные задачи.</p><form id="recurringForm"><input id="recurringText" class="text-input" placeholder="Например: Испанский — 30 минут" aria-label="Название повторяющейся задачи" required maxlength="2000"><fieldset id="recurringDays"><legend>Дни недели</legend></fieldset><button type="submit" class="btn">Добавить повторение</button></form><div id="recurringList"></div></details><details id="weeklyPlanFold" class="planner-fold weekly-plan-fold" data-fold-key="weeklyPlan" open><summary>📅 Планы на неделю</summary><div class="planner-fold-body"><div class="row-between week-plan-heading"><span class="small" id="weekPeriodLabel"></span><button class="btn" id="clearWeekBtn">Новая неделя</button></div><div id="weekGrid" class="grid-week"></div></div></details>
+      <details class="day-card recurring-panel"><summary>↻ Повторяющиеся задачи</summary><p class="small">Добавляются в текущую неделю и в каждую новую. Удаление правила не удаляет уже созданные задачи.</p><form id="recurringForm"><input id="recurringText" class="text-input" placeholder="Например: Испанский — 30 минут" aria-label="Название повторяющейся задачи" required maxlength="2000"><fieldset id="recurringDays"><legend>Дни недели</legend></fieldset><button type="submit" class="btn">Добавить повторение</button></form><div id="recurringList"></div></details><details id="weeklyPlanFold" class="planner-fold weekly-plan-fold" data-fold-key="weeklyPlan" open><summary>▦ Планы на неделю</summary><div class="planner-fold-body"><div class="row-between week-plan-heading"><span class="small" id="weekPeriodLabel"></span><button class="btn" id="clearWeekBtn">Новая неделя</button></div><div id="weekGrid" class="grid-week"></div></div></details>
       <details class="week-history" id="scheduledWeekPanel" hidden><summary>Перенесено на следующую неделю <span id="scheduledWeekCount"></span></summary><ul id="scheduledWeekList"></ul></details>
-      <details class="week-history"><summary>📚 История недель <span id="weekHistoryCount"></span></summary><div id="weekHistoryList"></div></details>
+      <details class="week-history"><summary>▤ История недель <span id="weekHistoryCount"></span></summary><div id="weekHistoryList"></div></details>
       <dialog id="newWeekDialog" class="week-dialog">
         <form method="dialog"><div class="row-between"><h3>Новая неделя</h3><button class="btn ghost" value="cancel" aria-label="Закрыть">×</button></div>
           <p id="newWeekDescription" class="small"></p>
@@ -961,7 +920,7 @@ body input[type=file]:focus-visible{outline:2px solid var(--accent);outline-offs
         </form>
       </dialog>
     </div>
-  <details hidden id="mandatory" class="card planner-fold" data-fold-key="mandatory" open><summary>✅ Обязательное на месяц</summary><div class="planner-fold-body">
+  <details hidden id="mandatory" class="card planner-fold" data-fold-key="mandatory" open><summary>✓ Обязательное на месяц</summary><div class="planner-fold-body">
 <div class="card">
   
   <div class="month-nav"><button id="mandatoryPrev" class="btn ghost" aria-label="Предыдущий месяц">←</button><strong id="mandatoryMonthTitle"></strong><button id="mandatoryNext" class="btn ghost" aria-label="Следующий месяц">→</button><button id="mandatoryToday" class="btn secondary">Текущий месяц</button></div>
@@ -972,7 +931,7 @@ body input[type=file]:focus-visible{outline:2px solid var(--accent);outline-offs
 </div>
 
 </div></details>
-<details hidden id="habits" class="card planner-fold" data-fold-key="habits" open><summary>🌱 Привычки</summary><div class="planner-fold-body">
+<details hidden id="habits" class="card planner-fold" data-fold-key="habits" open><summary>♧ Привычки</summary><div class="planner-fold-body">
     <div class="card">
       <div class="row-between"><span class="small">Сегодня и прогресс за месяц и год</span><button class="btn" id="addHabitBtn">+ Привычка</button></div>
       <div class="habit-summary-list" id="habitProgress" aria-label="Прогресс по привычкам"></div>
@@ -1000,7 +959,7 @@ body input[type=file]:focus-visible{outline:2px solid var(--accent);outline-offs
   <section id="treasury" class="view">
     <div class="card">
       <div class="section-title">
-        <div><h2>💰 Казна</h2><div class="sub">Зарплата, обязательные платежи и мои копилки</div></div>
+        <div><h2>₽ Казна</h2><div class="sub">Зарплата, обязательные платежи и мои копилки</div></div>
         <button id="treasuryStudentBalance" class="btn secondary" type="button">Баланс учеников</button>
       </div>
       <div class="treasury-tabs">
@@ -1016,7 +975,7 @@ body input[type=file]:focus-visible{outline:2px solid var(--accent);outline-offs
 <div id="overviewKpis" class="budget-kpis"></div><p class="small" id="overviewNote"></p>
 <h3>Доход и фактические расходы по месяцам</h3><div class="budget-legend"><span class="budget-plan-key">● Доход</span><span class="budget-actual-key">● Расходы</span></div><div id="overviewChart" class="budget-chart-scroll"></div>
 <div class="budget-summary">
-<div class="row-between"><h3>📊 Сводка расходов</h3><label>Год <select id="budgetSummaryYear" aria-label="Год сводки расходов"></select></label></div>
+<div class="row-between"><h3>▥ Сводка расходов</h3><label>Год <select id="budgetSummaryYear" aria-label="Год сводки расходов"></select></label></div>
 <p class="small">Сравниваются сохранённые месяцы выбранного года. Будущие месяцы отмечены отдельно; нулевой факт означает отсутствие записей. Остаток — план минус факт.</p>
 <div id="budgetSummaryKpis" class="budget-kpis"></div>
 <h4>Сравнение месяцев</h4><div class="scrollbox" tabindex="0" aria-label="Сравнение расходов по месяцам"><table class="budget-table budget-summary-table"><thead><tr><th>Месяц</th><th>План</th><th>Факт</th><th>Остаток</th><th>Потрачено от плана</th><th>Изменение факта</th></tr></thead><tbody id="budgetSummaryMonths"></tbody><tfoot id="budgetSummaryMonthsFoot"></tfoot></table></div>
@@ -1025,7 +984,7 @@ body input[type=file]:focus-visible{outline:2px solid var(--accent);outline-offs
 </div>
 </div>
 <div id="treasury-expenses" class="budget-card" style="display:none">
-<div class="section-title"><div><h2>💳 Траты за месяц</h2><div class="sub">План, фактические расходы и остаток по категориям.</div></div></div>
+<div class="section-title"><div><h2>▤ Траты за месяц</h2><div class="sub">План, фактические расходы и остаток по категориям.</div></div></div>
 <div class="month-nav"><button id="budgetPrev" class="btn ghost" aria-label="Бюджет предыдущего месяца">←</button><strong id="budgetTitle"></strong><button id="budgetNext" class="btn ghost" aria-label="Бюджет следующего месяца">→</button><input id="budgetMonth" type="month" aria-label="Месяц бюджета"><button id="budgetToday" class="btn secondary">Текущий месяц</button></div>
 <p class="small">План можно менять для каждого месяца. Для внезапных трат и праздников план по умолчанию — 0 ₽: просто записывай расходы и пояснение. Факт в новом месяце начинается с нуля.</p>
 <div id="budgetKpis" class="budget-kpis" aria-live="polite"></div>
@@ -1055,7 +1014,7 @@ body input[type=file]:focus-visible{outline:2px solid var(--accent);outline-offs
 <div id="treasury-payments" style="display:none">
         <div class="row-between payments-section-heading">
           <div>
-            <h3 style="font-family:Georgia,serif;margin:0">Обязательные платежи</h3>
+            <h3 style="font-family:inherit;margin:0">Обязательные платежи</h3>
             <div class="small">Открывается текущий месяц. При отметке оплаты можно записать расход. Снятие галочки не удаляет уже записанный расход.</div>
           </div>
           <button class="btn secondary" id="addPayment">+ Платёж</button>
@@ -1076,7 +1035,7 @@ body input[type=file]:focus-visible{outline:2px solid var(--accent);outline-offs
       </div>
             <div id="treasury-funds" style="display:none">
         <div class="row-between" style="margin-bottom:10px">
-          <div><h3 style="font-family:Georgia,serif;margin:0">Мои копилки</h3><div class="small">Своя картинка, название, цель и сумма</div></div>
+          <div><h3 style="font-family:inherit;margin:0">Мои копилки</h3><div class="small">Своя картинка, название, цель и сумма</div></div>
           <button class="btn secondary" id="addFund">+ Копилка</button>
         </div>
         <div id="fundsGrid" class="funds-grid"></div>
@@ -1099,7 +1058,7 @@ body input[type=file]:focus-visible{outline:2px solid var(--accent);outline-offs
 <div id="savings52Active" hidden>
 <div id="savings52Stats" class="budget-kpis" aria-live="polite"></div>
 <div class="progress savings52-progress" role="progressbar" aria-label="Прогресс накопления" id="savings52Progress"><span id="savings52ProgressFill"></span></div>
-<div class="savings52-draw"><button class="btn big" id="savings52Draw">🎲 Выбрать ячейку</button><div id="savings52Picked" role="status" aria-live="polite"></div></div>
+<div class="savings52-draw"><button class="btn big" id="savings52Draw">◇ Выбрать ячейку</button><div id="savings52Picked" role="status" aria-live="polite"></div></div>
 <p class="small">Положи указанную сумму в копилку и нажми на ячейку — она зачеркнётся. Можно выбрать ячейку вручную. Случайно выбранная ячейка остаётся выбранной до отметки; повторно закрытые ячейки не выпадают.</p>
 <div id="savings52Grid" class="savings52-grid"></div>
 <div class="savings52-footer"><button id="editSavingsPot" class="btn secondary">Изменить цель</button><button id="deleteSavingsPot" class="btn ghost">Удалить копилку</button><button id="archiveSavingsPot" class="btn ghost">В архив</button><button id="savings52Undo" class="btn ghost">Отменить последнюю отметку</button><span class="small">Отмечай только реально отложенные суммы.</span></div>
@@ -1120,10 +1079,10 @@ body input[type=file]:focus-visible{outline:2px solid var(--accent);outline-offs
 <div class="plant-form-grid"><label>Номер выпуска<input id="ofzCode" type="text" maxlength="30" placeholder="Например, 262…" required></label><label>Счёт / брокер<input id="ofzAccount" type="text" maxlength="100" placeholder="Например, ИИС Сбер"></label><label>Количество, шт.<input id="ofzQuantity" type="number" min="0" max="10000000" step="1" value="0" required></label><label>Купон на 1 облигацию за выплату, ₽<input id="ofzCoupon" type="text" inputmode="decimal" required></label><label>Срок / погашение<input id="ofzMaturity" type="text" maxlength="100" placeholder="Дата или твоя заметка"></label><fieldset id="ofzPaymentMonths"><legend>Месяцы купонных выплат</legend></fieldset></div><p id="ofzFormMessage" class="small" role="status"></p><div class="week-transfer-actions"><button id="ofzCancel" type="button" class="btn ghost">Отмена</button><button class="btn" type="submit">Сохранить</button></div></form></dialog>
 </div></section>
 
-<section id="misc" class="view"><div class="card misc-tabs-card"><div class="treasury-tabs" aria-label="Разделы прочего"><button class="btn" data-misc-panel="body" aria-pressed="true">🧍 Тело</button><button class="btn secondary" data-misc-panel="plants" aria-pressed="false">🌿 Домашние растения</button></div></div><div id="body" class="misc-block">
+<section id="misc" class="view"><div class="card misc-tabs-card"><div class="treasury-tabs" aria-label="Разделы прочего"><button class="btn" data-misc-panel="body" aria-pressed="true">○ Тело</button><button class="btn secondary" data-misc-panel="plants" aria-pressed="false">♧ Домашние растения</button></div></div><div id="body" class="misc-block">
     <div class="card">
       <div class="section-title">
-        <div><h2>🧍 Тело</h2><div class="sub">Контрольные точки 01.09.2026 — 01.12.2027</div></div>
+        <div><h2>○ Тело</h2><div class="sub">Контрольные точки 01.09.2026 — 01.12.2027</div></div>
       </div>
       <label class="small">Заметки</label>
       <textarea id="bodyNotes" class="notes-box" placeholder="Как себя чувствуешь, что изменилось, что хочется отметить?"></textarea>
@@ -1136,7 +1095,7 @@ body input[type=file]:focus-visible{outline:2px solid var(--accent);outline-offs
       <div class="small" style="margin-top:8px">Все введённые значения сохраняются автоматически.</div>
     </div>
   </div><div id="plants" class="misc-block" hidden>
-<div class="card"><div class="section-title"><div><h2>🌿 Домашние растения</h2><div class="sub">Мой домашний сад: коротко об уходе и место для своих наблюдений</div></div><button class="btn plant-plus" id="addPlant" aria-label="Добавить растение" title="Добавить растение">+</button></div>
+<div class="card"><div class="section-title"><div><h2>♧ Домашние растения</h2><div class="sub">Мой домашний сад: коротко об уходе и место для своих наблюдений</div></div><button class="btn plant-plus" id="addPlant" aria-label="Добавить растение" title="Добавить растение">+</button></div>
 <p class="small">Иллюстрации показывают типичный вид, а не точную копию твоего растения. Полив зависит от просыхания грунта, света и сезона.</p>
 <div id="plantsGrid" class="plants-grid"></div></div>
 <dialog id="plantDialog" class="week-dialog"><form id="plantForm"><div class="row-between"><h3 id="plantDialogTitle">Новое растение</h3><button id="closePlantDialog" class="btn ghost" type="button" aria-label="Закрыть">×</button></div>
@@ -1145,21 +1104,21 @@ body input[type=file]:focus-visible{outline:2px solid var(--accent);outline-offs
 </div></section>
 <section id="settings" class="view">
     <div class="card">
-      <div class="section-title"><div><h2>⚙️ Настройки</h2><div class="sub">Оформление, размер и данные</div></div></div>
+      <div class="section-title"><div><h2>⚙︎ Настройки</h2><div class="sub">Оформление, размер и данные</div></div></div>
       <div class="settings-grid">
         <div class="setting">
-          <h3>🎨 Оформление</h3>
+          <h3>◈ Оформление</h3>
           <label>Сезонная тема</label>
           <div class="theme-chips">
             <button class="theme-chip" data-theme-choice="emerald">Изумрудная · светлая</button>
             <button class="theme-chip" data-theme-choice="graphite">Синяя · графитовая</button>
-            <button class="theme-chip" data-theme-choice="monthly">🗓️ По месяцу · автоматически</button>
-            <button class="theme-chip" data-theme-choice="autumn">🍂 Осень</button>
-            <button class="theme-chip" data-theme-choice="halloween">🎃 Хеллуин</button>
+            <button class="theme-chip" data-theme-choice="monthly">▦ По месяцу · автоматически</button>
+            <button class="theme-chip" data-theme-choice="autumn">✧ Осень</button>
+            <button class="theme-chip" data-theme-choice="halloween">✦ Хеллуин</button>
             <button class="theme-chip" data-theme-choice="christmas">❄️ Новый год</button>
-            <button class="theme-chip" data-theme-choice="spring">🌸 Весна</button>
-            <button class="theme-chip" data-theme-choice="summer">🌊 Лето</button>
-            <button class="theme-chip" data-theme-choice="dark">🌙 Тёмная</button>
+            <button class="theme-chip" data-theme-choice="spring">✿ Весна</button>
+            <button class="theme-chip" data-theme-choice="summer">≋ Лето</button>
+            <button class="theme-chip" data-theme-choice="dark">☾ Тёмная</button>
           </div>
           <label>Свой фон</label><input id="bgUpload" type="file" accept="image/*">
           <button class="btn ghost" id="removeBg" style="width:100%;margin-top:8px">Убрать свой фон</button>
@@ -1167,13 +1126,13 @@ body input[type=file]:focus-visible{outline:2px solid var(--accent);outline-offs
         </div>
 
         <div class="setting">
-          <h3>📱 Размер интерфейса</h3>
+          <h3>▯ Размер интерфейса</h3>
           <p class="small">«Авто» сам подстраивает планер под телефон, планшет и ноутбук.</p>
           <div class="device-preview">
-            <button class="device-btn" data-device-choice="auto">✨ Авто</button>
-            <button class="device-btn" data-device-choice="phone">📱 Телефон</button>
+            <button class="device-btn" data-device-choice="auto">✧ Авто</button>
+            <button class="device-btn" data-device-choice="phone">▯ Телефон</button>
             <button class="device-btn" data-device-choice="tablet">▭ Планшет</button>
-            <button class="device-btn" data-device-choice="laptop">💻 Ноутбук</button>
+            <button class="device-btn" data-device-choice="laptop">▣ Ноутбук</button>
           </div>
         </div>
 
@@ -1185,7 +1144,7 @@ body input[type=file]:focus-visible{outline:2px solid var(--accent);outline-offs
         </div>
 
         <div class="setting">
-          <h3>💾 Данные</h3>
+          <h3>▾ Данные</h3>
           <button class="btn" id="exportBtn" style="width:100%;margin-bottom:8px">Создать резервную копию</button>
           <input id="importFile" type="file" accept=".json,application/json">
           <button class="btn danger" id="resetBtn" style="width:100%;margin-top:10px">Очистить все данные</button>
@@ -1200,7 +1159,7 @@ body input[type=file]:focus-visible{outline:2px solid var(--accent);outline-offs
 
 <div id="authOverlay" class="auth-overlay">
   <div class="auth-card">
-    <h2>☁️ MagicPlanner</h2>
+    <h2>☁︎ MagicPlanner</h2>
     <p>Войди в свой аккаунт, чтобы цели, привычки, Казна и параметры синхронизировались между телефоном, планшетом и ноутбуком.</p>
     <form id="authForm">
       <label>Email</label>
@@ -1215,13 +1174,13 @@ body input[type=file]:focus-visible{outline:2px solid var(--accent);outline-offs
 
 <nav class="tabbar">
   <button class="navbtn active" data-view="cabinet" aria-current="page"><span aria-hidden="true">✦</span><span>Кабинет</span></button>
-  <button class="navbtn" data-view="week"><span>📅</span><span>Неделя</span></button>
+  <button class="navbtn" data-view="week"><span>▦</span><span>Неделя</span></button>
   <button class="navbtn" data-view="month"><span aria-hidden="true">▦</span><span>Месяц</span></button>
 
-  <button class="navbtn" data-view="treasury"><span>💰</span><span>Казна</span></button>
-  <button class="navbtn" data-view="savings52" aria-label="Копилки и ОФЗ"><span>🐷</span><span>Копилки</span></button>
+  <button class="navbtn" data-view="treasury"><span>₽</span><span>Казна</span></button>
+  <button class="navbtn" data-view="savings52" aria-label="Копилки и ОФЗ"><span>◎</span><span>Копилки</span></button>
 
-  <button class="navbtn" data-view="misc"><span>🧺</span><span>Прочее</span></button>
+  <button class="navbtn" data-view="misc"><span>▤</span><span>Прочее</span></button>
 
 </nav>
 <dialog id="paymentExpenseDialog" class="week-dialog"><form id="paymentExpenseForm">
@@ -1231,7 +1190,7 @@ body input[type=file]:focus-visible{outline:2px solid var(--accent);outline-offs
 <p class="small" id="paymentExpenseMessage" role="status"></p><div class="week-transfer-actions"><button id="paymentExpenseSkip" type="button" class="btn ghost">Уже записано / пропустить</button><button type="submit" class="btn">Записать расход</button></div></form></dialog>
 <div id="toast" class="toast">Сохранено</div><div id="undoBar" class="undo-bar" hidden><span id="undoMessage"></span><button id="undoDelete" class="btn secondary">Отменить удаление</button><button id="dismissUndo" class="icon-btn" aria-label="Закрыть">×</button></div>
 
-<script src="./cabinet.js?planner-build=20"></script>
+<script src="./cabinet.js?planner-build=21"></script>
 <script>
 const KEY='yuliaPlannerV3';
 const OLDKEY='yuliaPlannerV2';
@@ -1704,7 +1663,7 @@ function renderWeekHistory(){
       const items=(entry.tasks[day]||[]).filter(t=>String(t.text||'').trim());if(!items.length)return;
       const title=document.createElement('h4');title.textContent=day;details.appendChild(title);
       const ul=document.createElement('ul');
-      items.forEach(task=>{const li=document.createElement('li');li.textContent=(task.done?'✓ ':'○ ')+task.text+(task.goalId?' · 🎯 '+taskGoalLabel(task):'');if(task.done)li.className='archived-done';ul.appendChild(li)});
+      items.forEach(task=>{const li=document.createElement('li');li.textContent=(task.done?'✓ ':'○ ')+task.text+(task.goalId?' · ◎ '+taskGoalLabel(task):'');if(task.done)li.className='archived-done';ul.appendChild(li)});
       details.appendChild(ul);
     });
     if(!tasks.length){const p=document.createElement('p');p.textContent='В этой неделе не было записанных задач.';details.appendChild(p)}
@@ -2279,7 +2238,7 @@ function fundCard(f,i){
   const c=document.createElement('div');c.className='fund-card';
   c.innerHTML=`
     <div class="fund-top">
-      ${f.image?`<img class="fund-img" src="${f.image}" alt="">`:`<div class="fund-img placeholder">🐷</div>`}
+      ${f.image?`<img class="fund-img" src="${f.image}" alt="">`:`<div class="fund-img placeholder">◎</div>`}
       <div class="fund-meta">
         <h4>${esc(f.name||'Копилка')}</h4>
         <div class="fund-goal">${esc(f.goal||'Напиши свою цель')}</div>
@@ -2451,6 +2410,13 @@ document.getElementById('bodyNotes').oninput=e=>{state.body.notes=e.target.value
 
 /* SETTINGS */
 const monthlyArtNames=["january","february","march","april","may","june","july","august","september","october","november","december"];
+function syncThemeChrome(){
+  const palette=getComputedStyle(document.body);
+  const root=document.documentElement;
+  root.style.colorScheme=palette.colorScheme;
+  root.style.scrollbarColor=palette.getPropertyValue('--accent').trim()+' '+palette.getPropertyValue('--theme-soft').trim();
+  document.querySelector('meta[name="theme-color"]').content=palette.getPropertyValue('--theme-hero').trim();
+}
 function applyMonthlyTheme(){
   if(document.getElementById('savings52Season'))document.getElementById('savings52Season').textContent=monthlyFocusPeriod().label+' · моя копилка';
   const automatic=!state.settings.appearance && state.settings.monthlyTheme!==false;
@@ -2461,6 +2427,7 @@ function applyMonthlyTheme(){
   document.body.dataset.monthArt=art;
   const src='https://48marsika.github.io/student-lessons/assets/monthly/'+art+'.webp';
   if(img.getAttribute('src')!==src)img.src=src;
+  syncThemeChrome();
 }
 setInterval(applyMonthlyTheme,60000);
 window.addEventListener('focus',applyMonthlyTheme);
@@ -2469,14 +2436,14 @@ function applySettings(){
   applyMonthlyTheme();
   const appearance=state.settings.appearance;
   document.body.dataset.theme=appearance||state.settings.theme;
-  document.querySelector('meta[name="theme-color"]').content=appearance==='graphite'?'#151d28':appearance==='emerald'?'#edf3f6':'#2b170f';
+  syncThemeChrome();
   updateCabinetThemeButton();
   document.body.dataset.device=state.settings.device||'auto';
   document.documentElement.style.setProperty('--panel-alpha',(state.settings.opacity||93)/100);
   document.getElementById('plannerTitle').textContent=state.settings.title;
   document.getElementById('plannerQuote').textContent=state.settings.quote;
   if(state.settings.customBg && !appearance && state.settings.monthlyTheme===false){
-    document.body.style.backgroundImage=`linear-gradient(rgba(10,5,3,.18),rgba(10,5,3,.25)),url("${state.settings.customBg}")`;
+    document.body.style.backgroundImage=`linear-gradient(color-mix(in srgb,var(--theme-hero) 25%,transparent),color-mix(in srgb,var(--theme-hero) 40%,transparent)),url("${state.settings.customBg}")`;
   }else document.body.style.backgroundImage='';
   document.getElementById('titleInput').value=state.settings.title;
   document.getElementById('quoteInput').value=state.settings.quote;
@@ -2971,7 +2938,7 @@ function renderHouseplants(){
   state.houseplants.forEach((plant,index)=>{
     const card=document.createElement('article');card.className='plant-card';
     if(plant.image){const image=document.createElement('img');image.className='plant-image';image.src=plant.image;image.alt='Иллюстрация: '+plant.name;image.loading='lazy';image.width=640;image.height=640;card.appendChild(image)}
-    else{const placeholder=document.createElement('div');placeholder.className='plant-image plant-image-empty';placeholder.textContent='🌿';card.appendChild(placeholder)}
+    else{const placeholder=document.createElement('div');placeholder.className='plant-image plant-image-empty';placeholder.textContent='♧';card.appendChild(placeholder)}
     const content=document.createElement('div');content.className='plant-content';
     const title=document.createElement('h3');title.textContent=plant.name;
     const botanical=document.createElement('p');botanical.className='small';botanical.textContent=plant.botanical||'Моё растение';
@@ -3095,7 +3062,7 @@ function renderSavings52(){
     const progress=document.getElementById('savings52Progress');progress.setAttribute('aria-valuemin','0');progress.setAttribute('aria-valuemax','100');progress.setAttribute('aria-valuenow',String(Math.round(percent)));progress.setAttribute('aria-valuetext',totals.count+' из '+challenge.cells.length+' ячеек, '+budgetMoney(totals.saved));
     const pending=challenge.pending!==null?challenge.cells[challenge.pending]:null;
     document.getElementById('savings52Picked').textContent=totals.count===challenge.cells.length?'Все ячейки закрыты. Цель достигнута!':pending&&!pending.done?'Выпала № '+pending.number+' — '+budgetMoney(pending.amountCents):'Закрыто '+totals.count+' из '+challenge.cells.length+'. Выбери следующую ячейку.';
-    const draw=document.getElementById('savings52Draw');draw.disabled=totals.count===challenge.cells.length||!!(pending&&!pending.done);draw.textContent=pending&&!pending.done?'Отметь выбранную ячейку':'🎲 Выбрать ячейку';
+    const draw=document.getElementById('savings52Draw');draw.disabled=totals.count===challenge.cells.length||!!(pending&&!pending.done);draw.textContent=pending&&!pending.done?'Отметь выбранную ячейку':'◇ Выбрать ячейку';
     document.getElementById('savings52Undo').disabled=!challenge.marks.length;
     const grid=document.getElementById('savings52Grid');grid.replaceChildren();
     challenge.cells.forEach((cell,index)=>{
@@ -3478,14 +3445,14 @@ function editingPlanner(){
 }
 function receiveRemote(remote){
   const json=JSON.stringify(remote);
-  if(json===JSON.stringify(window.MagicPlannerBridge.getState())){lastRemoteJSON=json;deferredRemote=null;if(!localDirty&&!cloudWriting)setStatus('ok','☁️ Синхронизировано');return;}
+  if(json===JSON.stringify(window.MagicPlannerBridge.getState())){lastRemoteJSON=json;deferredRemote=null;if(!localDirty&&!cloudWriting)setStatus('ok','☁︎ Синхронизировано');return;}
   if(localDirty || cloudWriting)return;
   if(json===lastRemoteJSON)return;
   if(editingPlanner()){deferredRemote=remote;return;}
   applyingRemote=true;
   try{window.MagicPlannerBridge.setState(remote);lastRemoteJSON=json;deferredRemote=null;}
   finally{applyingRemote=false;}
-  setStatus('ok','☁️ Обновлено из облака');
+  setStatus('ok','☁︎ Обновлено из облака');
 }
 document.addEventListener('focusout',()=>{
   setTimeout(()=>{if(deferredRemote&&!editingPlanner()&&!localDirty&&!cloudWriting)receiveRemote(deferredRemote)},0);
@@ -3505,17 +3472,17 @@ async function writeCloud(){
   if(!currentUser || applyingRemote || cloudWriting)return;
   const user=currentUser,revision=editRevision;
   const snapshot=window.MagicPlannerBridge.getState();
-  cloudWriting=true;setStatus('sync','☁️ Сохраняю…');
+  cloudWriting=true;setStatus('sync','☁︎ Сохраняю…');
   try{
     await setDoc(plannerDocRef(user.uid),{state:snapshot,updatedAt:serverTimestamp(),schemaVersion:4},{merge:true});
     if(currentUser!==user)return;
     if(editRevision===revision){
       localDirty=false;lastRemoteJSON=JSON.stringify(snapshot);
-      setStatus('ok','☁️ Синхронизировано');
-    }else setStatus('sync','☁️ Изменения сохранены на устройстве');
+      setStatus('ok','☁︎ Синхронизировано');
+    }else setStatus('sync','☁︎ Изменения сохранены на устройстве');
   }catch(err){
     console.error(err);
-    if(currentUser===user)setStatus(navigator.onLine?'error':'offline',navigator.onLine?'⚠️ Ошибка облака · копия на устройстве':'📱 Офлайн · копия на устройстве');
+    if(currentUser===user)setStatus(navigator.onLine?'error':'offline',navigator.onLine?'△ Ошибка облака · копия на устройстве':'▯ Офлайн · копия на устройстве');
   }finally{
     cloudWriting=false;
     if(currentUser===user&&localDirty&&!saveTimer)scheduleCloudSave();
@@ -3529,7 +3496,7 @@ window.MagicPlannerCloud={
   queueSave(){
     editRevision++;localDirty=true;deferredRemote=null;
     if(!currentUser)return;
-    setStatus('sync','☁️ Изменения сохранены на устройстве');scheduleCloudSave();
+    setStatus('sync','☁︎ Изменения сохранены на устройстве');scheduleCloudSave();
   }
 };
 
@@ -3539,12 +3506,12 @@ form.addEventListener('submit', async (e)=>{
   const email=emailInput.value.trim();
   const password=passInput.value;
   try{
-    setStatus('sync','🔐 Вхожу…');
+    setStatus('sync','◇ Вхожу…');
     await signInWithEmailAndPassword(auth,email,password);
     passInput.value='';
   }catch(err){
     console.error(err);
-    setStatus('error','⚠️ Вход не выполнен');
+    setStatus('error','△ Вход не выполнен');
     const map={
       'auth/invalid-credential':'Неверный email или пароль.',
       'auth/invalid-email':'Проверь email.',
@@ -3563,12 +3530,12 @@ onAuthStateChanged(auth, async (user)=>{
 
   if(!user){
     overlay.classList.remove('hidden');
-    setStatus('offline','📱 Локально');
+    setStatus('offline','▯ Локально');
     return;
   }
 
   overlay.classList.add('hidden');
-  setStatus('sync','☁️ Загружаю…');
+  setStatus('sync','☁︎ Загружаю…');
 
   const ref=plannerDocRef(user.uid);
 
@@ -3580,7 +3547,7 @@ onAuthStateChanged(auth, async (user)=>{
       const local=window.MagicPlannerBridge.getState();
       await setDoc(ref,{state:local,updatedAt:serverTimestamp(),schemaVersion:4},{merge:true});
       lastRemoteJSON=JSON.stringify(local);
-      setStatus('ok','☁️ Локальные данные перенесены');
+      setStatus('ok','☁︎ Локальные данные перенесены');
     }
 
     unsubscribeDoc=onSnapshot(ref,(snap)=>{
@@ -3589,12 +3556,12 @@ onAuthStateChanged(auth, async (user)=>{
       receiveRemote(snap.data().state);
     },(err)=>{
       console.error(err);
-      setStatus('error','⚠️ Нет доступа к облаку');
+      setStatus('error','△ Нет доступа к облаку');
     });
 
   }catch(err){
     console.error(err);
-    setStatus('error','⚠️ Ошибка синхронизации');
+    setStatus('error','△ Ошибка синхронизации');
   }
 });
 
@@ -3604,13 +3571,13 @@ statusEl.addEventListener('click', async ()=>{
   if(ok) await signOut(auth);
 });
 
-window.addEventListener('offline',()=>setStatus('offline','📱 Офлайн'));
+window.addEventListener('offline',()=>setStatus('offline','▯ Офлайн'));
 window.addEventListener('online',()=>{
   if(currentUser){
-    setStatus('sync','☁️ Синхронизация…');
+    setStatus('sync','☁︎ Синхронизация…');
     window.MagicPlannerCloud.queueSave(window.MagicPlannerBridge.getState());
   }else{
-    setStatus('offline','📱 Локально');
+    setStatus('offline','▯ Локально');
   }
 });
 </script>

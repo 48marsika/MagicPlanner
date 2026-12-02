@@ -1,4 +1,4 @@
-/* Magic Planner build: 20 */
+/* Magic Planner build: 21 */
 body[data-theme="emerald"] {
   color-scheme: light;
   --text: #192834;
@@ -14,8 +14,8 @@ body[data-theme="emerald"] {
   --month-soft: #e4f1ee;
   --month-hero: #edf4f6;
   --month-hero-fg: var(--text);
-  --shadow: 0 2px 6px #173a4b09;
-  background: #edf3f6;
+  --shadow: 0 2px 6px color-mix(in srgb,var(--text) 8%,transparent);
+  --theme-background: #edf3f6;
 }
 body[data-theme="graphite"] {
   color-scheme: dark;
@@ -32,8 +32,8 @@ body[data-theme="graphite"] {
   --month-soft: #263b51;
   --month-hero: #172332;
   --month-hero-fg: var(--text);
-  --shadow: 0 2px 7px #07111c35;
-  background: #151d28;
+  --shadow: 0 2px 7px color-mix(in srgb,var(--text) 8%,transparent);
+  --theme-background: #151d28;
 }
 body:is([data-theme="emerald"],[data-theme="graphite"]) { transition:none }
 body:is([data-theme="emerald"],[data-theme="graphite"])::before,
@@ -143,9 +143,9 @@ button.cabinet-metric {
 .month-plans-table { width:100%;min-width:calc(120px + var(--calendar-days,31) * 29px);table-layout:fixed;border-spacing:0;font-size:12px }
 .month-plans-table tr>* { height:35px;padding:0;text-align:center;border-bottom:1px solid var(--line) }
 .month-plans-table thead th { background:var(--theme-soft) }
-.month-plans-table tr>:first-child { width:120px;position:sticky;left:0;z-index:1;text-align:left;padding-left:9px;border-right:1px solid var(--line);border-radius:0 }
+.month-plans-table tr>:first-child { width:120px;position:sticky;left:0;z-index:1;text-align:left;padding-left:9px;border-right:1px solid var(--line); }
 .month-plans-table tbody th { background:var(--panel-strong) }
-.month-plans-table tr>:last-child { border-radius:0 }
+.month-plans-table tr>:last-child {  }
 .month-plans-table tbody tr:last-child>* { border-bottom:0 }
 .month-plans-table .plan-today { background:color-mix(in srgb,var(--accent) 21%,var(--panel));color:var(--text) }
 .month-plans-table input[type=checkbox] { margin:0;width:17px;height:17px;vertical-align:middle;cursor:pointer }
@@ -346,8 +346,8 @@ input:is([type=date],[type=month]):not(:disabled) { cursor:pointer }
 .utility-object-bar select { width:100% }
 #utilityObjectForm { margin-bottom:12px }
 #utilityObjectForm[hidden] { display:none!important }
-.planner-date-dialog { width:min(390px,calc(100% - 24px));padding:20px;border-radius:24px;box-shadow:0 20px 65px #0004 }
-.planner-date-dialog::backdrop { background:#0c192966;backdrop-filter:blur(3px) }
+.planner-date-dialog { width:min(390px,calc(100% - 24px));padding:20px;border-radius:24px;box-shadow:0 20px 65px color-mix(in srgb,var(--text) 22%,transparent) }
+.planner-date-dialog::backdrop { background:color-mix(in srgb,var(--text) 40%,transparent);backdrop-filter:blur(3px) }
 .planner-date-nav { margin:16px 0 12px }
 .planner-date-selectors { display:flex;justify-content:center;gap:6px;min-width:0 }
 .planner-date-selectors select,.planner-date-selectors input { min-width:0;width:auto;max-width:118px;border:1px solid var(--line);background:var(--panel);color:var(--text);border-radius:10px;padding:8px;font-weight:650;text-transform:capitalize }
@@ -360,3 +360,60 @@ input:is([type=date],[type=month]):not(:disabled) { cursor:pointer }
 .planner-date-grid button:hover:not(:disabled) { background:var(--theme-soft);color:var(--text);outline:none;border-color:transparent }
 .planner-date-grid button[aria-pressed=true],.planner-date-grid button[aria-pressed=true]:hover { background:var(--accent-dark);color:var(--on-accent);opacity:1;box-shadow:0 4px 12px color-mix(in srgb,var(--accent) 30%,transparent) }
 .planner-date-grid .calendar-weekday { font-weight:700;font-size:11px;text-transform:uppercase }
+
+/* Shared theme controls: every palette supplies the same semantic colors. */
+body { color:var(--text); --control-radius:12px; --surface-radius:22px; --shadow:0 5px 20px color-mix(in srgb,var(--text) 9%,transparent) }
+body:not([data-month-art]) { background-color:var(--theme-background,var(--theme-hero)) }
+body[data-month-art] { color-scheme:light }
+body:is([data-month-art="january"],[data-month-art="february"],[data-month-art="october"]),
+body:not([data-month-art]):is([data-theme="dark"],[data-theme="graphite"],[data-theme="halloween"]) { color-scheme:dark }
+body :is(h1,h2,h3,h4,summary) { font-family:inherit }
+body :is(input:not([type=checkbox],[type=range],[type=file],[type=color]), select, textarea) {
+  background:var(--panel-strong);color:var(--text);border:1px solid var(--line);border-radius:var(--control-radius);
+}
+body :is(input,textarea)::placeholder { color:var(--muted);opacity:1 }
+body :is(input,textarea,select,button,summary,a):focus-visible { outline:2px solid var(--accent);outline-offset:2px }
+body :is(select,option,optgroup) { color:var(--text);background:var(--panel-strong) }
+body input[type=checkbox] {
+  appearance:none;-webkit-appearance:none;display:inline-grid;place-content:center;vertical-align:middle;
+  border:1px solid var(--accent);background:var(--panel-strong);border-radius:6px;cursor:pointer;flex-shrink:0;
+  min-width:18px;min-height:18px;padding:0;margin-block:2px;
+}
+body input[type=checkbox]:checked,body input[type=checkbox]:indeterminate { background:var(--accent-dark);border-color:var(--accent-dark) }
+body input[type=checkbox]:checked::after { content:"";width:8px;height:4px;border-left:2px solid var(--on-accent);border-bottom:2px solid var(--on-accent);transform:rotate(-45deg) translateY(-1px) }
+body input[type=checkbox]:indeterminate::after { content:"";width:9px;border-bottom:2px solid var(--on-accent) }
+body :is(input,button,select):disabled { opacity:.52;cursor:default }
+body :is(fieldset,.scrollbox,.payments-month-wrap,.month-plans-scroll,.budget-chart-scroll,.salary-chart-scroll) { border-radius:16px;border-color:var(--line) }
+body :is(.scrollbox,.payments-month-wrap,.month-plans-scroll) { background:var(--panel-strong) }
+body :is(.sticky-table,.payments-month-table,.habit-today-table,.body-table,.budget-table,.salary-table,.finance-table,.student-balance-table,.month-plans-table) { border-collapse:separate;border-spacing:0;border-radius:16px }
+body :is(.sticky-table,.payments-month-table,.habit-today-table,.body-table,.budget-table,.salary-table,.finance-table,.student-balance-table,.month-plans-table) thead th { background:var(--theme-soft);color:var(--text) }
+body :is(.sticky-table,.payments-month-table,.habit-today-table,.body-table) tbody :is(th,td) { background:var(--panel-strong);color:var(--text) }
+body :is(.sticky-table,.payments-month-table,.habit-today-table,.body-table,.budget-table,.salary-table,.finance-table,.student-balance-table,.month-plans-table) thead tr:first-child > :first-child { border-top-left-radius:15px }
+body :is(.sticky-table,.payments-month-table,.habit-today-table,.body-table,.budget-table,.salary-table,.finance-table,.student-balance-table,.month-plans-table) thead tr:first-child > :last-child { border-top-right-radius:15px }
+body :is(.sticky-table,.payments-month-table,.habit-today-table,.body-table,.budget-table,.salary-table,.finance-table,.student-balance-table,.month-plans-table) tbody tr:last-child > :first-child { border-bottom-left-radius:15px }
+body :is(.sticky-table,.payments-month-table,.habit-today-table,.body-table,.budget-table,.salary-table,.finance-table,.student-balance-table,.month-plans-table) tbody tr:last-child > :last-child { border-bottom-right-radius:15px }
+body .month-plans-table .plan-today { background:color-mix(in srgb,var(--accent) 21%,var(--panel)) }
+body :is(.btn,.icon-btn,.navbtn,.theme-chip,.device-btn,.cabinet-link) { border-radius:var(--control-radius) }
+body .btn:not(.secondary):not(.ghost):not(.danger) { background:var(--accent-dark);color:var(--on-accent);box-shadow:none }
+body :is(.btn.secondary,.theme-chip,.device-btn) { background:var(--theme-soft);color:var(--text) }
+body :is(.theme-chip.active,.device-btn.active) { background:var(--accent-dark);color:var(--on-accent);border-color:var(--accent) }
+body .btn.danger { background:var(--text);color:var(--panel-strong) }
+body :is(.card,.day-card,.setting,.fund-card,.budget-chart-panel,.salary-chart-panel,.salary-total,.plant-card,.week-history-entry,.helper-payment-column,.finance-month,.finance-annual) { border-radius:var(--surface-radius);border-color:var(--line) }
+body :is(dialog,.auth-card,.undo-bar) { background:var(--panel-strong);color:var(--text);border-color:var(--line);border-radius:24px }
+body dialog::backdrop { background:color-mix(in srgb,var(--theme-hero) 68%,transparent);backdrop-filter:blur(3px) }
+body .planner-date-grid button { border-radius:50% }
+body .planner-date-grid.month-mode button { border-radius:var(--control-radius) }
+body .planner-date-grid button[aria-pressed=true] { background:var(--accent-dark);color:var(--on-accent) }
+body .planner-date-selectors :is(input,select) { border-radius:var(--control-radius) }
+body .tabbar { border-radius:22px; }
+body img { border-radius:16px }
+body :is(.month-art-image,.plant-image) { border-radius:18px }
+
+/* The browser must not paint its own date/color widgets in a different palette. */
+body input:is([type=date],[type=month])::-webkit-calendar-picker-indicator {
+  opacity:.85;cursor:pointer;
+}
+body input[type=range] { accent-color:var(--accent) }
+body ::selection { background:var(--accent-dark);color:var(--on-accent) }
+body :is(input[type=date],input[type=month],#utilityObjectSelect) { min-height:40px;padding:8px 10px;text-align:left }
+body .utility-table input[data-utility-field=name] { text-align:left }
