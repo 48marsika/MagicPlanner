@@ -1,4 +1,4 @@
-/* Magic Planner build: 19 */
+/* Magic Planner build: 20 */
 /* Dashboard and the shared monthly plans table. */
 let cabinetPeriod;
 let cabinetDate;
@@ -963,14 +963,21 @@ function initializeStudentBalance() {
 }
 
 let utilityPeriod;
+let utilityObjectId = "";
+function utilityObjectMonths() {
+  const object = state.utilityObjects.find(item=>item.id===utilityObjectId);
+  if (!object) { utilityObjectId=""; return state.utilityMonths; }
+  return object.months;
+}
 const defaultUtilities = ['Электричество','Холодная вода','Горячая вода','Отопление','Газ','Содержание жилья','Капремонт','Вывоз мусора'];
 function utilityMonthRows(period) {
-  if (!state.utilityMonths[period]) {
-    const previous = Object.keys(state.utilityMonths).filter(key=>key<period).sort().at(-1);
-    const names = previous ? state.utilityMonths[previous].map(row=>row.name) : defaultUtilities;
-    state.utilityMonths[period] = names.map(name=>({name,amount:null,due:'',paidDate:''}));
+  const months = utilityObjectMonths();
+  if (!months[period]) {
+    const previous = Object.keys(months).filter(key=>key<period).sort().at(-1);
+    const names = previous ? months[previous].map(row=>row.name) : defaultUtilities;
+    months[period] = names.map(name=>({name,amount:null,due:'',paidDate:''}));
   }
-  return state.utilityMonths[period];
+  return months[period];
 }
 function renderUtilityTotals(rows) {
   const amount = rows.reduce((sum,row)=>sum+(row.amount??0),0);
@@ -980,6 +987,9 @@ function renderUtilityTotals(rows) {
 function renderUtilities() {
   if (!utilityPeriod) return;
   const rows = utilityMonthRows(utilityPeriod);
+  const select=cabinetElement('utilityObjectSelect');
+  select.innerHTML='<option value=>Основной объект</option>'+state.utilityObjects.map(object=>'<option value=+esc(object.id)+>'+esc(object.name)+'</option>').join('');
+  select.value=utilityObjectId;
   cabinetElement('utilityTitle').textContent = mandatoryMonthTitle(utilityPeriod);
   cabinetElement('utilityMonth').value = utilityPeriod;
   cabinetElement('utilityPrev').disabled = utilityPeriod <= '1900-01';
@@ -996,6 +1006,32 @@ function renderUtilities() {
 }
 function initializeUtilities() {
   const host = cabinetElement('utilityRows');
+  const objectForm=cabinetElement('utilityObjectForm');
+  const objectName=objectForm.elements.namedItem('name');
+  cabinetElement('utilityObjectSelect').onchange=event=>{
+    utilityObjectId=event.target.value;
+    renderUtilities();
+  };
+  cabinetElement('utilityObjectAdd').onclick=()=>{
+    objectForm.hidden=false;
+    objectName.focus();
+  };
+  cabinetElement('utilityObjectCancel').onclick=()=>{
+    objectForm.hidden=true;
+    objectName.value='';
+  };
+  objectForm.onsubmit=event=>{
+    event.preventDefault();
+    const name=objectName.value.trim();
+    if (!name) return;
+    const object={id:crypto.randomUUID(),name,months:{}};
+    state.utilityObjects.push(object);
+    utilityObjectId=object.id;
+    objectForm.hidden=true;
+    objectName.value='';
+    renderUtilities();
+    save();
+  };
   const changeMonth = period => {
     if (!/^\d{4}-(0[1-9]|1[0-2])$/.test(period)||period<'1900-01'||period>'9998-12') return;
     utilityPeriod=period;
@@ -1049,7 +1085,10 @@ function initializePlannerCalendar() {
   const grid = cabinetElement('plannerDateGrid');
   let source = null;
   let period = '';
-  const monthLabel = new Intl.DateTimeFormat('ru-RU',{month:'long',year:'numeric',timeZone:'UTC'});
+  const monthLabel = new Intl.DateTimeFormat('ru-RU',{month:'long',timeZone:'UTC'});
+  const monthSelect=cabinetElement('plannerDateMonthSelect');
+  const yearInput=cabinetElement('plannerDateYear');
+  monthSelect.innerHTML=Array.from({length:12},(_,i)=>'<option value=+(i+1)+>'+monthLabel.format(new Date(Date.UTC(2026,i,1)))+'</option>').join('');
   const shortLabel = new Intl.DateTimeFormat('ru-RU',{month:'short',timeZone:'UTC'});
   const keyFor = (year,month) => String(year).padStart(4,'0')+'-'+String(month).padStart(2,'0');
   const inRange = value => (!source.min || value>=source.min) && (!source.max || value<=source.max);
@@ -1064,14 +1103,16 @@ function initializePlannerCalendar() {
     input.dispatchEvent(new Event('input',{bubbles:true}));
     input.dispatchEvent(new Event('change',{bubbles:true}));
   }
-  function cell(value,label) {
-    return `<button type="button" data-calendar-value="${value}" aria-pressed="${source.value===value}" class="${todayValue()===value?'calendar-current':''}" ${inRange(value)?'':'disabled'}>${esc(label)}</button>`;
+  function cell(value,label,outside=false) {
+    return `<button type="button" data-calendar-value="${value}" aria-pressed="${source.value===value}" class="${todayValue()===value?'calendar-current':''}${outside?' calendar-outside':''}" ${inRange(value)?'':'disabled'}>${esc(label)}</button>`;
   }
   function render() {
     const [year,month]=period.split('-').map(Number);
     grid.classList.toggle('month-mode',monthMode());
     cabinetElement('plannerDateTitle').textContent=monthMode()?'Выбрать месяц':'Выбрать дату';
-    cabinetElement('plannerDateHeading').textContent=monthMode()?String(year):monthLabel.format(new Date(period+'-01T12:00Z'));
+    monthSelect.hidden=monthMode();
+    monthSelect.value=String(month);
+    yearInput.value=String(year);
     if (monthMode()) {
       grid.innerHTML=Array.from({length:12},(_,i)=>{
         const value=keyFor(year,i+1);
@@ -1081,7 +1122,7 @@ function initializePlannerCalendar() {
       const first=new Date(period+'-01T12:00Z');
       const offset=(first.getUTCDay()+6)%7;
       grid.innerHTML=['Пн','Вт','Ср','Чт','Пт','Сб','Вс'].map(label=>'<span class="calendar-weekday">'+label+'</span>').join('')+
-        '<span></span>'.repeat(offset)+Array.from({length:monthPlanDays(period)},(_,i)=>cell(period+'-'+String(i+1).padStart(2,'0'),String(i+1))).join('');
+        Array.from({length:42},(_,i)=>{const value=shiftPlannerDate(period+'-01',i-offset);return cell(value,Number(value.slice(-2)),value.slice(0,7)!==period);}).join('');
     }
     cabinetElement('plannerDateToday').disabled=!inRange(todayValue());
     cabinetElement('plannerDateClear').hidden=source.required||monthMode();
@@ -1113,6 +1154,8 @@ function initializePlannerCalendar() {
     period=next;
     render();
   }
+  monthSelect.onchange=()=>{period=keyFor(Number(period.slice(0,4)),Number(monthSelect.value));render();};
+  yearInput.onchange=()=>{const year=Number(yearInput.value);if(Number.isInteger(year)&&year>=1900&&year<=9998)period=keyFor(year,Number(period.slice(5)));render();};
   cabinetElement('plannerDatePrev').onclick=()=>shift(-1);
   cabinetElement('plannerDateNext').onclick=()=>shift(1);
   cabinetElement('plannerDateClose').onclick=()=>dialog.close();

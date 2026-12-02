@@ -1,4 +1,4 @@
-/* Magic Planner build: 19 */
+/* Magic Planner build: 20 */
 body[data-theme="emerald"] {
   color-scheme: light;
   --text: #192834;
@@ -334,9 +334,29 @@ button.cabinet-metric {
 .planner-date-grid { display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:4px;margin-bottom:14px }
 .planner-date-grid.month-mode { grid-template-columns:repeat(3,minmax(0,1fr)) }
 .planner-date-grid .calendar-weekday { color:var(--muted);text-align:center;font-size:11px;padding:4px 0 }
-.planner-date-grid button { min-height:36px;min-width:0;padding:4px;border:1px solid transparent;border-radius:9px;color:var(--text);background:var(--theme-soft);font:inherit;font-size:13px }
+.planner-date-grid button { min-height:36px;min-width:0;padding:4px;border:1px solid transparent;border-radius:9px;color:var(--text);background:transparent;font:inherit;font-size:13px }
 .planner-date-grid button:hover:not(:disabled),.planner-date-grid button:focus-visible { border-color:var(--accent);outline:1px solid var(--accent) }
 .planner-date-grid button[aria-pressed=true] { background:var(--accent-dark);color:var(--on-accent) }
 .planner-date-grid button.calendar-current:not([aria-pressed=true]) { border-color:var(--accent);color:var(--accent);font-weight:700 }
 .planner-date-grid button:disabled { opacity:.35;cursor:default }
 input:is([type=date],[type=month]):not(:disabled) { cursor:pointer }
+
+.utility-object-bar { display:flex;align-items:end;justify-content:space-between;gap:10px;margin-bottom:12px }
+.utility-object-bar label { display:grid;gap:4px;flex:1;font-size:12px;color:var(--muted);min-width:0 }
+.utility-object-bar select { width:100% }
+#utilityObjectForm { margin-bottom:12px }
+#utilityObjectForm[hidden] { display:none!important }
+.planner-date-dialog { width:min(390px,calc(100% - 24px));padding:20px;border-radius:24px;box-shadow:0 20px 65px #0004 }
+.planner-date-dialog::backdrop { background:#0c192966;backdrop-filter:blur(3px) }
+.planner-date-nav { margin:16px 0 12px }
+.planner-date-selectors { display:flex;justify-content:center;gap:6px;min-width:0 }
+.planner-date-selectors select,.planner-date-selectors input { min-width:0;width:auto;max-width:118px;border:1px solid var(--line);background:var(--panel);color:var(--text);border-radius:10px;padding:8px;font-weight:650;text-transform:capitalize }
+.planner-date-selectors input { width:82px;text-align:center;appearance:textfield }
+.planner-date-selectors input::-webkit-inner-spin-button { appearance:none }
+.planner-date-grid { gap:3px;row-gap:5px }
+.planner-date-grid button { border-radius:50%;aspect-ratio:1;min-height:0;font-size:14px;font-weight:550 }
+.planner-date-grid.month-mode button { aspect-ratio:auto;min-height:49px;border-radius:12px;text-transform:capitalize;background:var(--panel) }
+.planner-date-grid button.calendar-outside { color:var(--muted);opacity:.48 }
+.planner-date-grid button:hover:not(:disabled) { background:var(--theme-soft);color:var(--text);outline:none;border-color:transparent }
+.planner-date-grid button[aria-pressed=true],.planner-date-grid button[aria-pressed=true]:hover { background:var(--accent-dark);color:var(--on-accent);opacity:1;box-shadow:0 4px 12px color-mix(in srgb,var(--accent) 30%,transparent) }
+.planner-date-grid .calendar-weekday { font-weight:700;font-size:11px;text-transform:uppercase }
