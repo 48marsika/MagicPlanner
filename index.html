@@ -714,9 +714,9 @@ body input[type=file]:focus-visible{outline:2px solid var(--accent);outline-offs
 <link rel="icon" type="image/svg+xml" href="planner-icon.svg">
 <link rel="apple-touch-icon" href="planner-icon-192.png">
 
-<link rel="stylesheet" href="./cabinet.css?planner-build=18">
+<link rel="stylesheet" href="./cabinet.css?planner-build=19">
 </head>
-<body data-planner-build="18" data-theme="emerald" data-device="auto">
+<body data-planner-build="19" data-theme="emerald" data-device="auto">
 <div class="app">
   <div class="planner-masthead">
     <button id="cabinetHome" class="brand-button" type="button"><span aria-hidden="true">✦</span> Magic Planner</button>
@@ -811,6 +811,12 @@ body input[type=file]:focus-visible{outline:2px solid var(--accent);outline-offs
     </div>
     <div id="monthViewPlansSlot"></div>
   </section>
+  <dialog id="plannerDateDialog" class="week-dialog planner-date-dialog" aria-labelledby="plannerDateTitle">
+    <div class="row-between"><h2 id="plannerDateTitle">Выбрать дату</h2><button id="plannerDateClose" class="btn ghost" type="button" aria-label="Закрыть">×</button></div>
+    <div class="planner-date-nav"><button id="plannerDatePrev" class="btn ghost" type="button" aria-label="Назад">‹</button><strong id="plannerDateHeading" aria-live="polite"></strong><button id="plannerDateNext" class="btn ghost" type="button" aria-label="Вперёд">›</button></div>
+    <div id="plannerDateGrid" class="planner-date-grid"></div>
+    <div class="row-between"><button id="plannerDateToday" class="btn secondary" type="button">Сегодня</button><button id="plannerDateClear" class="btn ghost" type="button">Очистить</button></div>
+  </dialog>
   <section id="utilitiesPanel" hidden>
     <div class="month-nav"><button class="btn ghost" id="utilityPrev" aria-label="Предыдущий месяц">←</button><strong id="utilityTitle"></strong><input id="utilityMonth" type="month" aria-label="Месяц коммунальных платежей"><button class="btn ghost" id="utilityNext" aria-label="Следующий месяц">→</button><button class="btn secondary" id="utilityToday">Сейчас</button></div>
     <div class="budget-kpis" id="utilityTotals" aria-live="polite"></div>
@@ -1223,7 +1229,7 @@ body input[type=file]:focus-visible{outline:2px solid var(--accent);outline-offs
 <p class="small" id="paymentExpenseMessage" role="status"></p><div class="week-transfer-actions"><button id="paymentExpenseSkip" type="button" class="btn ghost">Уже записано / пропустить</button><button type="submit" class="btn">Записать расход</button></div></form></dialog>
 <div id="toast" class="toast">Сохранено</div><div id="undoBar" class="undo-bar" hidden><span id="undoMessage"></span><button id="undoDelete" class="btn secondary">Отменить удаление</button><button id="dismissUndo" class="icon-btn" aria-label="Закрыть">×</button></div>
 
-<script src="./cabinet.js?planner-build=18"></script>
+<script src="./cabinet.js?planner-build=19"></script>
 <script>
 const KEY='yuliaPlannerV3';
 const OLDKEY='yuliaPlannerV2';

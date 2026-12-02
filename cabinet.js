@@ -1,4 +1,4 @@
-/* Magic Planner build: 18 */
+/* Magic Planner build: 19 */
 /* Dashboard and the shared monthly plans table. */
 let cabinetPeriod;
 let cabinetDate;
@@ -408,6 +408,7 @@ function initializeCabinet() {
   cabinetElement('plannerNavSlot').append(document.querySelector('.tabbar'));
   initializeCabinetExpense();
   initializeUtilities();
+  initializePlannerCalendar();
   initializeMolvaBoard();
   const renameDialog = cabinetElement('peresvetRenameDialog');
   const renameInput = cabinetElement('peresvetRenameInput');
@@ -1040,5 +1041,85 @@ function initializeUtilities() {
     const button=event.target.closest('[data-utility-delete]');
     if (!button) return;
     deleteWithUndo(utilityMonthRows(utilityPeriod),Number(button.closest('[data-utility-row]').dataset.utilityRow),renderUtilities,'Услуга удалена');
+  };
+}
+
+function initializePlannerCalendar() {
+  const dialog = cabinetElement('plannerDateDialog');
+  const grid = cabinetElement('plannerDateGrid');
+  let source = null;
+  let period = '';
+  const monthLabel = new Intl.DateTimeFormat('ru-RU',{month:'long',year:'numeric',timeZone:'UTC'});
+  const shortLabel = new Intl.DateTimeFormat('ru-RU',{month:'short',timeZone:'UTC'});
+  const keyFor = (year,month) => String(year).padStart(4,'0')+'-'+String(month).padStart(2,'0');
+  const inRange = value => (!source.min || value>=source.min) && (!source.max || value<=source.max);
+  const monthMode = () => source.type==='month';
+  const todayValue = () => monthMode()?localPlannerDate().slice(0,7):localPlannerDate();
+  function choose(value) {
+    if (!source || (value && !inRange(value))) return;
+    const input=source;
+    dialog.close();
+    if (input.value===value) return;
+    input.value=value;
+    input.dispatchEvent(new Event('input',{bubbles:true}));
+    input.dispatchEvent(new Event('change',{bubbles:true}));
+  }
+  function cell(value,label) {
+    return `<button type="button" data-calendar-value="${value}" aria-pressed="${source.value===value}" class="${todayValue()===value?'calendar-current':''}" ${inRange(value)?'':'disabled'}>${esc(label)}</button>`;
+  }
+  function render() {
+    const [year,month]=period.split('-').map(Number);
+    grid.classList.toggle('month-mode',monthMode());
+    cabinetElement('plannerDateTitle').textContent=monthMode()?'Выбрать месяц':'Выбрать дату';
+    cabinetElement('plannerDateHeading').textContent=monthMode()?String(year):monthLabel.format(new Date(period+'-01T12:00Z'));
+    if (monthMode()) {
+      grid.innerHTML=Array.from({length:12},(_,i)=>{
+        const value=keyFor(year,i+1);
+        return cell(value,shortLabel.format(new Date(value+'-01T12:00Z')));
+      }).join('');
+    } else {
+      const first=new Date(period+'-01T12:00Z');
+      const offset=(first.getUTCDay()+6)%7;
+      grid.innerHTML=['Пн','Вт','Ср','Чт','Пт','Сб','Вс'].map(label=>'<span class="calendar-weekday">'+label+'</span>').join('')+
+        '<span></span>'.repeat(offset)+Array.from({length:monthPlanDays(period)},(_,i)=>cell(period+'-'+String(i+1).padStart(2,'0'),String(i+1))).join('');
+    }
+    cabinetElement('plannerDateToday').disabled=!inRange(todayValue());
+    cabinetElement('plannerDateClear').hidden=source.required||monthMode();
+  }
+  function open(input) {
+    if (dialog.open||input.disabled||input.readOnly) return;
+    source=input;
+    period=(input.value||localPlannerDate()).slice(0,7);
+    render();
+    dialog.showModal();
+    grid.querySelector('[aria-pressed=true]:not(:disabled),button:not(:disabled)')?.focus();
+  }
+  const isDate = target => target instanceof HTMLInputElement && ['date','month'].includes(target.type) && !target.disabled && !target.readOnly;
+  document.addEventListener('click',event=>{
+    if (!isDate(event.target)) return;
+    event.preventDefault();
+    open(event.target);
+  },true);
+  document.addEventListener('keydown',event=>{
+    if (!isDate(event.target)||!(event.key==='Enter'||event.key===' '||(event.altKey&&event.key==='ArrowDown'))) return;
+    event.preventDefault();
+    open(event.target);
+  },true);
+  function shift(delta) {
+    const [year,month]=period.split('-').map(Number);
+    const date=new Date(Date.UTC(year,month-1+(monthMode()?12*delta:delta),1));
+    const next=keyFor(date.getUTCFullYear(),date.getUTCMonth()+1);
+    if (next<'1900-01'||next>'9998-12') return;
+    period=next;
+    render();
+  }
+  cabinetElement('plannerDatePrev').onclick=()=>shift(-1);
+  cabinetElement('plannerDateNext').onclick=()=>shift(1);
+  cabinetElement('plannerDateClose').onclick=()=>dialog.close();
+  cabinetElement('plannerDateToday').onclick=()=>choose(todayValue());
+  cabinetElement('plannerDateClear').onclick=()=>choose('');
+  grid.onclick=event=>{
+    const button=event.target.closest('[data-calendar-value]');
+    if (button&&!button.disabled) choose(button.dataset.calendarValue);
   };
 }
