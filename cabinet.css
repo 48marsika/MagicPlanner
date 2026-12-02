@@ -1,4 +1,4 @@
-/* Magic Planner build: 15 */
+/* Magic Planner build: 16 */
 body[data-theme="emerald"] {
   color-scheme: light;
   --text: #192834;
@@ -252,9 +252,11 @@ button.cabinet-metric {
   #weekMoveDialog[open] { animation:cabinet-window-in 200ms ease-out }
 }
 
-#cabinet .molva-preview { display:flex;align-items:center;justify-content:space-between;gap:12px;margin:0 0 16px }
-.molva-preview p { overflow-wrap:anywhere }
-.molva-preview button { flex:none }
+ .project-board-row { display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin-bottom:16px }
+#cabinet .project-board-tile { display:grid;align-content:start;gap:5px;text-align:left;color:var(--text);cursor:pointer;overflow-wrap:anywhere }
+#cabinet .project-board-tile:hover { border-color:var(--accent) }
+.project-board-tile strong { color:var(--accent);font-size:clamp(12px,1.8vw,17px) }
+.project-board-tile span { font-size:11px }
 .molva-board-heading { display:flex;justify-content:flex-end;margin-bottom:12px }
 .molva-board-columns { display:grid;grid-template-columns:repeat(3,minmax(0,1fr));align-items:start;gap:10px }
 .molva-column { min-width:0;min-height:145px;border:1px solid var(--line);border-radius:16px;padding:10px;background:var(--theme-soft) }
@@ -272,9 +274,7 @@ button.cabinet-metric {
   .molva-board-columns { grid-template-columns:1fr }
   .molva-column { min-height:0 }
 }
-@media (max-width:390px) {
-  #cabinet .molva-preview button { white-space:normal;flex-shrink:1 }
-}
+
 
 .student-balance-heading { margin-bottom:8px }
 #studentBalanceStatus { margin:8px 0 }

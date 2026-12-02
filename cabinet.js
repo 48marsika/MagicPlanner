@@ -1,4 +1,4 @@
-/* Magic Planner build: 15 */
+/* Magic Planner build: 16 */
 /* Dashboard and the shared monthly plans table. */
 let cabinetPeriod;
 let cabinetDate;
@@ -277,7 +277,7 @@ function openCabinetShortcut(target) {
     }
     return;
   }
-  if (['helper','savings52','body','molva','students','salary-window'].includes(target)) {
+  if (['helper','savings52','body','molva','lipchanka','peresvet','students','salary-window'].includes(target)) {
     openCabinetFloating(target);
     return;
   }
@@ -300,6 +300,8 @@ function openCabinetFloating(target) {
     savings52:['savings52','Копилки и ОФЗ'],
     body:['body','Тело'],
     molva:['molvaBoard','Доска «Молва»'],
+    lipchanka:['molvaBoard','Доска «Липчанка Онлайн»'],
+    peresvet:['molvaBoard','Доска «Пересвет»'],
     students:['studentBalancePanel','Баланс учеников'],
     'salary-window':['treasury-salary','ЗП']
   };
@@ -320,7 +322,11 @@ function openCabinetFloating(target) {
   cabinetElement('cabinetFloatingContent').append(section);
   section.hidden = false;
   if (target === 'helper') section.open = true;
-  if (target === 'molva') renderMolvaBoard();
+  if (Object.hasOwn(projectBoards,target)) {
+    activeProjectBoard = target;
+    draggedMolvaId = null;
+    renderMolvaBoard();
+  }
   if (target === 'salary-window') {
     section.style.removeProperty('display');
     salaryPeriod = cabinetPeriod;
@@ -504,18 +510,26 @@ function initializeCabinet() {
 }
 
 const molvaStages = [['next','Дальше'], ['doing','В работе'], ['done','Готово']];
+const projectBoards = {
+  molva:{name:'Молва',cards:'molvaCards',preview:'molvaCurrentTask'},
+  lipchanka:{name:'Липчанка Онлайн',cards:'lipchankaCards',preview:'lipchankaCurrentTask'},
+  peresvet:{name:'Пересвет',cards:'peresvetCards',preview:'peresvetCurrentTask'}
+};
+let activeProjectBoard = 'molva';
+const projectCards = () => state[projectBoards[activeProjectBoard].cards];
 let editingMolvaId = null;
 let draggedMolvaId = null;
 
 function renderMolvaBoard() {
-  const preview = cabinetElement('molvaCurrentTask');
-  if (!preview) return;
-  const active = state.molvaCards.find(card => card.stage === 'doing');
-  preview.textContent = active ? 'В работе: ' + active.title : 'Пока нет задач в работе.';
+  for (const board of Object.values(projectBoards)) {
+    const preview = cabinetElement(board.preview);
+    const active = state[board.cards].find(card => card.stage === 'doing');
+    if (preview) preview.textContent = active ? 'В работе: ' + active.title : 'Пока нет задач в работе.';
+  }
   if (cabinetElement('molvaBoard').hidden) return;
   const host = cabinetElement('molvaColumns');
   host.innerHTML = molvaStages.map(([stage,label]) => {
-    const cards = state.molvaCards.map((card,index) => ({card,index})).filter(({card}) => card.stage === stage);
+    const cards = projectCards().map((card,index) => ({card,index})).filter(({card}) => card.stage === stage);
     return `<section class="molva-column" data-molva-stage="${stage}">
       <h3>${label} <span>${cards.length}</span></h3>
       ${cards.length ? cards.map(({card,index}) => `<article class="molva-card" draggable="true" data-molva-card="${index}">
@@ -530,13 +544,13 @@ function molvaStageOptions(current) {
   return molvaStages.map(([stage,label]) => `<option value="${stage}" ${stage === current ? 'selected' : ''}>${label}</option>`).join('');
 }
 function moveMolvaCard(id, stage) {
-  const index = state.molvaCards.findIndex(card => card.id === id);
+  const index = projectCards().findIndex(card => card.id === id);
   if (index < 0 || !molvaStages.some(([key]) => key === stage)) return;
-  const card = state.molvaCards[index];
+  const card = projectCards()[index];
   if (card.stage === stage) return;
-  state.molvaCards.splice(index,1);
+  projectCards().splice(index,1);
   card.stage = stage;
-  state.molvaCards.unshift(card);
+  projectCards().unshift(card);
   save();
   renderMolvaBoard();
   cabinetElement('molvaColumns').querySelector('[data-molva-card="0"] select')?.focus({preventScroll:true});
@@ -553,7 +567,7 @@ function initializeMolvaBoard() {
   const remove = cabinetElement('molvaCardDelete');
   const edit = card => {
     editingMolvaId = card?.id ?? null;
-    cabinetElement('molvaCardDialogTitle').textContent = card ? 'Карточка Молвы' : 'Новая карточка';
+    cabinetElement('molvaCardDialogTitle').textContent = card ? 'Карточка · ' + projectBoards[activeProjectBoard].name : 'Новая карточка';
     title.value = card?.title || '';
     note.value = card?.note || '';
     stage.innerHTML = molvaStageOptions(card?.stage || 'next');
@@ -563,7 +577,7 @@ function initializeMolvaBoard() {
   };
   const getCard = element => {
     const item = element.closest('[data-molva-card]');
-    return item && state.molvaCards[Number(item.dataset.molvaCard)];
+    return item && projectCards()[Number(item.dataset.molvaCard)];
   };
   cabinetElement('molvaAdd').onclick = () => edit();
   cabinetElement('molvaCardClose').onclick = () => dialog.close();
@@ -575,17 +589,17 @@ function initializeMolvaBoard() {
       title.reportValidity();
       return;
     }
-    const index = state.molvaCards.findIndex(card => card.id === editingMolvaId);
+    const index = projectCards().findIndex(card => card.id === editingMolvaId);
     if (editingMolvaId && index < 0) {
       dialog.close();
       return;
     }
-    const existing = state.molvaCards[index];
+    const existing = projectCards()[index];
     const card = {id:existing?.id || crypto.randomUUID(), title:name, note:note.value.trim(), stage:stage.value};
-    if (existing?.stage === card.stage) state.molvaCards[index] = card;
+    if (existing?.stage === card.stage) projectCards()[index] = card;
     else {
-      if (existing) state.molvaCards.splice(index,1);
-      state.molvaCards.unshift(card);
+      if (existing) projectCards().splice(index,1);
+      projectCards().unshift(card);
     }
     save();
     dialog.close();
@@ -593,9 +607,9 @@ function initializeMolvaBoard() {
     cabinetElement('molvaAdd').focus({preventScroll:true});
   };
   remove.onclick = () => {
-    const index = state.molvaCards.findIndex(card => card.id === editingMolvaId);
+    const index = projectCards().findIndex(card => card.id === editingMolvaId);
     dialog.close();
-    deleteWithUndo(state.molvaCards,index,renderMolvaBoard,'Карточка удалена');
+    deleteWithUndo(projectCards(),index,renderMolvaBoard,'Карточка удалена');
     cabinetElement('molvaAdd').focus({preventScroll:true});
   };
   host.onclick = event => {
@@ -613,7 +627,7 @@ function initializeMolvaBoard() {
     if (!card) return;
     draggedMolvaId = card.id;
     event.dataTransfer.effectAllowed = 'move';
-    event.dataTransfer.setData('text/plain','Молва');
+    event.dataTransfer.setData('text/plain',projectBoards[activeProjectBoard].name);
   };
   host.ondragover = event => {
     const column = event.target.closest('[data-molva-stage]');
