@@ -1,4 +1,4 @@
-/* Magic Planner build: 22 */
+/* Magic Planner build: 23 */
 /* Dashboard and the shared monthly plans table. */
 let cabinetPeriod;
 let cabinetDate;
@@ -240,6 +240,8 @@ function refreshOpenCabinet() {
   cabinetElement('cabinetNext').disabled = cabinetPeriod === '9998-12';
   renderMonthPlans();
   if (view === 'cabinet') {
+    renderCabinetLayout();
+    renderDebtTracker();
     const finance = financeMonthData(cabinetPeriod);
     const savings = cabinetSavings(cabinetPeriod);
     renderCabinetMetrics(finance, savings);
@@ -407,6 +409,8 @@ function initializeCabinet() {
   document.body.dataset.view = 'cabinet';
   cabinetElement('plannerNavSlot').append(document.querySelector('.tabbar'));
   initializeCabinetExpense();
+  initializeCabinetLayout();
+  initializeDebtTracker();
   initializeUtilities();
   initializePlannerCalendar();
   initializeMolvaBoard();
@@ -1259,5 +1263,147 @@ function initializePlannerCalendar() {
   grid.onclick=event=>{
     const button=event.target.closest('[data-calendar-value]');
     if (button&&!button.disabled) choose(button.dataset.calendarValue);
+  };
+}
+
+const cabinetBlockLabels = {
+  debt:'Кредит',today:'Сегодня',monthlyGoals:'Цели на текущий месяц',projects:'Доски проектов',
+  money:'Деньги и быстрые действия',savings:'Динамика накоплений',expenses:'Расходы по категориям',
+  plans:'Планы на месяц',yearGoals:'Обзор целей',development:'Моё развитие',shortcuts:'Быстрые окна'
+};
+function normalizedCabinetLayout(layout=state.cabinetLayout) {
+  const keys=Object.keys(cabinetBlockLabels);
+  const stored=Array.isArray(layout?.order)?layout.order:[];
+  const order=[...new Set([...stored.filter(key=>keys.includes(key)),...keys])];
+  const hidden=(Array.isArray(layout?.hidden)?layout.hidden:[]).filter(key=>keys.includes(key));
+  return {order,hidden:[...new Set(hidden)]};
+}
+function renderCabinetLayout() {
+  const layout=normalizedCabinetLayout();
+  const host=cabinetElement('cabinetBlocks');
+  const children=new Map([...host.children].map(el=>[el.dataset.cabinetBlock,el]));
+  layout.order.forEach((key,index)=>{
+    const block=children.get(key);
+    if(!block)return;
+    if(host.children[index]!==block)host.insertBefore(block,host.children[index]||null);
+    block.hidden=layout.hidden.includes(key)||(key==='debt'&&debtTotals().remaining<=0);
+  });
+}
+function initializeCabinetLayout() {
+  const dialog=cabinetElement('cabinetLayoutDialog');
+  const list=cabinetElement('cabinetLayoutList');
+  let draft;
+  let dragged='';
+  function render() {
+    list.innerHTML=draft.order.map((key,index)=>`<div class="cabinet-layout-row" data-layout-key="${key}">
+      <span class="cabinet-layout-handle" title="Перетащить блок" draggable="true" aria-hidden="true">⋮⋮</span><label><input type="checkbox" data-layout-visible ${draft.hidden.includes(key)?'':'checked'}><span>${cabinetBlockLabels[key]}</span></label>
+      <button class="btn ghost" type="button" data-layout-move="-1" aria-label="Выше: ${cabinetBlockLabels[key]}" ${index===0?'disabled':''}>↑</button>
+      <button class="btn ghost" type="button" data-layout-move="1" aria-label="Ниже: ${cabinetBlockLabels[key]}" ${index===draft.order.length-1?'disabled':''}>↓</button>
+    </div>`).join('');
+  }
+  function move(key,to) {
+    const from=draft.order.indexOf(key);
+    if(from<0||to<0||to>=draft.order.length||from===to)return;
+    draft.order.splice(from,1);
+    draft.order.splice(to,0,key);
+    render();
+  }
+  cabinetElement('cabinetLayoutOpen').onclick=()=>{draft=normalizedCabinetLayout();render();dialog.showModal();};
+  cabinetElement('cabinetLayoutClose').onclick=()=>dialog.close();
+  cabinetElement('cabinetLayoutReset').onclick=()=>{draft=normalizedCabinetLayout({});render();};
+  cabinetElement('cabinetLayoutSave').onclick=()=>{state.cabinetLayout=normalizedCabinetLayout(draft);save();renderCabinetLayout();dialog.close();};
+  list.onchange=event=>{
+    if(!event.target.matches('[data-layout-visible]'))return;
+    const key=event.target.closest('[data-layout-key]').dataset.layoutKey;
+    draft.hidden=event.target.checked?draft.hidden.filter(item=>item!==key):[...draft.hidden,key];
+  };
+  list.onclick=event=>{
+    const button=event.target.closest('[data-layout-move]');
+    if(!button)return;
+    const key=button.closest('[data-layout-key]').dataset.layoutKey;
+    move(key,draft.order.indexOf(key)+Number(button.dataset.layoutMove));
+    list.querySelector('[data-layout-key="'+key+'"] button[data-layout-move="'+button.dataset.layoutMove+'"]:not(:disabled)')?.focus();
+  };
+  list.ondragstart=event=>{
+    const row=event.target.closest('[data-layout-key]');
+    if(!row)return;
+    dragged=row.dataset.layoutKey;
+    event.dataTransfer.effectAllowed='move';
+    event.dataTransfer.setData('text/plain',dragged);
+  };
+  list.ondragover=event=>{
+    const row=event.target.closest('[data-layout-key]');
+    if(!dragged||!row)return;
+    event.preventDefault();
+    list.querySelector('.layout-drop-target')?.classList.remove('layout-drop-target');
+    row.classList.add('layout-drop-target');
+  };
+  list.ondrop=event=>{
+    const row=event.target.closest('[data-layout-key]');
+    if(!dragged||!row)return;
+    event.preventDefault();move(dragged,draft.order.indexOf(row.dataset.layoutKey));dragged='';
+  };
+  list.ondragend=()=>{dragged='';list.querySelector('.layout-drop-target')?.classList.remove('layout-drop-target');};
+}
+function debtTotals() {
+  const credit=state.creditTracker;
+  const initial=credit.initialCents??0;
+  const paid=credit.payments.reduce((sum,payment)=>sum+payment.amountCents,0);
+  const remaining=Math.max(0,initial-paid);
+  const percent=initial>0?Math.min(100,paid/initial*100):0;
+  return {initial,paid,remaining,percent};
+}
+function renderDebtTracker() {
+  const {initial,paid,remaining,percent}=debtTotals();
+  const strip=cabinetElement('cabinetDebtStrip');
+  strip.hidden=remaining<=0||normalizedCabinetLayout().hidden.includes('debt');
+  strip.dataset.debtLevel=remaining>5000000?'high':'low';
+  cabinetElement('cabinetDebtRemaining').textContent='Осталось '+budgetMoney(remaining);
+  cabinetElement('cabinetDebtPaid').textContent='Погашено '+budgetMoney(paid)+' из '+budgetMoney(initial);
+  cabinetElement('cabinetDebtFill').style.width=percent+'%';
+  cabinetElement('cabinetDebtTrack').setAttribute('aria-valuenow',String(Math.round(percent)));
+  cabinetElement('cabinetDebtTrack').setAttribute('aria-valuetext',budgetMoney(paid)+' из '+budgetMoney(initial));
+  cabinetElement('cabinetDebtTotals').innerHTML=[['Кредит',initial],['Погашено',paid],['Осталось',remaining]].map(([label,value])=>`<div class="budget-kpi"><span>${label}</span><strong>${budgetMoney(value)}</strong></div>`).join('');
+  const history=cabinetElement('cabinetDebtHistory');
+  history.hidden=!state.creditTracker.payments.length;
+  cabinetElement('cabinetDebtRows').innerHTML=state.creditTracker.payments.map(payment=>`<tr><td>${esc(payment.date.split('-').reverse().join('.'))}</td><td>${budgetMoney(payment.amountCents)}</td><td><button class="icon-btn" type="button" data-debt-delete="${esc(payment.id)}" aria-label="Удалить платёж">×</button></td></tr>`).join('');
+  cabinetElement('cabinetDebtPaymentForm').querySelector('[type=submit]').disabled=remaining<=0;
+}
+function initializeDebtTracker() {
+  const dialog=cabinetElement('cabinetDebtDialog');
+  const initialInput=cabinetElement('cabinetDebtAmount');
+  const form=cabinetElement('cabinetDebtPaymentForm');
+  const message=cabinetElement('cabinetDebtMessage');
+  const amount=form.elements.namedItem('amount');
+  const date=form.elements.namedItem('date');
+  const open=()=>{
+    initialInput.value=state.creditTracker.initialCents==null?'':String(state.creditTracker.initialCents/100);
+    amount.value='';date.value=localPlannerDate();message.textContent='';
+    renderDebtTracker();dialog.showModal();
+  };
+  cabinetElement('cabinetDebtOpen').onclick=open;
+  cabinetElement('cabinetDebtDetails').onclick=open;
+  cabinetElement('cabinetDebtClose').onclick=()=>dialog.close();
+  cabinetElement('cabinetDebtAmountForm').onsubmit=event=>{
+    event.preventDefault();
+    const value=budgetParseCents(initialInput.value);
+    if(value===null||value<debtTotals().paid){message.textContent='Укажи корректную сумму не меньше уже погашенной.';return;}
+    state.creditTracker.initialCents=value;
+    save();renderDebtTracker();message.textContent='Сумма сохранена.';
+  };
+  form.onsubmit=event=>{
+    event.preventDefault();
+    const value=budgetParseCents(amount.value);
+    if(value===null||value<=0||value>debtTotals().remaining){message.textContent='Введи сумму больше нуля и не больше остатка.';return;}
+    if(!date.value||!date.checkValidity())return;
+    state.creditTracker.payments.push({id:crypto.randomUUID(),date:date.value,amountCents:value});
+    save();amount.value='';renderDebtTracker();
+    message.textContent=debtTotals().remaining===0?'Кредит погашен! Полоска скрыта.':'Платёж сохранён.';
+  };
+  cabinetElement('cabinetDebtRows').onclick=event=>{
+    const button=event.target.closest('[data-debt-delete]');
+    if(!button||!confirm('Удалить запись о платеже? Остаток кредита будет пересчитан.'))return;
+    state.creditTracker.payments=state.creditTracker.payments.filter(payment=>payment.id!==button.dataset.debtDelete);
+    save();renderDebtTracker();message.textContent='Платёж удалён.';
   };
 }

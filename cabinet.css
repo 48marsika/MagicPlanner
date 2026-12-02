@@ -1,4 +1,4 @@
-/* Magic Planner build: 22 */
+/* Magic Planner build: 23 */
 body[data-theme="emerald"] {
   color-scheme: light;
   --text: #192834;
@@ -417,3 +417,29 @@ body input[type=range] { accent-color:var(--accent) }
 body ::selection { background:var(--accent-dark);color:var(--on-accent) }
 body :is(input[type=date],input[type=month],#utilityObjectSelect) { min-height:40px;padding:8px 10px;text-align:left }
 body .utility-table input[data-utility-field=name] { text-align:left }
+
+.cabinet-title-tools { display:flex;align-items:center;gap:5px }
+.cabinet-title-tools .btn { padding:5px 9px;min-width:34px;line-height:1.3;font-size:18px }
+.cabinet-block-grid { display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;align-items:stretch }
+#cabinetBlocks > [data-cabinet-block] { min-width:0;margin:0 }
+#cabinetBlocks > :is([data-cabinet-block=debt],[data-cabinet-block=projects],[data-cabinet-block=money],[data-cabinet-block=plans],[data-cabinet-block=shortcuts]) { grid-column:1/-1 }
+#cabinetBlocks .cabinet-metrics { margin-bottom:0 }
+@media(max-width:760px){.cabinet-block-grid { grid-template-columns:minmax(0,1fr) }}
+.debt-strip-summary { display:flex;align-items:baseline;justify-content:space-between;gap:10px;margin:6px 0 }
+.debt-track { height:13px;overflow:hidden;border-radius:999px;background:var(--theme-soft);border:1px solid var(--line) }
+.debt-track > span { display:block;height:100%;border-radius:999px;background:var(--debt-color);transition:width .25s }
+.debt-strip[data-debt-level=high] { --debt-color:#d83b43 }
+.debt-strip[data-debt-level=low] { --debt-color:#e89024 }
+.debt-strip[data-debt-level] .debt-track { background:color-mix(in srgb,var(--debt-color) 14%,var(--panel)) }
+#cabinetDebtAmountForm { margin-top:12px }
+.debt-payment-form { margin:12px 0;flex-wrap:wrap }
+.debt-payment-form input { flex:1;min-width:120px }
+.cabinet-layout-list { display:grid;gap:7px;margin:12px 0 }
+.cabinet-layout-row { display:flex;align-items:center;gap:7px;min-width:0;padding:8px;border:1px solid var(--line);border-radius:12px;background:var(--panel) }
+.cabinet-layout-row label { flex:1;display:flex;align-items:center;gap:8px;min-width:0;overflow-wrap:anywhere }
+.cabinet-layout-row .btn { padding:5px 10px }
+.cabinet-layout-row.layout-drop-target { outline:2px solid var(--accent) }
+.debt-strip[data-debt-level] .debt-track { border-color:var(--debt-color) }
+
+.cabinet-layout-handle { cursor:grab;color:var(--muted);padding:4px;user-select:none }
+.cabinet-layout-handle:active { cursor:grabbing }
