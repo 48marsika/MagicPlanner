@@ -1,4 +1,4 @@
-/* Magic Planner build: 23 */
+/* Magic Planner build: 24 */
 body[data-theme="emerald"] {
   color-scheme: light;
   --text: #192834;
@@ -443,3 +443,18 @@ body .utility-table input[data-utility-field=name] { text-align:left }
 
 .cabinet-layout-handle { cursor:grab;color:var(--muted);padding:4px;user-select:none }
 .cabinet-layout-handle:active { cursor:grabbing }
+
+
+/* Header controls sit on the hero palette, not on a normal card. */
+body :is(.dashboard-heading,.planner-masthead,.cabinet-money-heading) .btn.ghost {
+  background:var(--panel-strong);color:var(--text);border:1px solid var(--line);
+}
+body :is(.dashboard-heading,.planner-masthead,.cabinet-money-heading) .btn:disabled {
+  opacity:1;background:var(--theme-soft);color:var(--text);border:1px dashed var(--line);box-shadow:none;
+}
+body :is(.dashboard-heading,.planner-masthead,.cabinet-money-heading) :is(button,input):focus-visible {
+  outline:2px solid var(--theme-hero-fg);outline-offset:3px;
+}
+body .planner-masthead .brand-button span { color:inherit }
+body .tabbar .navbtn { opacity:1 }
+body .cabinet-title-tools .btn { font-weight:700;min-height:34px }
