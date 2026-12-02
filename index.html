@@ -673,9 +673,9 @@ body input[type=file]:focus-visible{outline:2px solid var(--accent);outline-offs
 <link rel="icon" type="image/svg+xml" href="planner-icon.svg">
 <link rel="apple-touch-icon" href="planner-icon-192.png">
 
-<link rel="stylesheet" href="./cabinet.css?planner-build=21">
+<link rel="stylesheet" href="./cabinet.css?planner-build=22">
 </head>
-<body data-planner-build="21" data-theme="emerald" data-device="auto">
+<body data-planner-build="22" data-theme="emerald" data-device="auto">
 <div class="app">
   <div class="planner-masthead">
     <button id="cabinetHome" class="brand-button" type="button"><span aria-hidden="true">✦</span> Magic Planner</button>
@@ -794,6 +794,7 @@ body input[type=file]:focus-visible{outline:2px solid var(--accent);outline-offs
       <button class="btn secondary" id="studentBalanceRefresh" type="button">Обновить</button>
     </div>
     <p id="studentBalanceStatus" class="small" role="status"></p>
+    <p id="studentSyncStatus" class="small" role="status"></p>
     <div id="studentBalanceTable" class="scrollbox" hidden>
       <table class="student-balance-table">
         <thead><tr><th scope="col">Ученик</th><th scope="col">Цена урока</th><th scope="col">Осталось уроков</th><th scope="col"><span class="student-balance-sr">Действия</span></th></tr></thead>
@@ -804,7 +805,7 @@ body input[type=file]:focus-visible{outline:2px solid var(--accent);outline-offs
       <summary>Подключить ученика</summary>
       <form class="month-plan-form" id="studentBalanceForm">
         <label>Личная ссылка из «Учёта оплаты»<input class="text-input" name="link" type="password" autocomplete="off" spellcheck="false" required maxlength="600" placeholder="Вставь ссылку ученика"></label>
-        <p class="small">Достаточно подключить один раз в этом браузере. При открытии окна баланс обновляется из журнала.</p>
+        <p class="small">Подключения синхронизируются между устройствами твоего аккаунта. При открытии окна баланс обновляется из журнала.</p>
         <p class="small" id="studentBalanceFormStatus" role="status"></p>
         <button class="btn" type="submit">Подключить</button>
       </form>
@@ -1190,7 +1191,7 @@ body input[type=file]:focus-visible{outline:2px solid var(--accent);outline-offs
 <p class="small" id="paymentExpenseMessage" role="status"></p><div class="week-transfer-actions"><button id="paymentExpenseSkip" type="button" class="btn ghost">Уже записано / пропустить</button><button type="submit" class="btn">Записать расход</button></div></form></dialog>
 <div id="toast" class="toast">Сохранено</div><div id="undoBar" class="undo-bar" hidden><span id="undoMessage"></span><button id="undoDelete" class="btn secondary">Отменить удаление</button><button id="dismissUndo" class="icon-btn" aria-label="Закрыть">×</button></div>
 
-<script src="./cabinet.js?planner-build=21"></script>
+<script src="./cabinet.js?planner-build=22"></script>
 <script>
 const KEY='yuliaPlannerV3';
 const OLDKEY='yuliaPlannerV2';
@@ -3404,6 +3405,7 @@ import {
   doc,
   getDoc,
   setDoc,
+  runTransaction,
   onSnapshot,
   serverTimestamp,
   enableIndexedDbPersistence
@@ -3468,6 +3470,41 @@ function plannerDocRef(uid){
 }
 
 
+let studentSyncRunning=false;
+let studentSyncTimer=null;
+function queueStudentJournalSync(delay=0){
+  clearTimeout(studentSyncTimer);
+  if(!currentUser)return;
+  studentSyncTimer=setTimeout(()=>{studentSyncTimer=null;syncStudentJournalCloud()},delay);
+}
+async function syncStudentJournalCloud(){
+  if(!currentUser||studentSyncRunning)return;
+  const user=currentUser;
+  const local=readStudentJournalSyncState(user.uid);
+  if(local.migrated&&!Object.keys(local.pending).length)return;
+  studentSyncRunning=true;
+  setStudentSyncStatus('Синхронизация подключений…');
+  try{
+    const cloud=await runTransaction(db,async transaction=>{
+      const ref=plannerDocRef(user.uid);
+      const snapshot=await transaction.get(ref);
+      const next=mergeStudentJournalCloud(snapshot.data()?.studentJournal,local);
+      transaction.set(ref,{studentJournal:next},{mergeFields:['studentJournal']});
+      return next;
+    });
+    if(currentUser===user){
+      commitStudentJournalSync(cloud,local);
+      setStudentSyncStatus('Подключения синхронизированы.');
+    }
+  }catch(error){
+    if(currentUser===user)setStudentSyncStatus('Подключения сохранены на устройстве. Облако недоступно, повторю синхронизацию.');
+  }finally{
+    studentSyncRunning=false;
+    if(currentUser&&studentJournalNeedsSync(currentUser.uid))queueStudentJournalSync(currentUser===user?10000:0);
+  }
+}
+window.MagicPlannerStudentCloud={queueSync:()=>queueStudentJournalSync()};
+
 async function writeCloud(){
   if(!currentUser || applyingRemote || cloudWriting)return;
   const user=currentUser,revision=editRevision;
@@ -3526,6 +3563,7 @@ onAuthStateChanged(auth, async (user)=>{
   if(unsubscribeDoc){unsubscribeDoc();unsubscribeDoc=null;}
   clearTimeout(saveTimer);saveTimer=null;deferredRemote=null;
   currentUser=user||null;
+  clearTimeout(studentSyncTimer);studentSyncTimer=null;
   setStudentJournalAccount(user?.uid||'');
 
   if(!user){
@@ -3550,10 +3588,11 @@ onAuthStateChanged(auth, async (user)=>{
       setStatus('ok','☁︎ Локальные данные перенесены');
     }
 
-    unsubscribeDoc=onSnapshot(ref,(snap)=>{
-      if(!snap.exists() || !snap.data().state) return;
-      if(snap.metadata.hasPendingWrites)return;
-      receiveRemote(snap.data().state);
+    queueStudentJournalSync();
+    unsubscribeDoc=onSnapshot(ref,{includeMetadataChanges:true},(snap)=>{
+      if(currentUser!==user || !snap.exists() || snap.metadata.hasPendingWrites)return;
+      if(!snap.metadata.fromCache)receiveStudentJournalCloud(snap.data().studentJournal);
+      if(snap.data().state)receiveRemote(snap.data().state);
     },(err)=>{
       console.error(err);
       setStatus('error','△ Нет доступа к облаку');
@@ -3574,6 +3613,7 @@ statusEl.addEventListener('click', async ()=>{
 window.addEventListener('offline',()=>setStatus('offline','▯ Офлайн'));
 window.addEventListener('online',()=>{
   if(currentUser){
+    queueStudentJournalSync();
     setStatus('sync','☁︎ Синхронизация…');
     window.MagicPlannerCloud.queueSave(window.MagicPlannerBridge.getState());
   }else{

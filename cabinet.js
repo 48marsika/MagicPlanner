@@ -1,4 +1,4 @@
-/* Magic Planner build: 21 */
+/* Magic Planner build: 22 */
 /* Dashboard and the shared monthly plans table. */
 let cabinetPeriod;
 let cabinetDate;
@@ -685,13 +685,14 @@ function initializeMolvaBoard() {
 }
 
 /* The student journal publishes encrypted records. Each personal link provides
-   access to one record and is kept out of the planner's cloud state and backups. */
+   access to one record. Connections sync in a separate field of the authenticated owner document, outside ordinary planner exports. */
 const studentBalanceLinksKey = 'magic-planner:student-journal-links';
 const studentJournal = new URL('https://48marsika.github.io/student-lessons/');
 const studentBalanceNumber = new Intl.NumberFormat('ru-RU', {maximumFractionDigits:2});
 let studentJournalAccount = '';
 let studentBalanceBusy = false;
 let studentBalanceRows = [];
+let studentRefreshPending = false;
 
 function journalLinkParts(value) {
   try {
@@ -758,22 +759,113 @@ function setStudentJournalAccount(uid) {
   if (cabinetElement('cabinetFloatingContent')?.contains(cabinetElement('studentBalancePanel'))) cabinetElement('cabinetFloating').close();
   studentJournalAccount = uid;
   studentBalanceRows = [];
+  studentRefreshPending=false;
+  setStudentSyncStatus(uid?'Подключения загружаются из аккаунта…':'');
   if (cabinetElement('studentBalanceForm')) {
     renderStudentBalance([]);
     setStudentBalanceBusy(false);
   }
 }
-function studentBalanceStorageKey() {
-  return studentBalanceLinksKey + ':' + studentJournalAccount;
+function studentBalanceStorageKey(uid=studentJournalAccount) {
+  return studentBalanceLinksKey + ':' + uid;
+}
+function validStudentLink(link) {
+  return link && /^[a-f0-9]{32}$/.test(link.id) && /^[A-Za-z0-9_-]{86}$/.test(link.key);
+}
+function sanitizeStudentLink(link) {
+  return {id:link.id,key:link.key,alias:cleanJournalName(link.alias),journalName:cleanJournalName(link.journalName)};
+}
+function studentJournalSyncKey(uid) {
+  return studentBalanceStorageKey(uid)+':sync-v1';
+}
+function readStudentJournalSyncState(uid=studentJournalAccount) {
+  if (!uid) return {links:[],migrated:false,pending:{}};
+  try {
+    const saved=JSON.parse(localStorage.getItem(studentJournalSyncKey(uid))||'null');
+    if (saved && Array.isArray(saved.links) && saved.pending && typeof saved.pending==='object') {
+      return {links:saved.links.filter(validStudentLink),migrated:!!saved.migrated,pending:saved.pending};
+    }
+    const legacy=JSON.parse(localStorage.getItem(studentBalanceStorageKey(uid))||'[]');
+    return {links:Array.isArray(legacy)?legacy.filter(validStudentLink):[],migrated:false,pending:{}};
+  } catch {
+    return {links:[],migrated:false,pending:{}};
+  }
+}
+function persistStudentJournalSyncState(local,uid=studentJournalAccount) {
+  if (!uid) return;
+  localStorage.setItem(studentJournalSyncKey(uid),JSON.stringify(local));
 }
 function readStudentBalanceLinks() {
-  if (!studentJournalAccount) return [];
-  try {
-    const links = JSON.parse(localStorage.getItem(studentBalanceStorageKey()) || '[]');
-    return Array.isArray(links) ? links.filter(link=>link && /^[a-f0-9]{32}$/.test(link.id) && /^[A-Za-z0-9_-]{86}$/.test(link.key)) : [];
-  } catch {
-    return [];
+  return readStudentJournalSyncState().links;
+}
+function writeStudentBalanceLinks(next) {
+  const local=readStudentJournalSyncState();
+  const previous=new Map(local.links.map(link=>[link.id,link]));
+  const normalized=next.filter(validStudentLink).map(sanitizeStudentLink);
+  for (const link of normalized) {
+    if (JSON.stringify(sanitizeStudentLink(previous.get(link.id)||link))!==JSON.stringify(link)||!previous.has(link.id)) {
+      local.pending[link.id]={operation:crypto.randomUUID(),value:link};
+    }
+    previous.delete(link.id);
   }
+  for (const id of previous.keys())local.pending[id]={operation:crypto.randomUUID(),value:null};
+  local.links=normalized;
+  persistStudentJournalSyncState(local);
+  setStudentSyncStatus('Изменения сохранены на устройстве, синхронизирую…');
+  window.MagicPlannerStudentCloud?.queueSync();
+}
+function mergeStudentJournalCloud(cloud,local) {
+  const result={};
+  for(const [id,link] of Object.entries(cloud||{})){
+    if (/^[a-f0-9]{32}$/.test(id)&&(link===null||(validStudentLink(link)&&link.id===id)))result[id]=link===null?null:sanitizeStudentLink(link);
+  }
+  if (!local.migrated)for(const link of local.links){
+    if(!Object.hasOwn(result,link.id))result[link.id]=sanitizeStudentLink(link);
+  }
+  for(const [id,change] of Object.entries(local.pending)){
+    if (/^[a-f0-9]{32}$/.test(id)&&(change?.value===null||(validStudentLink(change?.value)&&change.value.id===id)))result[id]=change.value===null?null:sanitizeStudentLink(change.value);
+  }
+  return result;
+}
+function studentJournalNeedsSync(uid) {
+  const local=readStudentJournalSyncState(uid);
+  return !local.migrated||Object.keys(local.pending).length>0;
+}
+function setStudentSyncStatus(message) {
+  const element=cabinetElement('studentSyncStatus');
+  if(element)element.textContent=message;
+}
+function updateStudentJournalFromCloud(cloud,acknowledged) {
+  if(!studentJournalAccount)return;
+  const local=readStudentJournalSyncState();
+  if(acknowledged){
+    for(const [id,change] of Object.entries(acknowledged.pending)){
+      if(local.pending[id]?.operation===change.operation)delete local.pending[id];
+    }
+    local.migrated=true;
+  }
+  if(!local.migrated)return;
+  const result=mergeStudentJournalCloud(cloud,local);
+  const oldLinks=local.links;
+  const cached=new Map(oldLinks.map(link=>[link.id,link]));
+  const next=Object.values(result).filter(validStudentLink).map(link=>{
+    const old=cached.get(link.id);
+    return !link.journalName&&old?.key===link.key&&old.journalName ? {...link,journalName:old.journalName} : link;
+  });
+  local.links=next;
+  persistStudentJournalSyncState(local);
+  const changed=JSON.stringify(oldLinks)!==JSON.stringify(next);
+  if(changed && !cabinetElement('studentBalancePanel').hidden){
+    if(studentBalanceBusy)studentRefreshPending=true;
+    else void refreshStudentBalance();
+  }
+}
+function commitStudentJournalSync(cloud,acknowledged) {
+  updateStudentJournalFromCloud(cloud,acknowledged);
+}
+function receiveStudentJournalCloud(cloud) {
+  updateStudentJournalFromCloud(cloud);
+  if(!studentJournalNeedsSync(studentJournalAccount))setStudentSyncStatus('Подключения синхронизированы.');
 }
 function cleanJournalName(name) {
   return typeof name === 'string' ? name.trim() : '';
@@ -784,14 +876,15 @@ function journalDisplayName(link, student) {
 function rememberJournalNames(links, rows) {
   const names = new Map(rows.map(row=>[row.id,cleanJournalName(row.student?.name)]));
   let changed = false;
-  const next = links.map(link=>{
+  const local=readStudentJournalSyncState();
+  const next = local.links.map(link=>{
     const name = names.get(link.id);
     if (!name || name === link.journalName) return link;
     changed = true;
     return {...link,journalName:name};
   });
   if (changed) {
-    try { localStorage.setItem(studentBalanceStorageKey(),JSON.stringify(next)); }
+    try { local.links=next;persistStudentJournalSyncState(local); }
     catch { /* Names from the current refresh are still available in memory. */ }
   }
   return next;
@@ -817,6 +910,7 @@ function setStudentBalanceBusy(busy) {
   cabinetElement('studentBalanceRefresh').disabled = busy || !readStudentBalanceLinks().length;
   cabinetElement('studentBalanceForm').querySelector('[type=submit]').disabled = busy || !studentJournalAccount;
   document.querySelectorAll('[data-student-disconnect],[data-student-rename]').forEach(button=>button.disabled=busy);
+  if(!busy&&studentRefreshPending){studentRefreshPending=false;if(!cabinetElement('studentBalancePanel').hidden)queueMicrotask(refreshStudentBalance);}
 }
 async function refreshStudentBalance() {
   if (studentBalanceBusy) return;
@@ -850,7 +944,7 @@ async function refreshStudentBalance() {
       : 'Журнал недоступен. Попробуй обновить ещё раз.';
   } finally {
     if (account === studentJournalAccount) {
-      renderStudentBalance(links);
+      renderStudentBalance(readStudentBalanceLinks());
       setStudentBalanceBusy(false);
     }
   }
@@ -882,7 +976,7 @@ function initializeStudentBalance() {
     if (alias) link.alias = alias;
     else delete link.alias;
     try {
-      localStorage.setItem(studentBalanceStorageKey(),JSON.stringify(links));
+      writeStudentBalanceLinks(links);
     } catch {
       nameStatus.textContent = 'Браузер не смог сохранить имя.';
       return;
@@ -918,12 +1012,13 @@ function initializeStudentBalance() {
       const records = await loadJournalBundle();
       const student = await readJournalStudent(records,link);
       if (account !== studentJournalAccount) return;
-      const previous = links.find(saved=>saved.id===link.id);
+      const latest=readStudentBalanceLinks();
+      const previous = latest.find(saved=>saved.id===link.id);
       const connected = {...previous,...link};
       const name = cleanJournalName(student.name);
       if (name) connected.journalName = name;
-      const next = previous ? links.map(saved=>saved===previous ? connected : saved) : [...links,connected];
-      localStorage.setItem(studentBalanceStorageKey(),JSON.stringify(next));
+      const next = previous ? latest.map(saved=>saved===previous ? connected : saved) : [...latest,connected];
+      writeStudentBalanceLinks(next);
       studentBalanceRows = [...studentBalanceRows.filter(row=>row.id!==link.id),{id:link.id,student}];
       input.value = '';
       status.textContent = 'Ученик подключён.';
@@ -953,9 +1048,9 @@ function initializeStudentBalance() {
     }
     const [removed] = links.splice(Number(button.dataset.studentDisconnect),1);
     if (!removed) return;
-    localStorage.setItem(studentBalanceStorageKey(),JSON.stringify(links));
+    writeStudentBalanceLinks(links);
     studentBalanceRows = studentBalanceRows.filter(row=>row.id!==removed.id);
-    status.textContent = 'Ссылка отключена в этом браузере.';
+    status.textContent = 'Ссылка отключена в твоём аккаунте.';
     renderStudentBalance(links);
     setStudentBalanceBusy(false);
     if (!links.length) cabinetElement('studentBalanceSetup').open = true;
