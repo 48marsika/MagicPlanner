@@ -1,4 +1,4 @@
-/* Magic Planner build: 16 */
+/* Magic Planner build: 17 */
 /* Dashboard and the shared monthly plans table. */
 let cabinetPeriod;
 let cabinetDate;
@@ -301,7 +301,7 @@ function openCabinetFloating(target) {
     body:['body','Тело'],
     molva:['molvaBoard','Доска «Молва»'],
     lipchanka:['molvaBoard','Доска «Липчанка Онлайн»'],
-    peresvet:['molvaBoard','Доска «Пересвет»'],
+    peresvet:['molvaBoard','Доска «' + projectBoardName('peresvet') + '»'],
     students:['studentBalancePanel','Баланс учеников'],
     'salary-window':['treasury-salary','ЗП']
   };
@@ -405,6 +405,27 @@ function initializeCabinet() {
   cabinetElement('plannerNavSlot').append(document.querySelector('.tabbar'));
   initializeCabinetExpense();
   initializeMolvaBoard();
+  const renameDialog = cabinetElement('peresvetRenameDialog');
+  const renameInput = cabinetElement('peresvetRenameInput');
+  cabinetElement('peresvetRename').onclick = () => {
+    renameInput.value = projectBoardName('peresvet');
+    renameDialog.showModal();
+    renameInput.focus();
+  };
+  cabinetElement('peresvetRenameClose').onclick = () => renameDialog.close();
+  cabinetElement('peresvetRenameForm').onsubmit = event => {
+    event.preventDefault();
+    const name = renameInput.value.trim();
+    if (!name) {
+      renameInput.value = '';
+      renameInput.reportValidity();
+      return;
+    }
+    state.peresvetBoardName = name;
+    save();
+    renderMolvaBoard();
+    renameDialog.close();
+  };
   initializeStudentBalance();
   initializeCabinetSavings();
   cabinetElement('cabinetHome').onclick = () => openPlannerView('cabinet');
@@ -515,12 +536,17 @@ const projectBoards = {
   lipchanka:{name:'Липчанка Онлайн',cards:'lipchankaCards',preview:'lipchankaCurrentTask'},
   peresvet:{name:'Пересвет',cards:'peresvetCards',preview:'peresvetCurrentTask'}
 };
+function projectBoardName(key) {
+  return key === 'peresvet' ? String(state.peresvetBoardName || '').trim() || projectBoards.peresvet.name : projectBoards[key].name;
+}
 let activeProjectBoard = 'molva';
 const projectCards = () => state[projectBoards[activeProjectBoard].cards];
 let editingMolvaId = null;
 let draggedMolvaId = null;
 
 function renderMolvaBoard() {
+  const boardName = cabinetElement('peresvetBoardName');
+  if (boardName) boardName.textContent = projectBoardName('peresvet');
   for (const board of Object.values(projectBoards)) {
     const preview = cabinetElement(board.preview);
     const active = state[board.cards].find(card => card.stage === 'doing');
@@ -567,7 +593,7 @@ function initializeMolvaBoard() {
   const remove = cabinetElement('molvaCardDelete');
   const edit = card => {
     editingMolvaId = card?.id ?? null;
-    cabinetElement('molvaCardDialogTitle').textContent = card ? 'Карточка · ' + projectBoards[activeProjectBoard].name : 'Новая карточка';
+    cabinetElement('molvaCardDialogTitle').textContent = card ? 'Карточка · ' + projectBoardName(activeProjectBoard) : 'Новая карточка';
     title.value = card?.title || '';
     note.value = card?.note || '';
     stage.innerHTML = molvaStageOptions(card?.stage || 'next');
@@ -627,7 +653,7 @@ function initializeMolvaBoard() {
     if (!card) return;
     draggedMolvaId = card.id;
     event.dataTransfer.effectAllowed = 'move';
-    event.dataTransfer.setData('text/plain',projectBoards[activeProjectBoard].name);
+    event.dataTransfer.setData('text/plain',projectBoardName(activeProjectBoard));
   };
   host.ondragover = event => {
     const column = event.target.closest('[data-molva-stage]');

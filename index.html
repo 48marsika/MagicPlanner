@@ -714,9 +714,9 @@ body input[type=file]:focus-visible{outline:2px solid var(--accent);outline-offs
 <link rel="icon" type="image/svg+xml" href="planner-icon.svg">
 <link rel="apple-touch-icon" href="planner-icon-192.png">
 
-<link rel="stylesheet" href="./cabinet.css?planner-build=16">
+<link rel="stylesheet" href="./cabinet.css?planner-build=17">
 </head>
-<body data-planner-build="16" data-theme="emerald" data-device="auto">
+<body data-planner-build="17" data-theme="emerald" data-device="auto">
 <div class="app">
   <div class="planner-masthead">
     <button id="cabinetHome" class="brand-button" type="button"><span aria-hidden="true">✦</span> Magic Planner</button>
@@ -752,7 +752,10 @@ body input[type=file]:focus-visible{outline:2px solid var(--accent);outline-offs
     <div class="project-board-row">
       <button class="card cabinet-card project-board-tile" type="button" data-cabinet-target="molva" aria-haspopup="dialog"><strong>Молва</strong><span class="small" id="molvaCurrentTask"></span></button>
       <button class="card cabinet-card project-board-tile" type="button" data-cabinet-target="lipchanka" aria-haspopup="dialog"><strong>Липчанка Онлайн</strong><span class="small" id="lipchankaCurrentTask"></span></button>
-      <button class="card cabinet-card project-board-tile" type="button" data-cabinet-target="peresvet" aria-haspopup="dialog"><strong>Пересвет</strong><span class="small" id="peresvetCurrentTask"></span></button>
+      <div class="renameable-project-tile">
+        <button class="card cabinet-card project-board-tile" type="button" data-cabinet-target="peresvet" aria-haspopup="dialog"><strong id="peresvetBoardName">Пересвет</strong><span class="small" id="peresvetCurrentTask"></span></button>
+        <button class="icon-btn project-rename-btn" id="peresvetRename" type="button" aria-label="Переименовать доску" title="Переименовать доску">✎</button>
+      </div>
     </div>
     <div class="cabinet-card-heading cabinet-money-heading">
       <h2>Деньги</h2>
@@ -842,6 +845,13 @@ body input[type=file]:focus-visible{outline:2px solid var(--accent);outline-offs
     <div class="molva-board-heading"><button class="btn" type="button" id="molvaAdd">+ Карточка</button></div>
     <div class="molva-board-columns" id="molvaColumns"></div>
   </section>
+  <dialog id="peresvetRenameDialog" class="week-dialog" aria-labelledby="peresvetRenameTitle">
+    <form id="peresvetRenameForm" class="month-plan-form">
+      <div class="row-between"><h2 id="peresvetRenameTitle">Название доски</h2><button class="btn ghost" type="button" id="peresvetRenameClose" aria-label="Закрыть">×</button></div>
+      <label>Название<input id="peresvetRenameInput" class="text-input" maxlength="80" required></label>
+      <button class="btn" type="submit">Сохранить</button>
+    </form>
+  </dialog>
   <dialog id="molvaCardDialog" class="week-dialog" aria-labelledby="molvaCardDialogTitle">
     <form id="molvaCardForm" class="month-plan-form">
       <div class="row-between"><h2 id="molvaCardDialogTitle">Новая карточка</h2><button class="btn ghost" type="button" id="molvaCardClose" aria-label="Закрыть">×</button></div>
@@ -1202,7 +1212,7 @@ body input[type=file]:focus-visible{outline:2px solid var(--accent);outline-offs
 <p class="small" id="paymentExpenseMessage" role="status"></p><div class="week-transfer-actions"><button id="paymentExpenseSkip" type="button" class="btn ghost">Уже записано / пропустить</button><button type="submit" class="btn">Записать расход</button></div></form></dialog>
 <div id="toast" class="toast">Сохранено</div><div id="undoBar" class="undo-bar" hidden><span id="undoMessage"></span><button id="undoDelete" class="btn secondary">Отменить удаление</button><button id="dismissUndo" class="icon-btn" aria-label="Закрыть">×</button></div>
 
-<script src="./cabinet.js?planner-build=16"></script>
+<script src="./cabinet.js?planner-build=17"></script>
 <script>
 const KEY='yuliaPlannerV3';
 const OLDKEY='yuliaPlannerV2';
@@ -1230,6 +1240,7 @@ const defaults={
   molvaCards:[],
   lipchankaCards:[],
   peresvetCards:[],
+  peresvetBoardName:"Пересвет",
   weekStart:null,
   weekHistory:[],
   scheduledWeekTasks:[],
