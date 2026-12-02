@@ -1,4 +1,4 @@
-/* Magic Planner build: 17 */
+/* Magic Planner build: 18 */
 /* Dashboard and the shared monthly plans table. */
 let cabinetPeriod;
 let cabinetDate;
@@ -227,6 +227,7 @@ function renderMonthPlans() {
 }
 
 function refreshOpenCabinet() {
+  if (!cabinetElement('utilitiesPanel').hidden) renderUtilities();
   renderMolvaBoard();
   const view = document.body.dataset.view;
   if (view !== 'cabinet' && view !== 'month') return;
@@ -277,7 +278,7 @@ function openCabinetShortcut(target) {
     }
     return;
   }
-  if (['helper','savings52','body','molva','lipchanka','peresvet','students','salary-window'].includes(target)) {
+  if (['helper','savings52','body','molva','lipchanka','peresvet','students','salary-window','utilities-window'].includes(target)) {
     openCabinetFloating(target);
     return;
   }
@@ -303,7 +304,8 @@ function openCabinetFloating(target) {
     lipchanka:['molvaBoard','Доска «Липчанка Онлайн»'],
     peresvet:['molvaBoard','Доска «' + projectBoardName('peresvet') + '»'],
     students:['studentBalancePanel','Баланс учеников'],
-    'salary-window':['treasury-salary','ЗП']
+    'salary-window':['treasury-salary','ЗП'],
+    'utilities-window':['utilitiesPanel','Коммуналка']
   };
   const [id, title] = sections[target];
   const dialog = cabinetElement('cabinetFloating');
@@ -327,6 +329,7 @@ function openCabinetFloating(target) {
     draggedMolvaId = null;
     renderMolvaBoard();
   }
+  if (target === 'utilities-window') { utilityPeriod = cabinetPeriod; renderUtilities(); }
   if (target === 'salary-window') {
     section.style.removeProperty('display');
     salaryPeriod = cabinetPeriod;
@@ -404,6 +407,7 @@ function initializeCabinet() {
   document.body.dataset.view = 'cabinet';
   cabinetElement('plannerNavSlot').append(document.querySelector('.tabbar'));
   initializeCabinetExpense();
+  initializeUtilities();
   initializeMolvaBoard();
   const renameDialog = cabinetElement('peresvetRenameDialog');
   const renameInput = cabinetElement('peresvetRenameInput');
@@ -954,5 +958,87 @@ function initializeStudentBalance() {
     renderStudentBalance(links);
     setStudentBalanceBusy(false);
     if (!links.length) cabinetElement('studentBalanceSetup').open = true;
+  };
+}
+
+let utilityPeriod;
+const defaultUtilities = ['Электричество','Холодная вода','Горячая вода','Отопление','Газ','Содержание жилья','Капремонт','Вывоз мусора'];
+function utilityMonthRows(period) {
+  if (!state.utilityMonths[period]) {
+    const previous = Object.keys(state.utilityMonths).filter(key=>key<period).sort().at(-1);
+    const names = previous ? state.utilityMonths[previous].map(row=>row.name) : defaultUtilities;
+    state.utilityMonths[period] = names.map(name=>({name,amount:null,due:'',paidDate:''}));
+  }
+  return state.utilityMonths[period];
+}
+function renderUtilityTotals(rows) {
+  const amount = rows.reduce((sum,row)=>sum+(row.amount??0),0);
+  const paid = rows.reduce((sum,row)=>sum+(row.paidDate ? row.amount??0 : 0),0);
+  cabinetElement('utilityTotals').innerHTML = [['К оплате',amount],['Оплачено',paid],['Осталось',amount-paid]].map(([label,value])=>`<div class="budget-kpi"><span>${label}</span><strong>${budgetMoney(value)}</strong></div>`).join('');
+}
+function renderUtilities() {
+  if (!utilityPeriod) return;
+  const rows = utilityMonthRows(utilityPeriod);
+  cabinetElement('utilityTitle').textContent = mandatoryMonthTitle(utilityPeriod);
+  cabinetElement('utilityMonth').value = utilityPeriod;
+  cabinetElement('utilityPrev').disabled = utilityPeriod <= '1900-01';
+  cabinetElement('utilityNext').disabled = utilityPeriod >= '9998-12';
+  cabinetElement('utilityRows').innerHTML = rows.map((row,index)=>`<tr data-utility-row="${index}">
+    <td><input data-utility-field="name" aria-label="Услуга" maxlength="120" value="${esc(row.name)}"></td>
+    <td><input data-utility-field="amount" aria-label="Сумма" inputmode="decimal" value="${row.amount==null?'':row.amount/100}" placeholder="—"></td>
+    <td><input data-utility-field="due" aria-label="Срок оплаты" type="date" value="${esc(row.due||'')}"></td>
+    <td><input data-utility-field="paid" aria-label="${esc('Оплачено: '+row.name)}" type="checkbox" ${row.paidDate?'checked':''}></td>
+    <td><input data-utility-field="paidDate" aria-label="Дата оплаты" type="date" value="${esc(row.paidDate||'')}"></td>
+    <td><button class="icon-btn" type="button" data-utility-delete aria-label="Удалить услугу">×</button></td>
+  </tr>`).join('');
+  renderUtilityTotals(rows);
+}
+function initializeUtilities() {
+  const host = cabinetElement('utilityRows');
+  const changeMonth = period => {
+    if (!/^\d{4}-(0[1-9]|1[0-2])$/.test(period)||period<'1900-01'||period>'9998-12') return;
+    utilityPeriod=period;
+    renderUtilities();
+  };
+  cabinetElement('utilityPrev').onclick=()=>changeMonth(shiftMandatoryMonth(utilityPeriod,-1));
+  cabinetElement('utilityNext').onclick=()=>changeMonth(shiftMandatoryMonth(utilityPeriod,1));
+  cabinetElement('utilityToday').onclick=()=>changeMonth(localPlannerDate().slice(0,7));
+  cabinetElement('utilityMonth').onchange=e=>changeMonth(e.target.value);
+  cabinetElement('utilityAddForm').onsubmit=event=>{
+    event.preventDefault();
+    const input=event.currentTarget.elements.namedItem('name');
+    const name=input.value.trim();
+    if (!name) return;
+    utilityMonthRows(utilityPeriod).push({name,amount:null,due:'',paidDate:''});
+    save();input.value='';renderUtilities();
+  };
+  host.onchange=event=>{
+    const input=event.target;
+    const field=input.dataset.utilityField;
+    if (!field) return;
+    const rows=utilityMonthRows(utilityPeriod);
+    const row=rows[Number(input.closest('[data-utility-row]').dataset.utilityRow)];
+    if (!row) return;
+    if (field==='amount') {
+      const amount=input.value.trim()?budgetParseCents(input.value):null;
+      if (input.value.trim() && amount===null) {
+        input.value=row.amount==null?'':row.amount/100;
+        toast('Проверь сумму');
+        return;
+      }
+      row.amount=amount;
+    } else if (field==='paid') {
+      row.paidDate=input.checked?(row.paidDate||localPlannerDate()):'';
+    } else {
+      row[field]=input.value.trim();
+    }
+    save();
+    if (field==='paid'||field==='paidDate') renderUtilities();
+    else renderUtilityTotals(rows);
+  };
+  host.onclick=event=>{
+    const button=event.target.closest('[data-utility-delete]');
+    if (!button) return;
+    deleteWithUndo(utilityMonthRows(utilityPeriod),Number(button.closest('[data-utility-row]').dataset.utilityRow),renderUtilities,'Услуга удалена');
   };
 }

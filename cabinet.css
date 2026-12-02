@@ -1,4 +1,4 @@
-/* Magic Planner build: 17 */
+/* Magic Planner build: 18 */
 body[data-theme="emerald"] {
   color-scheme: light;
   --text: #192834;
@@ -321,3 +321,9 @@ button.cabinet-metric {
 .renameable-project-tile { position:relative;display:grid;min-width:0 }
 #cabinet .renameable-project-tile .project-board-tile { width:100%;padding-right:30px }
 .project-rename-btn { position:absolute;right:4px;top:5px;width:24px;height:24px;padding:0;z-index:1;color:var(--accent);font-size:16px }
+
+.utility-table { min-width:690px }
+.utility-table input:not([type=checkbox]) { width:100%;min-width:100px }
+.utility-table td:first-child { min-width:145px }
+.utility-table input[type=checkbox] { width:20px;height:20px;accent-color:var(--accent) }
+#utilityAddForm { margin-top:12px }
