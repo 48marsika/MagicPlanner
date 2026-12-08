@@ -38,6 +38,14 @@ test('network write failure leaves the actual local outbox and state intact',asy
   const stored=JSON.parse(f.w.localStorage.getItem('magic-planner:v5:state:account:alice'));assert.equal(stored.dirty,true);assert.equal(stored.state.yearGoals[0].text,'Сохранить при обрыве');
   f.dom.window.close();
 });
+
+test('a clean accepted cloud version reports synchronized without queuing a false pending write',async t=>{
+  const f=await harness();t.after(()=>f.dom.window.close());
+  assert.equal(f.P.getRecord().dirty,false);
+  f.w.MagicPlannerCloud.queueSave();
+  assert.equal(f.w.document.getElementById('cloudStatus').dataset.state,'ok');
+  assert.match(f.w.document.getElementById('cloudStatus').textContent,/Синхронизировано/);
+});
 test('oversized payload stays local and is not repeatedly sent to Firestore',async t=>{
   const f=await harness();t.after(()=>f.dom.window.close());f.edit({...clone(defaults),settings:{title:'Планер',quote:'x'.repeat(930*1024)}});await f.flush();
   assert.equal(f.transactions(),0);assert.equal(f.P.getRecord().dirty,true);assert.equal(f.w.document.getElementById('plannerCloudLimit').hidden,false);assert.match(f.w.document.getElementById('cloudStatus').textContent,/слишком большая/);

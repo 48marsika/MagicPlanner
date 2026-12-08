@@ -12,7 +12,7 @@ function fixture() {
   return {dom,window:dom.window,document:dom.window.document};
 }
 test('calendar print helpers keep month/week aliases and readable periods',()=>{
-  assert.equal(plannerPrintCanonical('cabinet'),'overview');
+  assert.equal(plannerPrintCanonical('cabinet'),'planning');
   assert.equal(plannerPrintCanonical('savings52'),'treasury');
   assert.equal(plannerPrintCanonical('body'),'development');
   assert.match(plannerPrintMonth('2026-12'),/Декабрь 2026/);

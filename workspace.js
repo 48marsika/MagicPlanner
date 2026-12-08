@@ -1,4 +1,4 @@
-/* Magic Planner build: 27 */
+/* Magic Planner build: 28 */
 /* One home dashboard, shared records and dedicated working pages. */
 var PlannerWorkspaceCore = {
   percent(value, target) { return target > 0 ? Math.max(0, Math.min(100, value / target * 100)) : 0; },
@@ -61,9 +61,9 @@ function setupTreasuryWorkspace() {
   const page = workspaceElement('treasury');
   const oldCard = page.firstElementChild;
   const studentButton = workspaceElement('treasuryStudentBalance');
-  const heading = workspaceHeading('Казна','Накопления, бюджет и платежи в одном месте');
+  const heading = workspaceHeading('Финансы','Накопления, бюджет и платежи в одном месте');
   heading.append(studentButton);
-  const links = document.createElement('nav'); links.className = 'workspace-section-links'; links.setAttribute('aria-label','Разделы Казны');
+  const links = document.createElement('nav'); links.className = 'workspace-section-links'; links.setAttribute('aria-label','Разделы финансов');
   const destinations = [['unifiedSavingsHost','Накопления'],['treasury-budget','Бюджет'],['treasury-income','Доходы'],['treasury-journal','Расходы'],['treasury-obligations','Платежи'],['treasury-credit','Кредит'],['treasury-ofz','ОФЗ']];
   destinations.forEach(([id,label]) => {
     const button = document.createElement('button'); button.className = 'btn secondary'; button.textContent = label;
@@ -119,7 +119,7 @@ function setupTreasuryWorkspace() {
 }
 function setupProjectWorkspace() {
   const page = workspaceElement('projects');
-  page.append(workspaceHeading('Проекты','Ближайшие шаги и задачи по каждому проекту'));
+  page.append(workspaceHeading('Проект','Ближайшие шаги и задачи по каждому проекту'));
   const tiles = document.querySelector('[data-cabinet-block="projects"]');
   tiles.removeAttribute('data-cabinet-block'); page.append(tiles);
   const board = workspaceElement('molvaBoard'); board.hidden = false; page.append(board);
@@ -139,6 +139,7 @@ function setupOverviewWorkspace() {
   workspaceElement('cabinetTitle').textContent = 'Обзор';
   workspaceElement('cabinetLayoutTitle').textContent = 'Настроить Обзор';
   workspaceElement('cabinetLayoutOpen').setAttribute('aria-label','Настроить расположение дашбордов');
+  workspaceElement('cabinetLayoutOpen').title = 'Настроить Обзор';
   workspaceElement('cabinetPeriod').setAttribute('aria-label','Месяц Обзора');
   document.querySelector('[data-cabinet-block="savings"] h2').textContent = 'Готовность копилок';
   document.querySelector('[data-cabinet-block="savings"] p').textContent = 'Текущие накопленные суммы и готовность к целям';

@@ -13,7 +13,7 @@ test('calendar bounds and leap years use calendar days',()=>{
 test('legacy plans remain general and duplicate/invalid marks do not inflate progress',()=>{
   const source={id:'legacy',name:'Чтение',goal:8,days:[1,1,2,29,30,-1,'3']};
   const before=JSON.stringify(source);
-  assert.deepEqual(developmentPlanView(source,'2027-02'),{id:'legacy',name:'Чтение',area:'general',notes:'',goal:8,days:[1,2]});
+  assert.deepEqual(developmentPlanView(source,'2027-02'),{id:'legacy',name:'Чтение',area:'general',context:'personal',notes:'',goal:8,days:[1,2]});
   assert.equal(JSON.stringify(source),before);
 });
 test('body and mind summaries share goals and cap each completed plan independently',()=>{
@@ -38,4 +38,16 @@ test('measurement summary counts saved records without rating personal measureme
 test('malformed legacy entries cannot shift controls onto a different plan',()=>{
   const summary=developmentStats([null,{id:'kept',name:'Сохрани меня',days:[1]}],'2026-12');
   assert.equal(summary.rows[0].index,1);
+});
+
+test('work and personal progress can be filtered while default summary still counts all shared plans',()=>{
+  const legacy={id:'legacy',name:'Чтение',area:'mind',goal:10,days:[1,2]};
+  const rows=[legacy,{id:'work',name:'Методика',context:'work',area:'mind',goal:4,days:[1,2,3]},{id:'personal',name:'Прогулка',context:'personal',area:'body',goal:8,days:[1]}];
+  const before=JSON.stringify(rows);
+  assert.equal(developmentStats(rows,'2026-12').total,3);
+  assert.equal(developmentStats(rows,'2026-12','work').total,1);
+  assert.equal(developmentStats(rows,'2026-12','work').percent,75);
+  assert.equal(developmentStats(rows,'2026-12','personal').total,2);
+  assert.deepEqual(developmentStats(rows,'2026-12','personal').rows.map(row=>row.index),[0,2]);
+  assert.equal(JSON.stringify(rows),before,'filtering never assigns a context to legacy records');
 });

@@ -1,7 +1,7 @@
-/* Magic Planner build: 27 */
+/* Magic Planner build: 28 */
 /* A report copy is prepared for the browser's native Print / Save as PDF. */
-const plannerPrintViews = {overview:'Обзор',week:'Неделя',month:'Месяц',treasury:'Казна',development:'Моё развитие',projects:'Проекты',misc:'Дом',settings:'Настройки'};
-const plannerPrintAliases = {cabinet:'overview',savings52:'treasury',body:'development'};
+const plannerPrintViews = {overview:'Обзор',planning:'Кабинет',work:'Работа',personal:'Личное',other:'Прочее',week:'Неделя',month:'Месяц',treasury:'Финансы',development:'Моё развитие',projects:'Проект',misc:'Дом',settings:'Настройки'};
+const plannerPrintAliases = {cabinet:'planning',savings52:'treasury',body:'development'};
 let plannerPrintTitle = null;
 
 function plannerPrintCanonical(view) { return plannerPrintAliases[view] || view; }
@@ -171,16 +171,18 @@ function preparePlannerPrint(requestedView) {
   const active=document.querySelector('section.view.active');
   const view=plannerPrintCanonical(requestedView||document.body.dataset.view||active?.id);
   const source=document.getElementById(view);
-  if(!Object.hasOwn(plannerPrintViews,view)||!source?.matches('section.view'))return null;
+  if((!Object.hasOwn(plannerPrintViews,view)&&!source?.classList.contains('builder-custom-view'))||!source?.matches('section.view'))return null;
+  const configured=typeof builderConfig==='function'?builderConfig().sections.find(section=>section.id===view):null;
+  const sectionTitle=configured?.title||plannerPrintViews[view]||source.querySelector('h1')?.textContent||'Мой раздел';
   const root=document.createElement('article');root.id='plannerPrintRoot';root.className='planner-print-root';root.dataset.printView=view;
   const period=plannerPrintPeriod(source,view);
   const header=document.createElement('header');header.className='planner-print-header';
   const brand=document.createElement('p');brand.className='planner-print-brand';brand.textContent='Мой планнер';
-  const title=document.createElement('h1');title.textContent=plannerPrintViews[view];header.append(brand,title);
+  const title=document.createElement('h1');title.textContent=sectionTitle;header.append(brand,title);
   if(period){const subtitle=document.createElement('p');subtitle.className='planner-print-period';subtitle.textContent=period;header.append(subtitle);}
   const content=plannerPrintTransform(source,source.cloneNode(true));
   const firstHeading=content.querySelector('h1');
-  if(firstHeading && (firstHeading.textContent.trim()===plannerPrintViews[view]||view==='overview'&&firstHeading.id==='planner-print-cabinetTitle'))firstHeading.remove();
+  if(firstHeading && (firstHeading.textContent.trim()===sectionTitle||view==='overview'&&firstHeading.id==='planner-print-cabinetTitle'))firstHeading.remove();
   if(period) {
     const normalize=value=>value.replace(/\s+/g,' ').replace(/\s*г\.$/,'').trim().toLowerCase();
     const pageHeading=[...content.querySelectorAll('.dashboard-heading')].find(heading=>!heading.closest('.finance-dashboard'));
