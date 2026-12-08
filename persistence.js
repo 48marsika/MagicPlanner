@@ -1,4 +1,4 @@
-/* Magic Planner build: 27 */
+/* Magic Planner build: 28 */
 (function (root) {
   'use strict';
   const VERSION=5, PREFIX='magic-planner:v5:', LOCAL='local';
@@ -10,6 +10,50 @@
     return JSON.stringify(value);
   }
   const equal=(a,b)=>canonical(a)===canonical(b);
+  function validateWorkspaceBuilder(builder){
+    if(builder==null)return;
+    const fail=message=>{throw new Error('Некорректный конструктор разделов: '+message);};
+    const safeId=value=>typeof value==='string'&&value.length<=160&&/^[A-Za-z0-9][A-Za-z0-9_.:-]*$/.test(value)&&!['__proto__','prototype','constructor'].includes(value);
+    const text=(value,max)=>typeof value==='string'&&value.length<=max;
+    const builtins=new Set(['overview','planning','work','development','treasury','projects','personal','misc','other','settings','week','month','cabinet']);
+    const sources=new Set(['today','goals','monthPlans','savings','credit','development','finance','priorities']);
+    const unique=(list,label)=>{const ids=new Set();for(const item of list){if(!plain(item)||!safeId(item.id)||ids.has(item.id))fail(label+' содержит повторяющийся или недопустимый ID.');ids.add(item.id);}return ids;};
+    const list=(value,max,label)=>{if(!Array.isArray(value)||value.length>max)fail(label+' должен быть списком допустимого размера.');return value;};
+    const date=value=>{
+      if(typeof value!=='string'||!/^\d{4}-\d{2}-\d{2}$/.test(value)||value<'1900-01-01'||value>'9998-12-31')return false;
+      const parsed=new Date(value+'T12:00:00Z');return Number.isFinite(parsed.getTime())&&parsed.toISOString().slice(0,10)===value;
+    };
+    if(!plain(builder)||builder.version!==1)fail('версия не поддерживается.');
+    const sections=list(builder.sections,200,'Разделы'),blocks=list(builder.blocks,2000,'Блоки');
+    unique(sections,'Разделы');const blockIds=unique(blocks,'Блоки');
+    for(const section of sections){
+      if(!text(section.title,240)||!section.title.trim()||typeof section.builtin!=='boolean'||section.hidden!=null&&typeof section.hidden!=='boolean')fail('проверь название и параметры раздела.');
+      if(section.builtin!==builtins.has(section.id))fail('ID встроенного раздела не соответствует его типу.');
+      if(!section.builtin&&!/^custom-[A-Za-z0-9][A-Za-z0-9_.:-]{0,152}$/.test(section.id))fail('пользовательский раздел должен иметь собственный ID custom-.');
+      const refs=list(section.blocks,2000,'Блоки раздела');
+      if(refs.some(id=>!safeId(id)||!blockIds.has(id))||new Set(refs).size!==refs.length)fail('ссылка на блок отсутствует или повторяется.');
+    }
+    for(const block of blocks){
+      if(!['note','table','widget'].includes(block.type)||!text(block.title,240))fail('неизвестный тип блока или некорректное название.');
+      if(block.body!=null&&!text(block.body,100000))fail('текст заметки слишком большой или имеет неверный тип.');
+      if(block.image!=null&&(!text(block.image,1400000)||block.image&&!/^data:image\/(?:jpeg|png|webp);base64,[A-Za-z0-9+/=\r\n]+$/.test(block.image)))fail('картинка должна быть JPEG, PNG или WebP.');
+      if(block.source!=null&&block.source!==''&&!sources.has(block.source)||block.type==='widget'&&!sources.has(block.source))fail('неизвестный источник виджета.');
+      if(block.type!=='table'&&block.table==null)continue;
+      if(!plain(block.table))fail('у таблицы нет данных.');
+      const columns=list(block.table.columns,64,'Столбцы таблицы'),rows=list(block.table.rows,20000,'Строки таблицы');
+      const columnIds=unique(columns,'Столбцы таблицы');unique(rows,'Строки таблицы');
+      for(const column of columns)if(!text(column.label,240)||!['text','number','date','checkbox'].includes(column.type))fail('проверь подпись и тип столбца.');
+      const types=new Map(columns.map(column=>[column.id,column.type]));
+      for(const row of rows){
+        if(!plain(row.cells)||Object.keys(row.cells).some(id=>!columnIds.has(id)))fail('значения строки не соответствуют столбцам.');
+        for(const [id,value]of Object.entries(row.cells)){
+          if(value===null||value==='')continue;
+          const type=types.get(id);
+          if(type==='text'&&!text(value,20000)||type==='number'&&(typeof value!=='number'||!Number.isFinite(value))||type==='date'&&!date(value)||type==='checkbox'&&typeof value!=='boolean')fail('значение ячейки не соответствует типу столбца.');
+        }
+      }
+    }
+  }
   function validateState(value,template){
     if(!plain(value)||!plain(value.settings)||!plain(value.week))throw new Error('В файле нет структуры планера (настроек и недели).');
     let count=0;
@@ -29,6 +73,9 @@
     }
     walk(value,'планер',0);
     function check(node,expected,path){
+      // This optional extension owns heterogeneous tables and arrays of block IDs.
+      // Validate it explicitly rather than treating every array as a record list.
+      if(path==='планер.workspaceBuilder')return;
       if(expected===null)return;
       if((path==='планер.treasury.funds[].current'||path==='планер.treasury.funds[].target')&&typeof node==='string'){
         // Legacy fund inputs stored their .value verbatim; preserve parseNum-compatible money strings.
@@ -68,6 +115,7 @@
         for(const item of items)if(!plain(item)||typeof item.id!=='string'||typeof item.title!=='string'||item.image!=null&&(typeof item.image!=='string'||item.image.length>1400000||item.image&&!/^data:image\/(?:jpeg|png|webp);base64,[A-Za-z0-9+/=]+$/.test(item.image)))throw new Error('Некорректная картинка приоритета.');
       }
     }
+    validateWorkspaceBuilder(value.workspaceBuilder);
     return copy(value);
   }
   function parseBackup(text,template){

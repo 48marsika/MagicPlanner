@@ -7,7 +7,7 @@ test('complete app starts offline and every sidebar opens without duplicate IDs 
   try{
     const snapshot=f.state();
     const nav=[...f.document.querySelectorAll('.navbtn')].map(button=>button.dataset.view);
-    assert.deepEqual(nav,['overview','week','month','treasury','development','projects','misc','settings']);
+    assert.deepEqual(nav,['overview','planning','work','development','treasury','projects','personal','misc','other','settings']);
     for(const view of nav){f.run(`openPlannerView('${view}')`);assert.equal(f.document.querySelector('.view.active').id,view);assert.equal(f.document.body.dataset.view,view);assert.equal(f.document.querySelectorAll('.navbtn[aria-current=page]').length,1);}
     assert.deepEqual(f.state().yearGoals,snapshot.yearGoals);
     assert.deepEqual(f.state().treasury.funds,snapshot.treasury.funds);
@@ -26,7 +26,7 @@ test('overview uses current unified savings and explains an old weekly plan with
     assert.match(f.document.getElementById('cabinetToday').textContent,/Открыта неделя/);
     assert.match(f.document.getElementById('cabinetSavingsChart').textContent,/Отпуск/);
     assert.match(f.document.getElementById('cabinetMetrics').textContent,/1\s?234,56/);
-    assert.equal(f.document.getElementById('monthPlansCard').closest('.view').id,'month');
+    assert.equal(f.document.getElementById('monthPlansCard').closest('.view').id,'planning');
     assert.equal(f.state().weekStart,'2026-01-05');
     assert.equal(f.state().week['Понедельник'][0].text,'Сохранить старую задачу');
     assert.deepEqual(f.errors,[]);
@@ -70,7 +70,7 @@ test('important month dates support editing and Undo without mutating weekly his
 test('all real sidebar views produce printable reports with live values and no edit controls',async()=>{
   const f=await createApp();
   try{
-    for(const view of ['overview','week','month','treasury','development','projects','misc','settings']){
+    for(const view of ['overview','planning','work','personal','other','treasury','development','projects','misc','settings']){
       f.run(`openPlannerView('${view}');preparePlannerPrint();`);
       const report=f.document.getElementById('plannerPrintRoot');assert.ok(report,view);
       assert.equal(report.querySelectorAll('input,textarea,select,dialog,form').length,0,view);

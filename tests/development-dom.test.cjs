@@ -88,3 +88,84 @@ test('editing a stale cloud-replaced plan does not overwrite the replacement',()
   assert.equal(f.saved(),0);
   f.dom.window.close();
 });
+
+test('work and personal tabs filter shared plans, preserve legacy fields and show body history only personally',()=>{
+  const legacy={id:'legacy',name:'Личное чтение',goal:8,days:[]};
+  const f=fixture({'2026-12':[legacy,{id:'work',name:'Рабочая методика',context:'work',area:'mind',goal:4,days:[]}]});
+  assert.match(f.document.getElementById('developmentPlanList').textContent,/Личное чтение/);
+  assert.doesNotMatch(f.document.getElementById('developmentPlanList').textContent,/Рабочая методика/);
+  assert.equal(legacy.context,undefined);
+  click(f.window,f.document.getElementById('developmentWorkTab'));
+  assert.equal(f.document.getElementById('developmentWorkTab').getAttribute('aria-selected'),'true');
+  assert.equal(f.document.getElementById('developmentPersonalTab').tabIndex,-1);
+  assert.equal(f.document.getElementById('developmentBodyHost').hidden,true);
+  assert.match(f.document.getElementById('developmentPlanList').textContent,/Рабочая методика/);
+  const mark=f.document.querySelector('[data-dev-check="1"]');mark.checked=true;change(f.window,mark);
+  assert.deepEqual(Array.from(f.window.state.monthlyPlans['2026-12'][1].days),[8]);
+  assert.deepEqual(Array.from(legacy.days),[]);
+  assert.equal(f.window.getDevelopmentSummary('2026-12').total,2);
+  assert.equal(f.window.getDevelopmentSummary('2026-12','work').total,1);
+  assert.equal(f.window.getDevelopmentSummary('2026-12','work').measurements.records,0);
+  click(f.window,f.document.getElementById('developmentPersonalTab'));
+  assert.equal(f.document.getElementById('developmentBodyHost').hidden,false);
+  assert.equal(f.window.getDevelopmentSummary('2026-12').measurements.records,1);
+  f.dom.window.close();
+});
+
+test('new plans default to selected tab and editing direction moves only the same shared record',()=>{
+  const f=fixture();
+  click(f.window,f.document.getElementById('developmentWorkTab'));
+  click(f.window,f.document.getElementById('developmentAdd'));
+  const form=f.document.getElementById('developmentPlanForm');
+  assert.equal(form.elements.context.value,'work');
+  form.elements.name.value='Навык презентаций';form.elements.goal.value='6';
+  form.dispatchEvent(new f.window.Event('submit',{bubbles:true,cancelable:true}));
+  const rows=f.window.state.monthlyPlans['2026-12'],id=rows[0].id;
+  assert.equal(rows[0].context,'work');
+  click(f.window,f.document.querySelector('[data-dev-edit="0"]'));
+  form.elements.context.value='personal';form.dispatchEvent(new f.window.Event('submit',{bubbles:true,cancelable:true}));
+  assert.equal(rows.length,1);assert.equal(rows[0].id,id);assert.equal(rows[0].context,'personal');
+  assert.doesNotMatch(f.document.getElementById('developmentPlanList').textContent,/Навык презентаций/);
+  click(f.window,f.document.getElementById('developmentPersonalTab'));
+  assert.match(f.document.getElementById('developmentPlanList').textContent,/Навык презентаций/);
+  click(f.window,f.document.querySelector('[data-dev-delete="0"]'));assert.equal(rows.length,0);
+  f.undo();assert.equal(rows.length,1);assert.equal(rows[0].id,id);
+  f.dom.window.close();
+});
+
+test('copy previous month appends only the selected direction and never duplicates another direction',()=>{
+  const f=fixture({'2026-11':[{id:'old-work',name:'Рабочий навык',context:'work',goal:8,days:[1,2]},{id:'old-personal',name:'Личное',days:[2]}],'2026-12':[{id:'current-personal',name:'Уже личное',days:[1]}]});
+  click(f.window,f.document.getElementById('developmentWorkTab'));
+  assert.equal(f.document.getElementById('developmentCopy').hidden,false);
+  click(f.window,f.document.getElementById('developmentCopy'));
+  const rows=f.window.state.monthlyPlans['2026-12'];
+  assert.equal(rows.length,2);assert.equal(rows[0].id,'current-personal');assert.equal(rows[1].context,'work');assert.deepEqual(Array.from(rows[1].days),[]);
+  assert.equal(f.document.getElementById('developmentCopy').hidden,true);
+  f.dom.window.close();
+});
+
+test('development tabs support keyboard focus without saving state',()=>{
+  const f=fixture();
+  f.document.getElementById('developmentPersonalTab').dispatchEvent(new f.window.KeyboardEvent('keydown',{key:'Home',bubbles:true}));
+  assert.equal(f.document.getElementById('developmentWorkTab').getAttribute('aria-selected'),'true');
+  assert.equal(f.document.activeElement.id,'developmentWorkTab');
+  assert.equal(f.document.getElementById('developmentContextPanel').getAttribute('aria-labelledby'),'developmentWorkTab');
+  f.document.getElementById('developmentWorkTab').dispatchEvent(new f.window.KeyboardEvent('keydown',{key:'ArrowRight',bubbles:true}));
+  assert.equal(f.document.getElementById('developmentPersonalTab').getAttribute('aria-selected'),'true');
+  assert.equal(f.saved(),0);
+  f.dom.window.close();
+});
+
+test('a stale new-plan draft cannot be saved after account replacement',()=>{
+  const f=fixture();let scope='account:alice';f.window.MagicPlannerPersistence={getScope:()=>scope};
+  click(f.window,f.document.getElementById('developmentWorkTab'));click(f.window,f.document.getElementById('developmentAdd'));
+  const form=f.document.getElementById('developmentPlanForm');form.elements.name.value='Личный черновик Алисы';
+  scope='account:bob';f.window.state={monthlyPlans:{},body:{rows:{}}};
+  form.dispatchEvent(new f.window.Event('submit',{bubbles:true,cancelable:true}));
+  assert.equal(Object.keys(f.window.state.monthlyPlans).length,0);assert.equal(f.saved(),0);
+  f.document.dispatchEvent(new f.window.CustomEvent('planner:scope-change'));
+  assert.equal(f.document.getElementById('developmentPlanDialog').open,false);
+  form.dispatchEvent(new f.window.Event('submit',{bubbles:true,cancelable:true}));
+  assert.equal(Object.keys(f.window.state.monthlyPlans).length,0);
+  f.dom.window.close();
+});

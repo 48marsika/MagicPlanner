@@ -1,0 +1,21 @@
+/* Magic Planner build: 28 */
+.builder-sidebar-footer {display:flex;flex-direction:column;gap:8px;margin-top:12px;padding-top:12px;border-top:1px solid var(--line)}
+.builder-sidebar-footer .btn {width:100%;text-align:left;justify-content:flex-start;font-size:13px}
+.builder-section-toolbar {display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin:0 0 16px;padding:8px 0;border-bottom:1px solid var(--line)}
+.builder-section-label {margin-right:auto;font-size:13px;font-weight:650;color:var(--muted);overflow-wrap:anywhere}
+.builder-section-toolbar .btn {font-size:13px;min-height:36px;padding:7px 12px}
+.builder-section-blocks {display:grid;gap:16px;margin-top:18px;min-width:0}
+.builder-section-blocks:empty {display:none}
+.builder-custom-view {min-height:50vh}
+.builder-custom-heading {margin-bottom:20px}
+.builder-custom-heading h1 {overflow-wrap:anywhere}
+.builder-menu-dialog {width:min(760px,calc(100vw - 24px));max-height:86vh;overflow:auto}
+.builder-menu-row {display:flex;align-items:center;gap:12px;justify-content:space-between;padding:12px 0;border-top:1px solid var(--line)}
+.builder-menu-visible {display:flex;align-items:center;gap:9px;min-width:0;flex:1;font-size:14px}
+.builder-menu-visible input {width:18px;height:18px;flex:none;accent-color:var(--accent)}
+.builder-menu-visible span {overflow-wrap:anywhere}
+.builder-menu-actions {display:flex;align-items:center;gap:5px;flex-wrap:wrap;justify-content:flex-end}
+.builder-menu-actions .btn {font-size:12px;padding:7px 9px;min-width:34px;min-height:34px}
+#builderRestoreMenu {margin-top:16px}
+@media(max-width:600px){.builder-menu-row{align-items:flex-start;flex-direction:column;gap:8px}.builder-menu-actions{width:100%;justify-content:flex-start}.builder-section-label{width:100%}.builder-section-toolbar .btn{flex:1}.builder-section-toolbar{gap:6px}}
+@media print{.builder-section-toolbar,.builder-sidebar-footer{display:none!important}.builder-section-blocks{display:block;margin-top:12px}.builder-section-blocks>*{break-inside:avoid;margin-bottom:12px}}

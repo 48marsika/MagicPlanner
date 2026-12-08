@@ -1,4 +1,4 @@
-/* Magic Planner build: 27 */
+/* Magic Planner build: 28 */
 /* Firebase is optional: the local application is initialized before this module. */
 const persistence=window.MagicPlannerPersistence;
 const core=window.PlannerPersistenceCore;
@@ -70,6 +70,7 @@ window.MagicPlannerCloud={queueSave(){
   deferred=null;
   if(!currentUser){status(persistence.hasLocalWriteError()?'error':'offline',persistence.hasLocalWriteError()?'Память устройства недоступна · скачай копию':'Сохранено локально · облако не подключено');return;}
   if(persistence.hasConflict()){status('error','Выбери версию в настройках восстановления');return;}
+  if(serverSeen&&!persistence.getRecord().dirty){status('ok','Синхронизировано');return;}
   status(persistence.hasLocalWriteError()?'error':'sync',persistence.hasLocalWriteError()?'Память устройства недоступна · пытаюсь сохранить в облаке':'Сохранено на устройстве · ожидает облака');schedule();
 },flush:writeCloud};
 

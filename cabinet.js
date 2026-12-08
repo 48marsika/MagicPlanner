@@ -1,4 +1,4 @@
-/* Magic Planner build: 27 */
+/* Magic Planner build: 28 */
 /* Dashboard and the shared monthly plans table. */
 let cabinetPeriod;
 let cabinetDate;
@@ -90,7 +90,7 @@ function cabinetPotChart(chart) {
   const percent = hasTarget ? Math.min(1,chart.saved / chart.target) * 100 : 0;
   const remaining = hasTarget ? Math.max(0,chart.target - chart.saved) : 0;
   const label = hasTarget ? Math.floor(percent) + '%' : '—';
-  const source = chart.treasury ? 'Казна · сейчас' : chart.archived ? 'Архив' : '';
+  const source = chart.treasury ? 'Финансы · сейчас' : chart.archived ? 'Архив' : '';
   return `<section class="cabinet-pot-chart">
     <h3>${esc(chart.name)}${source ? ' <span>' + source + '</span>' : ''}</h3>
     <div class="cabinet-pot-breakdown">
@@ -118,7 +118,7 @@ function renderCabinetSavings({charts}) {
     const choices = cabinetElement('cabinetSavingsChoices');
     choices.insertAdjacentHTML('beforeend',charts.map((chart,index) => {
       const checked = selectedIds.has(chart.id);
-      return `<label><input type="checkbox" data-savings-chart-index="${index}" ${checked ? 'checked' : selected.length === cabinetSavingsLimit ? 'disabled' : ''}><span>${esc(chart.name)}${chart.treasury ? ' · Казна' : chart.archived ? ' · архив' : ''}</span></label>`;
+      return `<label><input type="checkbox" data-savings-chart-index="${index}" ${checked ? 'checked' : selected.length === cabinetSavingsLimit ? 'disabled' : ''}><span>${esc(chart.name)}${chart.treasury ? ' · Финансы' : chart.archived ? ' · архив' : ''}</span></label>`;
     }).join(''));
   }
   if (!charts.length) {

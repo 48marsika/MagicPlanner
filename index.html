@@ -673,13 +673,16 @@ body input[type=file]:focus-visible{outline:2px solid var(--accent);outline-offs
 <link rel="icon" type="image/svg+xml" href="planner-icon.svg">
 <link rel="apple-touch-icon" href="planner-icon-192.png">
 
-<link rel="stylesheet" href="./cabinet.css?planner-build=27">
-<link rel="stylesheet" href="./treasury-table.css?planner-build=27">
-<link rel="stylesheet" href="./development.css?planner-build=27">
-<link rel="stylesheet" href="./workspace.css?planner-build=27">
-<link rel="stylesheet" href="./print.css?planner-build=27">
+<link rel="stylesheet" href="./cabinet.css?planner-build=28">
+<link rel="stylesheet" href="./treasury-table.css?planner-build=28">
+<link rel="stylesheet" href="./development.css?planner-build=28">
+<link rel="stylesheet" href="./workspace.css?planner-build=28">
+<link rel="stylesheet" href="./print.css?planner-build=28">
+<link rel="stylesheet" href="./planner-sections.css?planner-build=28">
+<link rel="stylesheet" href="./builder-blocks.css?planner-build=28">
+<link rel="stylesheet" href="./sidebar-builder.css?planner-build=28">
 </head>
-<body data-planner-build="27" data-theme="emerald" data-device="auto">
+<body data-planner-build="28" data-theme="emerald" data-device="auto">
 <div class="app">
   <div class="planner-masthead">
     <button id="cabinetHome" class="brand-button" type="button"><span aria-hidden="true">✦</span> Magic Planner</button>
@@ -1197,7 +1200,7 @@ body input[type=file]:focus-visible{outline:2px solid var(--accent);outline-offs
 <div id="authOverlay" class="auth-overlay">
   <div class="auth-card">
     <h2>☁︎ MagicPlanner</h2>
-    <p>Войди в свой аккаунт, чтобы цели, привычки, Казна и параметры синхронизировались между телефоном, планшетом и ноутбуком.</p>
+    <p>Войди в свой аккаунт, чтобы цели, привычки, финансы и параметры синхронизировались между телефоном, планшетом и ноутбуком.</p>
     <form id="authForm">
       <label>Email</label>
       <input id="authEmail" type="email" autocomplete="username" value="48marsika@gmail.com" required>
@@ -1211,14 +1214,14 @@ body input[type=file]:focus-visible{outline:2px solid var(--accent);outline-offs
 
 <nav class="tabbar" aria-label="Разделы планнера">
   <button class="navbtn active" data-view="overview" aria-current="page"><span aria-hidden="true">◈</span><span>Обзор</span></button>
-  <button class="navbtn" data-view="week"><span>▦</span><span>Неделя</span></button>
-  <button class="navbtn" data-view="month"><span aria-hidden="true">▦</span><span>Месяц</span></button>
-
-  <button class="navbtn" data-view="treasury"><span>₽</span><span>Казна</span></button>
+  <button class="navbtn" data-view="planning"><span aria-hidden="true">▦</span><span>Кабинет</span></button>
+  <button class="navbtn" data-view="work"><span aria-hidden="true">▤</span><span>Работа</span></button>
   <button class="navbtn" data-view="development"><span aria-hidden="true">✧</span><span>Моё развитие</span></button>
-  <button class="navbtn" data-view="projects"><span aria-hidden="true">▤</span><span>Проекты</span></button>
-
+  <button class="navbtn" data-view="treasury"><span aria-hidden="true">₽</span><span>Финансы</span></button>
+  <button class="navbtn" data-view="projects"><span aria-hidden="true">◇</span><span>Проект</span></button>
+  <button class="navbtn" data-view="personal"><span aria-hidden="true">♡</span><span>Личное</span></button>
   <button class="navbtn" data-view="misc"><span aria-hidden="true">♧</span><span>Дом</span></button>
+  <button class="navbtn" data-view="other"><span aria-hidden="true">⋯</span><span>Прочее</span></button>
   <button class="navbtn" data-view="settings"><span aria-hidden="true">⚙</span><span>Настройки</span></button>
 
 </nav>
@@ -1230,26 +1233,32 @@ body input[type=file]:focus-visible{outline:2px solid var(--accent);outline-offs
 <p class="small" id="paymentExpenseMessage" role="status"></p><div class="week-transfer-actions"><button id="paymentExpenseSkip" type="button" class="btn ghost">Уже записано / пропустить</button><button type="submit" class="btn">Записать расход</button></div></form></dialog>
 <div id="toast" class="toast">Сохранено</div><div id="undoBar" class="undo-bar" hidden><span id="undoMessage"></span><button id="undoDelete" class="btn secondary">Отменить удаление</button><button id="dismissUndo" class="icon-btn" aria-label="Закрыть">×</button></div>
 
-<script src="./cabinet.js?planner-build=27"></script>
-<script src="./persistence.js?planner-build=27"></script>
-<script src="./planner.js?planner-build=27"></script>
-<script src="./treasury-table.js?planner-build=27"></script>
-<script src="./development.js?planner-build=27"></script>
-<script src="./workspace.js?planner-build=27"></script>
-<script src="./print.js?planner-build=27"></script>
+<script src="./cabinet.js?planner-build=28"></script>
+<script src="./persistence.js?planner-build=28"></script>
+<script src="./planner.js?planner-build=28"></script>
+<script src="./treasury-table.js?planner-build=28"></script>
+<script src="./development.js?planner-build=28"></script>
+<script src="./workspace.js?planner-build=28"></script>
+<script src="./planner-sections.js?planner-build=28"></script>
+<script src="./builder-blocks.js?planner-build=28"></script>
+<script src="./sidebar-builder.js?planner-build=28"></script>
+<script src="./print.js?planner-build=28"></script>
 <script>
 initializeCabinet();
 initializeBudgetDashboard();
 initializeWorkspace();
 initTreasuryTable();
 initDevelopment();
+initPlannerSections();
+initBuilderBlocks();
+initSidebarBuilder();
 initPlannerPrint();
 renderAll();
 openPlannerView("overview");
 </script>
 
 
-<script type="module" src="./cloud.js?planner-build=27"></script>
+<script type="module" src="./cloud.js?planner-build=28"></script>
 
 
 <script>
