@@ -1,4 +1,4 @@
-/* Magic Planner build: 29 */
+/* Magic Planner build: 30 */
 /* Registry records are shared; a section stores only their stable IDs. */
 const BuilderBlocksCore = (() => {
   const fieldTypes = ['text','number','date','checkbox'];
@@ -186,7 +186,11 @@ const BuilderBlocksCore = (() => {
       result.empty = 'Кредит пока не задан.';
     } else if (source === 'development') {
       const development = context.development || {};
-      result.rows = ['body','mind','general'].flatMap((area,index) => development[area]?.total ? [{label:['Тело','Мозг','Общее'][index],value:development[area].marked + ' отметок',percent:development[area].target ? development[area].percent : null}] : []);
+      if(development.training){
+        result.stats=[['Готово',development.training.done+' из '+development.training.total]];
+        result.rows=(development.training.rows||[]).map(item=>({label:item.name,value:item.done?'Готово':'В планах',percent:item.done?100:0}));
+        result.empty='В этом месяце пока нет записей развития.';
+      }else result.rows = ['body','mind','general'].flatMap((area,index) => development[area]?.total ? [{label:['Тело','Мозг','Общее'][index],value:development[area].marked + ' отметок',percent:development[area].target ? development[area].percent : null}] : []);
     } else if (source === 'finance') {
       const finance = context.finance || {};
       result.rows = [{label:'Доходы',value:finance.hasIncome ? finance.income : null,money:true},{label:'Расходы',value:finance.expense ?? null,money:true},{label:'Результат месяца',value:finance.hasIncome ? finance.income - (finance.expense || 0) : null,money:true}];

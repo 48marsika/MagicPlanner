@@ -1,6 +1,6 @@
 const test=require('node:test');
 const assert=require('node:assert/strict');
-const {developmentValidPeriod,developmentDays,developmentPlanView,developmentStats,developmentMeasurementStats,developmentShiftMonth}=require('../development.js');
+const {developmentValidPeriod,developmentDays,developmentPlanView,developmentStats,developmentMeasurementStats,developmentShiftMonth,developmentTrainingURL,developmentTrainingPrice,developmentTrainingSummary}=require('../development.js');
 
 test('calendar bounds and leap years use calendar days',()=>{
   assert.equal(developmentDays('2028-02'),29);
@@ -50,4 +50,18 @@ test('work and personal progress can be filtered while default summary still cou
   assert.equal(developmentStats(rows,'2026-12','personal').total,2);
   assert.deepEqual(developmentStats(rows,'2026-12','personal').rows.map(row=>row.index),[0,2]);
   assert.equal(JSON.stringify(rows),before,'filtering never assigns a context to legacy records');
+});
+
+test('training links allow only full HTTP(S) addresses without embedded credentials',()=>{
+  assert.equal(developmentTrainingURL(''),'');assert.equal(developmentTrainingURL('https://example.test/course?q=1#lesson'),'https://example.test/course?q=1#lesson');
+  for(const value of ['javascript:alert(1)','data:text/html,test','file:///C:/test','/relative','ftp://example.test','https://user:password@example.test'])assert.throws(()=>developmentTrainingURL(value));
+});
+test('training prices parse kopecks exactly and reject negative, excessive precision and non-numeric entries',()=>{
+  assert.equal(developmentTrainingPrice('1 234,50'),123450);assert.equal(developmentTrainingPrice('0.29'),29);assert.equal(developmentTrainingPrice(''),0);
+  for(const value of ['-1','1.235','1e3','Infinity','NaN','text','10000000001'])assert.throws(()=>developmentTrainingPrice(value));
+});
+test('training readiness is counted by month and choice independently from old activity marks',()=>{
+  const rows=[{id:'a',month:'2026-12',context:'work',done:true,priceCents:100},{id:'b',month:'2026-12',context:'personal',done:false,priceCents:200},{id:'c',month:'2027-01',context:'work',done:true,priceCents:300}];
+  const before=JSON.stringify(rows),summary=developmentTrainingSummary(rows,'2026-12');assert.equal(summary.total,2);assert.equal(summary.done,1);assert.equal(summary.percent,50);assert.equal(summary.priceCents,300);assert.equal(summary.work.percent,100);assert.equal(summary.personal.percent,0);
+  assert.equal(developmentTrainingSummary(rows,'2026-12','work').total,1);assert.equal(developmentTrainingSummary(rows).total,3);assert.equal(JSON.stringify(rows),before);
 });

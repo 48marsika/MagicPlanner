@@ -39,19 +39,30 @@ test('adding a section creates one view, opens it and leaves reads and rendering
   const f=fixture();try{
     assert.equal(f.w.saved,0);f.run('builderConfig();builderConfig();renderSidebarBuilder()');assert.equal(f.w.saved,0);
     const id=add(f,'Мои идеи');assert.match(id,/^custom-/);assert.equal(f.document.body.dataset.view,id);assert.equal(f.document.getElementById(id).querySelector('h1').textContent,'Мои идеи');
-    assert.equal(f.document.querySelectorAll('.navbtn').length,11);const ids=[...f.document.querySelectorAll('[id]')].map(element=>element.id);assert.equal(new Set(ids).size,ids.length);
+    assert.equal(f.document.querySelectorAll('.navbtn').length,10);assert.equal(f.document.querySelector('.navbtn[data-view="planning"]'),null);const ids=[...f.document.querySelectorAll('[id]')].map(element=>element.id);assert.equal(new Set(ids).size,ids.length);
     click(f,`#${id} [data-builder-add]`);assert.equal(f.w.pickerSection,id);click(f,`#${id} [data-builder-registry]`);assert.equal(f.w.registryOpened,true);
   }finally{f.close()}
 });
 test('menu arrows, rename and hide/restore retain native page nodes and data',()=>{
   const f=fixture();try{
     const original=f.document.getElementById('nativeInput');click(f,'#builderConfigureMenu');row(f,'work').querySelector('[data-menu-action="up"]').click();
-    assert.equal(f.config().sections[1].id,'work');assert.equal(f.document.querySelectorAll('.navbtn')[1].dataset.view,'work');
-    const up=row(f,'work').querySelector('[data-menu-action="up"]');up.focus();up.click();assert.equal(f.config().sections[0].id,'work');assert.ok(row(f,'work').contains(f.document.activeElement));assert.equal(f.document.activeElement.disabled,false);
+    assert.equal(f.config().sections[0].id,'work');assert.equal(f.document.querySelectorAll('.navbtn')[0].dataset.view,'work');
+    assert.equal(row(f,'work').querySelector('[data-menu-action="up"]').disabled,true);assert.equal(row(f,'planning'),undefined);
+    const down=row(f,'work').querySelector('[data-menu-action="down"]');down.focus();down.click();assert.equal(f.document.querySelectorAll('.navbtn')[1].dataset.view,'work');assert.ok(row(f,'work').contains(f.document.activeElement));assert.equal(f.document.activeElement.disabled,false);
     row(f,'work').querySelector('[data-menu-action="rename"]').click();const form=f.document.getElementById('builderSectionForm');form.elements.title.value='Моя работа';submit(f,form);
     assert.equal(f.document.querySelector('.navbtn[data-view="work"]').textContent.includes('Моя работа'),true);assert.equal(f.document.querySelector('#work h1').textContent,'Моя работа');assert.equal(f.document.getElementById('nativeInput'),original);assert.equal(original.value,'Живое поле');
     click(f,'#builderConfigureMenu');const visible=row(f,'work').querySelector('[data-menu-action="visible"]');visible.checked=false;change(f,visible);assert.equal(f.document.querySelector('.navbtn[data-view="work"]').hidden,true);
     click(f,'#builderRestoreMenu');assert.equal(f.document.querySelector('.navbtn[data-view="work"]').hidden,false);assert.equal(f.document.getElementById('nativeInput'),original);
+  }finally{f.close()}
+});
+test('Cabinet is absent from menu while its shared block references remain available',()=>{
+  const f=fixture({version:1,sections:[{id:'planning',title:'Кабинет',builtin:true,blocks:['saved-note']}],blocks:[{id:'saved-note',type:'note',title:'Сохранено',body:'Запись'}]});
+  try{
+    assert.deepEqual(f.config().sections.find(section=>section.id==='planning').blocks,['saved-note']);
+    assert.equal(f.document.querySelector('.navbtn[data-view="planning"]'),null);
+    click(f,'#builderConfigureMenu');assert.equal(row(f,'planning'),undefined);
+    click(f,'#builderRestoreMenu');assert.equal(f.document.querySelector('.navbtn[data-view="planning"]'),null);
+    assert.deepEqual(f.config().sections.find(section=>section.id==='planning').blocks,['saved-note']);
   }finally{f.close()}
 });
 test('renaming patches current state, preserves unrelated edits and rejects stale titles and scopes',()=>{

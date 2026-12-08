@@ -41,7 +41,7 @@ test('linked widgets refresh existing sources across placements without cloning 
   }finally{f.close();}
 });
 
-test('development direction tabs retain one monthly source and planning aliases reuse the same panels',async()=>{
+test('legacy development direction retains one monthly source and floating Cabinet reuses the same panels',async()=>{
   const f=await createApp();
   try{
     f.run(`developmentSetPeriod('2026-12');state.monthlyPlans['2026-12']=[{id:'qa-legacy',name:'Личное чтение',area:'mind',goal:8,days:[]},{id:'qa-work',name:'Профессиональный навык',context:'work',area:'mind',goal:4,days:[]}];openPlannerView('development');renderDevelopment();`);
@@ -52,10 +52,10 @@ test('development direction tabs retain one monthly source and planning aliases 
     assert.equal(f.state().monthlyPlans['2026-12'][1].days.length,1);
     assert.equal(f.run(`getDevelopmentSummary('2026-12').total`),2);
     const week=f.document.getElementById('week'),month=f.document.getElementById('month');
-    f.run(`cabinetPeriod='2026-12';openPlannerView('month')`);assert.equal(f.document.body.dataset.view,'planning');
+    f.run(`cabinetPeriod='2026-12';openPlannerView('month')`);assert.equal(f.document.body.dataset.view,'development');assert.ok(f.window.OverviewFloatingWindows.isOpen('cabinet'));
     assert.equal(f.document.getElementById('month'),month);assert.equal(month.hidden,false);
     assert.match(f.document.getElementById('monthPlansTable').textContent,/Личное чтение|Профессиональный навык/);
-    f.run(`openPlannerView('week')`);assert.equal(f.document.body.dataset.view,'planning');assert.equal(f.document.getElementById('week'),week);assert.equal(week.hidden,false);
+    f.run(`openPlannerView('week')`);assert.equal(f.document.body.dataset.view,'development');assert.equal(f.document.getElementById('week'),week);assert.equal(week.hidden,false);
     const ids=[...f.document.querySelectorAll('[id]')].map(element=>element.id);assert.equal(new Set(ids).size,ids.length);
     assert.equal(f.document.querySelector('.navbtn[data-view="week"]'),null);assert.equal(f.document.querySelector('.navbtn[data-view="month"]'),null);
     assert.deepEqual(f.errors,[]);

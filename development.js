@@ -1,4 +1,4 @@
-/* Magic Planner build: 29 */
+/* Magic Planner build: 30 */
 /* Body and mind share the monthly plans used by the rest of the planner. */
 const developmentAreas = {body:'Тело', mind:'Мозг', general:'Общее'};
 let developmentPeriod = '';
@@ -9,6 +9,132 @@ let developmentContext = 'personal';
 const developmentContexts = {work:'По работе',personal:'Личное'};
 function developmentPlanContext(row) { return row?.context==='work'?'work':'personal'; }
 function developmentScope() { return typeof window!=='undefined'&&window.MagicPlannerPersistence?.getScope?.()||'local'; }
+const developmentTrainingVersions = new WeakMap();
+let developmentTrainingDraft = null;
+let developmentTrainingSaving = false;
+function developmentTrainingItems() { return Array.isArray(state.developmentItems)?state.developmentItems:[]; }
+function developmentTrainingURL(value) {
+  const text=String(value??'').trim();if(!text)return '';
+  if(text.length>2048)throw new Error('Ссылка слишком длинная.');
+  let url;try{url=new URL(text)}catch{throw new Error('Укажи полную ссылку, начиная с https:// или http://.');}
+  if(!['https:','http:'].includes(url.protocol)||url.username||url.password)throw new Error('Разрешены ссылки http:// и https:// без пароля в адресе.');
+  return url.href;
+}
+function developmentTrainingPrice(value) {
+  const text=String(value??'').replace(/[\s\u00a0\u202f]/g,'');if(!text)return 0;
+  if(!/^\d+(?:[,.]\d{1,2})?$/.test(text))throw new Error('Цена должна быть неотрицательной суммой с точностью до копейки.');
+  const [whole,fraction='']=text.replace(',','.').split('.'),cents=Number(whole)*100+Number(fraction.padEnd(2,'0'));
+  if(!Number.isSafeInteger(cents)||cents>1000000000000)throw new Error('Цена слишком большая.');
+  return cents;
+}
+function developmentTrainingValue(field,value) {
+  if(field==='name'){const text=String(value??'').trim();if(!text||text.length>200)throw new Error('Укажи название до 200 символов.');return text;}
+  if(field==='url')return developmentTrainingURL(value);
+  if(field==='month'){if(!developmentValidPeriod(value))throw new Error('Выбери месяц с 1900 по 9998 год.');return value;}
+  if(field==='priceCents')return developmentTrainingPrice(value);
+  if(field==='context'){if(!Object.hasOwn(developmentContexts,value))throw new Error('Выбери «По работе» или «Личное».');return value;}
+  if(field==='done'){if(typeof value!=='boolean')throw new Error('Готовность отмечается галочкой.');return value;}
+  throw new Error('Неизвестное поле записи.');
+}
+function developmentTrainingSummary(items,period,context) {
+  const rows=(Array.isArray(items)?items:[]).filter(item=>item&&typeof item==='object'&&(!period||item.month===period)&&(!Object.hasOwn(developmentContexts,context)||item.context===context));
+  const summarize=list=>{
+    const done=list.filter(item=>item.done===true).length;
+    const cents=list.reduce((sum,item)=>sum+BigInt(Number.isSafeInteger(item.priceCents)&&item.priceCents>=0?item.priceCents:0),0n);
+    return {total:list.length,done,percent:list.length?Math.round(done/list.length*100):0,priceCents:cents<=BigInt(Number.MAX_SAFE_INTEGER)?Number(cents):null};
+  };
+  return {...summarize(rows),rows:rows.map(item=>({...item})),work:summarize(rows.filter(item=>item.context==='work')),personal:summarize(rows.filter(item=>item.context!=='work'))};
+}
+function developmentTrainingMoney(cents) { return cents===null?'—':(typeof budgetMoney==='function'?budgetMoney(cents):new Intl.NumberFormat('ru-RU',{maximumFractionDigits:2}).format(cents/100)+' ₽'); }
+function developmentRenderTraining() {
+  const body=document.getElementById('developmentTrainingRows');if(!body)return;
+  const period=document.getElementById('developmentTrainingMonthFilter').value;
+  const summary=developmentTrainingSummary(developmentTrainingItems(),developmentValidPeriod(period)?period:null);
+  document.getElementById('developmentTrainingSummary').textContent='Готово: '+summary.done+' из '+summary.total+' · '+summary.percent+'%'+(summary.total?' · Стоимость: '+developmentTrainingMoney(summary.priceCents):'');
+  document.getElementById('developmentTrainingEmpty').hidden=summary.total>0;
+  const focused=document.activeElement,version=developmentTrainingVersions.get(focused);
+  if(developmentTrainingSaving||body.contains(focused)&&focused.matches('[data-training-field]')&&version?.owner===state&&version.scope===developmentScope())return;
+  body.innerHTML=summary.rows.map(item=>{
+    let url='';try{url=developmentTrainingURL(item.url)}catch{}
+    return '<tr data-training-id="'+esc(item.id)+'"><td data-label="Название"><input type="text" maxlength="200" data-training-field="name" value="'+esc(item.name||'')+'" aria-label="Название: '+esc(item.name||'Запись')+'"></td><td data-label="Ссылка"><div class="development-training-link"><input type="url" maxlength="2048" data-training-field="url" value="'+esc(item.url||'')+'" placeholder="https://…" aria-label="Ссылка: '+esc(item.name||'Запись')+'">'+(url?'<a href="'+esc(url)+'" target="_blank" rel="noopener noreferrer" aria-label="Открыть ссылку: '+esc(item.name)+'">Открыть ↗</a>':'')+'</div></td><td data-label="Месяц"><input type="month" min="1900-01" max="9998-12" data-training-field="month" value="'+esc(item.month||'')+'" aria-label="Месяц: '+esc(item.name||'Запись')+'"></td><td data-label="Цена"><input type="text" inputmode="decimal" data-training-field="priceCents" value="'+esc(Number.isSafeInteger(item.priceCents)?String(item.priceCents/100):'')+'" aria-label="Цена в рублях: '+esc(item.name||'Запись')+'"></td><td data-label="Выбор"><select data-training-field="context" aria-label="Выбор: '+esc(item.name||'Запись')+'"><option value="work"'+(item.context==='work'?' selected':'')+'>По работе</option><option value="personal"'+(item.context!=='work'?' selected':'')+'>Личное</option></select></td><td data-label="Готовность"><input type="checkbox" data-training-field="done"'+(item.done===true?' checked':'')+' aria-label="Готовность: '+esc(item.name||'Запись')+'"></td><td data-label="Действия"><button class="btn ghost" type="button" data-training-delete aria-label="Удалить запись: '+esc(item.name||'Запись')+'">Удалить</button></td></tr>';
+  }).join('');
+  body.querySelectorAll('[data-training-field],[data-training-delete]').forEach(control=>{
+    const item=developmentTrainingItems().find(item=>item.id===control.closest('[data-training-id]').dataset.trainingId);
+    developmentTrainingVersions.set(control,{owner:state,scope:developmentScope(),id:item.id,field:control.dataset.trainingField,expected:control.dataset.trainingField?item[control.dataset.trainingField]:JSON.stringify(item)});
+  });
+}
+function developmentTrainingChanged(event) {
+  const input=event.target.closest('[data-training-field]');if(!input)return;
+  const version=developmentTrainingVersions.get(input),message=document.getElementById('developmentTrainingMessage');
+  try{
+    if(!version||version.owner!==state||version.scope!==developmentScope())throw new Error('Данные изменились. Открой запись заново.');
+    const item=developmentTrainingItems().find(item=>item.id===version.id);
+    if(!item||item[version.field]!==version.expected)throw new Error('Это поле уже изменилось. Обнови запись перед редактированием.');
+    const next=developmentTrainingValue(version.field,input.type==='checkbox'?input.checked:input.value);
+    item[version.field]=next;version.expected=next;
+    const deletion=input.closest('tr')?.querySelector('[data-training-delete]'),deleteVersion=developmentTrainingVersions.get(deletion);
+    if(deleteVersion)deleteVersion.expected=JSON.stringify(item);
+    if(version.field==='priceCents')input.value=String(next/100);else if(input.type!=='checkbox')input.value=next;
+    input.removeAttribute('aria-invalid');message.textContent='';save();developmentTrainingSaving=true;
+    try{developmentRefresh();}finally{developmentTrainingSaving=false;}
+  }catch(error){input.setAttribute('aria-invalid','true');message.textContent=error.message;}
+}
+function developmentTrainingDelete(button) {
+  const version=developmentTrainingVersions.get(button),message=document.getElementById('developmentTrainingMessage');
+  if(!version||version.owner!==state||version.scope!==developmentScope()){message.textContent='Данные изменились. Открой запись заново.';return;}
+  const rows=developmentTrainingItems(),index=rows.findIndex(item=>item.id===version.id);
+  if(index<0||JSON.stringify(rows[index])!==version.expected){message.textContent='Запись уже изменилась. Обнови её перед удалением.';return;}
+  const snapshot=JSON.parse(JSON.stringify(rows[index]));rows.splice(index,1);
+  if(typeof undoStack!=='undefined'){
+    undoStack.push({label:'Запись развития удалена',restore:()=>{
+      if(version.owner!==state||version.scope!==developmentScope())return {ok:false,message:'Аккаунт или данные изменились. Открой нужную копию для восстановления.'};
+      if(developmentTrainingItems().some(item=>item.id===snapshot.id))return {ok:false,message:'Запись уже восстановлена.'};
+      if(!Array.isArray(state.developmentItems))state.developmentItems=[];
+      state.developmentItems.splice(Math.min(index,state.developmentItems.length),0,JSON.parse(JSON.stringify(snapshot)));developmentRefresh();return {ok:true};
+    }});if(undoStack.length>20)undoStack.shift();if(typeof updateUndoBar==='function')updateUndoBar();
+  }else if(typeof deleteWithUndo==='function'){
+    // Isolated embedding may expose the shared deletion helper without its stack.
+    rows.splice(index,0,snapshot);deleteWithUndo(rows,index,developmentRefresh,'Запись развития удалена');return;
+  }
+  save();developmentRefresh();
+}
+function developmentOpenTraining() {
+  const form=document.getElementById('developmentTrainingForm');form.reset();
+  const filter=document.getElementById('developmentTrainingMonthFilter').value;
+  form.elements.month.value=developmentValidPeriod(filter)?filter:localPlannerDate().slice(0,7);form.elements.price.value='0';form.elements.context.value='personal';
+  developmentTrainingDraft={owner:state,scope:developmentScope()};document.getElementById('developmentTrainingError').textContent='';
+  document.getElementById('developmentTrainingDialog').showModal();form.elements.name.focus();
+}
+function developmentSaveTraining(event) {
+  event.preventDefault();const form=event.currentTarget,draft=developmentTrainingDraft,error=document.getElementById('developmentTrainingError');
+  try{
+    if(!draft||draft.owner!==state||draft.scope!==developmentScope())throw new Error('Данные изменились. Открой добавление заново.');
+    const item={id:crypto.randomUUID(),name:developmentTrainingValue('name',form.elements.name.value),url:developmentTrainingValue('url',form.elements.url.value),month:developmentTrainingValue('month',form.elements.month.value),priceCents:developmentTrainingValue('priceCents',form.elements.price.value),context:developmentTrainingValue('context',form.elements.context.value),done:form.elements.done.checked};
+    if(!Array.isArray(state.developmentItems))state.developmentItems=[];state.developmentItems.push(item);
+    save();document.getElementById('developmentTrainingDialog').close();developmentTrainingDraft=null;developmentRefresh();
+  }catch(problem){error.textContent=problem.message;}
+}
+function initDevelopmentTraining() {
+  const host=document.getElementById('development'),heading=host.querySelector('.development-heading');
+  const legacy=document.createElement('details');legacy.id='developmentLegacyDetails';legacy.className='card development-legacy';
+  const summary=document.createElement('summary');summary.textContent='Занятия, привычки и замеры';legacy.append(summary);heading.after(legacy);
+  const period=heading.querySelector('.cabinet-period');if(period)legacy.append(period);
+  const tabs=host.querySelector('.development-context-tabs');if(tabs){tabs.hidden=true;legacy.append(tabs);}
+  const filter=document.createElement('label');filter.className='development-legacy-filter';filter.innerHTML='Направление занятий<select id="developmentLegacyContext"><option value="all">Все занятия</option><option value="work">По работе</option><option value="personal">Личное</option></select>';legacy.append(filter,document.getElementById('developmentContextPanel'));
+  filter.querySelector('select').value=developmentContext;filter.querySelector('select').onchange=event=>developmentSetContext(event.target.value);
+  const main=document.createElement('article');main.id='developmentTraining';main.className='card development-training';
+  main.innerHTML='<div class="row-between"><div><h2>Обучение и развитие</h2><p id="developmentTrainingSummary" class="small"></p></div><button id="developmentTrainingAdd" class="btn" type="button">+ Добавить</button></div><div class="development-training-filters"><label>Месяц<input id="developmentTrainingMonthFilter" type="month" min="1900-01" max="9998-12" aria-label="Фильтр месяца развития"></label><button id="developmentTrainingShowAll" class="btn ghost" type="button">Все месяцы</button></div><div class="development-training-scroll"><table class="development-training-table"><thead><tr><th>Название</th><th>Ссылка</th><th>Месяц</th><th>Цена, ₽</th><th>Выбор</th><th>Готовность</th><th data-print-empty>Действия</th></tr></thead><tbody id="developmentTrainingRows"></tbody></table></div><p id="developmentTrainingEmpty" class="small">Добавь курс, книгу или другой план развития.</p><p id="developmentTrainingMessage" class="small" role="status" aria-live="polite"></p>';
+  legacy.before(main);
+  const dialog=document.createElement('dialog');dialog.id='developmentTrainingDialog';dialog.className='week-dialog';dialog.innerHTML='<form id="developmentTrainingForm"><div class="row-between"><h2>Добавить развитие</h2><button class="btn ghost" type="button" data-training-close aria-label="Закрыть">×</button></div><div class="development-form"><label>Название<input name="name" maxlength="200" required></label><label>Ссылка<input name="url" type="url" maxlength="2048" placeholder="https://…"></label><label>Месяц<input name="month" type="month" min="1900-01" max="9998-12" required></label><label>Цена, ₽<input name="price" type="text" inputmode="decimal" value="0"></label><label>Выбор<select name="context"><option value="work">По работе</option><option value="personal">Личное</option></select></label><label class="development-training-done"><input name="done" type="checkbox">Готово</label></div><p id="developmentTrainingError" class="small" role="status" aria-live="polite"></p><div class="week-transfer-actions"><button class="btn ghost" type="button" data-training-close>Отмена</button><button class="btn" type="submit">Добавить</button></div></form>';
+  host.append(dialog);document.getElementById('developmentTrainingAdd').onclick=developmentOpenTraining;document.getElementById('developmentTrainingForm').onsubmit=developmentSaveTraining;
+  dialog.querySelectorAll('[data-training-close]').forEach(button=>button.onclick=()=>dialog.close());dialog.addEventListener('close',()=>{developmentTrainingDraft=null});
+  document.getElementById('developmentTrainingRows').onchange=developmentTrainingChanged;
+  document.getElementById('developmentTrainingRows').onclick=event=>{const button=event.target.closest('[data-training-delete]');if(button)developmentTrainingDelete(button);};
+  document.getElementById('developmentTrainingRows').addEventListener('focusout',()=>setTimeout(()=>developmentRenderTraining(),0));
+  document.getElementById('developmentTrainingMonthFilter').onchange=developmentRenderTraining;document.getElementById('developmentTrainingShowAll').onclick=()=>{document.getElementById('developmentTrainingMonthFilter').value='';developmentRenderTraining();};
+  document.addEventListener('planner:scope-change',()=>{developmentTrainingDraft=null;document.getElementById('developmentTrainingMonthFilter').value='';if(dialog.open)dialog.close();developmentRenderTraining();});
+  heading.querySelector('.small').textContent='Мои курсы, книги и планы развития';
+}
 
 function developmentValidPeriod(period) {
   return typeof period === 'string' && /^(?:19\d{2}|[2-9]\d{3})-(?:0[1-9]|1[0-2])$/.test(period) && period < '9999-01';
@@ -75,7 +201,7 @@ function developmentAddMeasurement() {
 }
 function getDevelopmentSummary(period, context) {
   const key = developmentValidPeriod(period) ? period : localPlannerDate().slice(0,7);
-  return {...developmentStats(state.monthlyPlans?.[key],key,context), measurements:developmentMeasurementStats(context==='work'?{}:state.body)};
+  return {...developmentStats(state.monthlyPlans?.[key],key,context), measurements:developmentMeasurementStats(context==='work'?{}:state.body),training:developmentTrainingSummary(developmentTrainingItems(),key,context)};
 }
 function developmentRows(period=developmentPeriod) {
   if (!state.monthlyPlans || typeof state.monthlyPlans !== 'object' || Array.isArray(state.monthlyPlans)) state.monthlyPlans = {};
@@ -103,7 +229,7 @@ function developmentSetPeriod(period) {
   renderDevelopment();
 }
 function developmentSetContext(context, focus=false) {
-  if(!Object.hasOwn(developmentContexts,context))return;
+  if(context!=='all'&&!Object.hasOwn(developmentContexts,context))return;
   developmentContext=context;
   renderDevelopment();
   if(focus)document.getElementById(context==='work'?'developmentWorkTab':'developmentPersonalTab')?.focus();
@@ -128,7 +254,7 @@ function developmentOpenEditor(index=null) {
   document.getElementById('developmentPlanTitle').textContent=row?'Изменить занятие':'Новое занятие';
   form.elements.name.value=row?.name||'';
   form.elements.area.value=Object.hasOwn(developmentAreas,row?.area)?row.area:'general';
-  form.elements.context.value=row?developmentPlanContext(row):developmentContext;
+  form.elements.context.value=row?developmentPlanContext(row):developmentContext==='work'?'work':'personal';
   form.elements.goal.max=developmentDays(developmentPeriod);
   form.elements.goal.value=row?.goal||'';
   form.elements.notes.value=row?.notes||'';
@@ -182,7 +308,8 @@ function renderDevelopment() {
     const tab=document.getElementById(id);tab.setAttribute('aria-selected',String(context===developmentContext));tab.tabIndex=context===developmentContext?0:-1;
   }
   document.getElementById('developmentContextPanel').setAttribute('aria-labelledby',developmentContext==='work'?'developmentWorkTab':'developmentPersonalTab');
-  document.getElementById('developmentBodyHost').hidden=developmentContext!=='personal';
+  document.getElementById('developmentBodyHost').hidden=developmentContext==='work';
+  const legacyContext=document.getElementById('developmentLegacyContext');if(legacyContext)legacyContext.value=developmentContext;
   const today=localPlannerDate();
   if (!developmentDate.startsWith(developmentPeriod+'-')) developmentDate=developmentPeriod===today.slice(0,7)?today:developmentPeriod+'-01';
   document.getElementById('developmentMonth').value=developmentPeriod;
@@ -221,6 +348,7 @@ function renderDevelopment() {
   const allMeasurements=document.getElementById('developmentMeasurementsAll');
   allMeasurements.textContent=developmentShowAllMeasurements?'Текущий месяц и заполненная история':'Показать все контрольные точки';
   allMeasurements.setAttribute('aria-pressed',String(developmentShowAllMeasurements));
+  developmentRenderTraining();
 }
 function initDevelopment() {
   const host=document.getElementById('development');
@@ -281,7 +409,8 @@ function initDevelopment() {
   document.getElementById('developmentPlanList').onchange=event=>{
     if(event.target.matches('[data-dev-check]'))developmentToggle(Number(event.target.dataset.devCheck),Number(developmentDate.slice(-2)),event.target.checked);
   };
+  initDevelopmentTraining();
   developmentSetPeriod(localPlannerDate().slice(0,7));
 }
 
-if (typeof module !== 'undefined' && module.exports) module.exports={developmentValidPeriod,developmentDays,developmentPlanView,developmentPlanContext,developmentStats,developmentMeasurementStats,developmentShiftMonth};
+if (typeof module !== 'undefined' && module.exports) module.exports={developmentValidPeriod,developmentDays,developmentPlanView,developmentPlanContext,developmentStats,developmentMeasurementStats,developmentShiftMonth,developmentTrainingURL,developmentTrainingPrice,developmentTrainingValue,developmentTrainingSummary};

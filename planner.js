@@ -1,4 +1,4 @@
-/* Magic Planner build: 29 */
+/* Magic Planner build: 30 */
 const KEY='yuliaPlannerV3';
 const OLDKEY='yuliaPlannerV2';
 const days=['Понедельник','Вторник','Среда','Четверг','Пятница','Суббота','Воскресенье'];
@@ -1338,7 +1338,7 @@ window.MagicPlannerBridge = {
   normalize:(incoming)=>deepMerge(defaults,incoming),
   setState:(incoming,options={})=>{
     undoStack.length=0;updateUndoBar();
-    state=deepMerge(defaults,incoming||{});
+    state=deepMerge(defaults,clone(incoming||{}));
     if(options.persist!==false)window.MagicPlannerPersistence?.persist(state,false);
     applyingIncomingState=true;
     try{renderAll()}finally{applyingIncomingState=false;}

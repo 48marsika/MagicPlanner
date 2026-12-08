@@ -1,9 +1,9 @@
-/* Magic Planner build: 29 */
+/* Magic Planner build: 30 */
 :root { --content-width:1280px }
 body:is([data-theme=graphite],[data-theme=dark]) { --danger:#ffb4b4 }
 body .app { padding-top:16px }
 body .view { min-width:0 }
-body .hero { display:none }
+body:not([data-view="overview"]) .hero { display:none }
 body .planner-masthead { min-height:54px;margin-bottom:24px;padding-bottom:14px }
 body .planner-masthead .cloud-status { max-width:32ch;font-size:12px;white-space:normal;line-height:1.35 }
 body .planner-masthead .planner-toolbar { flex-wrap:wrap;justify-content:flex-end;gap:6px }

@@ -7,6 +7,13 @@ function tableFixture(){
   const data=config(),block=Core.make('table',{title:'Расходы'});data.blocks.push(block);Core.attach(data,'one',block.id);
   return {data,block,table:block.table};
 }
+test('development widget reflects the shared training table readiness without copying its records',()=>{
+  const rows=[{id:'course',name:'Курс по работе',done:true},{id:'book',name:'Книга',done:false}],before=copy(rows);
+  const summary=Core.summary({},'development',{development:{training:{total:2,done:1,rows}}});
+  assert.deepEqual(summary.stats,[['Готово','1 из 2']]);
+  assert.deepEqual(summary.rows.map(row=>[row.label,row.percent]),[['Курс по работе',100],['Книга',0]]);
+  assert.deepEqual(rows,before);
+});
 test('one shared registry record can be attached twice, detached locally and restored with all references',()=>{
   const data=config(),note=Core.make('note',{title:'Общее',body:'Одна запись'});data.blocks.push(note);
   Core.attach(data,'one',note.id);Core.attach(data,'two',note.id);Core.attach(data,'one',note.id);
