@@ -1,0 +1,329 @@
+/* Magic Planner build: 26 */
+(function (root) {
+  'use strict';
+  const VERSION=5, PREFIX='magic-planner:v5:', LOCAL='local';
+  const copy=value=>JSON.parse(JSON.stringify(value));
+  const plain=value=>!!value&&typeof value==='object'&&!Array.isArray(value)&&Object.getPrototypeOf(value)===Object.prototype;
+  function canonical(value){
+    if(Array.isArray(value))return '['+value.map(canonical).join(',')+']';
+    if(plain(value))return '{'+Object.keys(value).sort().map(key=>JSON.stringify(key)+':'+canonical(value[key])).join(',')+'}';
+    return JSON.stringify(value);
+  }
+  const equal=(a,b)=>canonical(a)===canonical(b);
+  function validateState(value,template){
+    if(!plain(value)||!plain(value.settings)||!plain(value.week))throw new Error('В файле нет структуры планера (настроек и недели).');
+    let count=0;
+    function walk(node,path,depth){
+      if(++count>250000||depth>45)throw new Error('Структура файла слишком большая.');
+      if(node===null)return;
+      if(typeof node==='number'&&!Number.isFinite(node))throw new Error('Некорректное число: '+path);
+      if(typeof node==='string'&&node.length>12000000)throw new Error('Слишком большое поле: '+path);
+      if(typeof node!=='object'&&!['string','number','boolean'].includes(typeof node))throw new Error('Некорректное поле: '+path);
+      if(typeof node==='object'){
+        if(!Array.isArray(node)&&!plain(node))throw new Error('Некорректный объект: '+path);
+        for(const [key,item]of Object.entries(node)){
+          if(['__proto__','prototype','constructor'].includes(key))throw new Error('Недопустимое поле в файле.');
+          walk(item,path+'.'+key,depth+1);
+        }
+      }
+    }
+    walk(value,'планер',0);
+    function check(node,expected,path){
+      if(expected===null)return;
+      if(Array.isArray(expected)){
+        if(!Array.isArray(node)||node.some(item=>!plain(item)))throw new Error('Ожидался список записей: '+path);
+        if(expected.length&&plain(expected[0]))node.forEach(item=>check(item,expected[0],path+'[]'));
+      }else if(plain(expected)){
+        if(!plain(node))throw new Error('Ожидался раздел: '+path);
+        for(const key of Object.keys(expected))if(key in node)check(node[key],expected[key],path+'.'+key);
+      }else if(typeof node!==typeof expected)throw new Error('Некорректный тип поля: '+path);
+    }
+    check(value,template,'планер');
+    for(const tasks of Object.values(value.week)){
+      if(!Array.isArray(tasks)||tasks.some(t=>!plain(t)||typeof t.text!=='string'||typeof t.done!=='boolean'))throw new Error('Некорректные задачи недели.');
+    }
+    const objectLists=['yearGoals','habits','inbox','recurringTasks','scheduledWeekTasks','weekHistory','molvaCards','lipchankaCards','peresvetCards','utilityObjects','houseplants','monthEvents'];
+    for(const key of objectLists)if(value[key]!=null&&(!Array.isArray(value[key])||value[key].some(item=>!plain(item))))throw new Error('Некорректный список: '+key);
+    for(const key of ['yearGoals','inbox','molvaCards','lipchankaCards','peresvetCards'])if(Array.isArray(value[key])&&value[key].some(item=>item.text!=null&&typeof item.text!=='string'))throw new Error('Некорректный текст: '+key);
+    for(const goal of value.yearGoals||[])if(typeof goal.text!=='string')throw new Error('У цели нет названия.');
+    for(const habit of value.habits||[])if(typeof habit.name!=='string'||!plain(habit.checks))throw new Error('Некорректная привычка.');
+    for(const rule of value.recurringTasks||[])if(typeof rule.id!=='string'||typeof rule.text!=='string'||!Array.isArray(rule.days)||rule.days.some(day=>typeof day!=='string'))throw new Error('Некорректное правило повторения.');
+    for(const event of value.monthEvents||[])if(typeof event.id!=='string'||typeof event.title!=='string'||!/^\d{4}-\d{2}-\d{2}$/.test(event.date)||event.note!=null&&typeof event.note!=='string')throw new Error('Некорректная важная дата.');
+    if(value.monthPriorities!=null){
+      if(!plain(value.monthPriorities))throw new Error('Некорректные приоритеты месяца.');
+      for(const [period,items]of Object.entries(value.monthPriorities)){
+        if(!/^\d{4}-\d{2}$/.test(period)||!Array.isArray(items)||items.length>4)throw new Error('Ожидалось до четырёх приоритетов месяца.');
+        for(const item of items)if(!plain(item)||typeof item.id!=='string'||typeof item.title!=='string'||item.image!=null&&(typeof item.image!=='string'||item.image.length>1400000||item.image&&!/^data:image\/(?:jpeg|png|webp);base64,[A-Za-z0-9+/=]+$/.test(item.image)))throw new Error('Некорректная картинка приоритета.');
+      }
+    }
+    return copy(value);
+  }
+  function parseBackup(text,template){
+    if(typeof text!=='string'||text.length>24000000)throw new Error('Файл слишком большой (максимум 24 МБ).');
+    let data;try{data=JSON.parse(text)}catch(error){throw new Error('Файл не является корректным JSON.');}
+    if(plain(data)&&data.format==='magic-planner-backup'){
+      if(!Number.isInteger(data.schemaVersion)||data.schemaVersion<3||data.schemaVersion>VERSION)throw new Error('Эта версия резервной копии не поддерживается.');
+      return validateState(data.state,template);
+    }
+    return validateState(data,template);
+  }
+  function summary(state){
+    const tasks=Object.values(state.week||{}).flat().filter(t=>t&&String(t.text||'').trim()).length;
+    return tasks+' задач недели, '+(state.yearGoals||[]).length+' целей, '+(state.habits||[]).length+' привычек';
+  }
+  function decision(record,remote,token){
+    if(remote&&equal(record.state,remote))return 'same';
+    if(record.dirty){
+      if(record.baseToken===token||(!remote&&record.baseToken===null))return 'write';
+      return 'conflict';
+    }
+    return remote?'remote':(record.baseToken===null?'write':'conflict');
+  }
+  function makeRecord(scope,state,options={}){
+    return {format:'magic-planner-state',schemaVersion:VERSION,scope,revision:0,dirty:false,baseToken:null,updatedAt:new Date().toISOString(),state:copy(state),...options};
+  }
+  const core={VERSION,copy,plain,canonical,equal,validateState,parseBackup,summary,decision,makeRecord};
+  if(typeof module!=='undefined'&&module.exports)module.exports=core;
+  root.PlannerPersistenceCore=core;
+  if(typeof document==='undefined')return;
+
+  let template,bridge,record,remoteCandidate=null,initialized=false,dbPromise,queue=Promise.resolve(),ready=Promise.resolve(),lastCheckpoint=0,localWriteError=false;
+  let memoryRecords=new Map(),storageConflict=false;
+  let scope=LOCAL;
+  try{scope=localStorage.getItem(PREFIX+'active')||LOCAL}catch(error){}
+  function status(kind,text){
+    const el=document.getElementById('cloudStatus');if(el){el.dataset.state=kind;el.textContent=text;}
+    const info=document.getElementById('persistenceInfo');if(info)info.textContent=text;
+  }
+  function key(value=scope){return PREFIX+'state:'+value}
+  function read(value){try{const raw=localStorage.getItem(key(value));if(raw){const parsed=JSON.parse(raw);if(parsed.format==='magic-planner-state'&&parsed.scope===value)return parsed;}}catch(error){}return memoryRecords.get(value)||null;}
+  function openDb(){
+    if(dbPromise)return dbPromise;
+    dbPromise=new Promise((resolve,reject)=>{
+      if(!root.indexedDB){reject(new Error('IndexedDB недоступна'));return;}
+      const request=indexedDB.open('magic-planner-recovery-v5',1);
+      request.onupgradeneeded=()=>{const db=request.result;db.createObjectStore('records',{keyPath:'scope'});const history=db.createObjectStore('history',{keyPath:'id'});history.createIndex('scope','scope');};
+      request.onsuccess=()=>resolve(request.result);request.onerror=()=>reject(request.error);request.onblocked=()=>reject(new Error('Закрой другую вкладку планера и повтори.'));
+    });return dbPromise;
+  }
+  async function dbRecord(candidate){
+    const db=await openDb();return new Promise((resolve,reject)=>{
+      const tx=db.transaction('records','readwrite'),store=tx.objectStore('records'),request=store.get(candidate.scope);
+      request.onsuccess=()=>{if(!request.result||request.result.revision<=candidate.revision)store.put(candidate);};
+      tx.oncomplete=()=>resolve(true);tx.onerror=tx.onabort=()=>reject(tx.error||new Error('Не удалось сохранить копию.'));
+    });
+  }
+  async function dbRead(value){const db=await openDb();return new Promise((resolve,reject)=>{const req=db.transaction('records').objectStore('records').get(value);req.onsuccess=()=>resolve(req.result||null);req.onerror=()=>reject(req.error);});}
+  function writeRecord(candidate=record){
+    memoryRecords.set(candidate.scope,copy(candidate));let ok=false;
+    try{
+      const existing=read(candidate.scope);
+      if(existing&&existing.revision>candidate.revision)throw new Error('В другой вкладке есть более новая копия.');
+      localStorage.setItem(key(candidate.scope),JSON.stringify(candidate));ok=true;localWriteError=false;
+    }catch(error){localWriteError=true;status('error','Не удалось сохранить в браузере. Создаю запасную копию…');}
+    const draft=copy(candidate);
+    queue=queue.catch(()=>{}).then(()=>dbRecord(draft)).then(()=>{
+      if(!ok&&scope===draft.scope){localWriteError=false;status('offline','Сохранено в запасной памяти устройства');}
+      return true;
+    }).catch(()=>{if(!ok&&scope===draft.scope){localWriteError=true;showStorageError();}return ok;});
+    return ok;
+  }
+  function showStorageError(){
+    status('error','Не удалось сохранить на устройстве — скачай копию');
+    const alert=document.getElementById('persistenceAlert');if(alert){alert.hidden=false;alert.textContent='Память браузера недоступна или заполнена. Последние изменения пока в открытой вкладке. Скачай резервную копию перед закрытием.';}
+  }
+  function load(defaults,migrate){
+    template=defaults;
+    const cached=read(scope);
+    if(cached){try{validateState(cached.state,defaults);record=cached;return copy(cached.state)}catch(error){scope=LOCAL;}}
+    let legacy=null;
+    try{const raw=localStorage.getItem('yuliaPlannerV3');if(raw)legacy=validateState(JSON.parse(raw),defaults);else{const old=localStorage.getItem('yuliaPlannerV2');if(old)legacy=validateState(migrate(JSON.parse(old)),defaults);}}catch(error){status('error','Старая копия сохранена отдельно; проверь восстановление.');}
+    record=makeRecord(scope,legacy||defaults,{dirty:!!legacy,legacyUnassigned:!!legacy});writeRecord();
+    return copy(record.state);
+  }
+  function persist(state,notify=true){
+    if(!record)return false;
+    // A second tab must not silently overwrite a state it has not observed.
+    const latest=read(scope);
+    if(storageConflict||latest&&latest.revision>=record.revision&&!equal(latest.state,record.state)){
+      storageConflict=true;remoteCandidate={state:latest.state,token:latest.baseToken,localRecord:latest};
+      record={...record,state:copy(state),dirty:true,updatedAt:new Date().toISOString()};
+      checkpoint('Несогласованные изменения вкладки',state).catch(showStorageError);
+      record.conflict={token:latest.baseToken,receivedAt:new Date().toISOString(),localTab:true};
+      status('error','Есть изменения в другой вкладке. Выбери версию в настройках.');
+      showConflict();return false;
+    }
+    record={...record,state:copy(state),revision:record.revision+1,dirty:true,updatedAt:new Date().toISOString()};
+    const ok=writeRecord();
+    if(Date.now()-lastCheckpoint>15*60000){lastCheckpoint=Date.now();checkpoint('Автокопия').catch(()=>{});}
+    if(notify)root.MagicPlannerCloud?.queueSave();
+    refreshInfo();return ok;
+  }
+  async function checkpoint(label,state=record.state,value=scope){
+    const item={id:value+':'+Date.now()+':'+Math.random().toString(36).slice(2),scope:value,date:new Date().toISOString(),label,state:copy(state)};
+    try{
+      const db=await openDb();await new Promise((resolve,reject)=>{
+        const tx=db.transaction('history','readwrite'),store=tx.objectStore('history');store.put(item);
+        const req=store.index('scope').getAll(value);req.onsuccess=()=>{req.result.sort((a,b)=>b.date.localeCompare(a.date)).slice(20).forEach(entry=>store.delete(entry.id));};
+        tx.oncomplete=resolve;tx.onerror=tx.onabort=()=>reject(tx.error);
+      });return item;
+    }catch(error){
+      try{const history=JSON.parse(localStorage.getItem(PREFIX+'history:'+value)||'[]');history.unshift(item);localStorage.setItem(PREFIX+'history:'+value,JSON.stringify(history.slice(0,3)));return item;}catch(inner){throw new Error('Не удалось создать защитную копию. Сначала скачай текущие данные.');}
+    }
+  }
+  async function history(value=scope){
+    let items=[];try{const db=await openDb();items=await new Promise((resolve,reject)=>{const req=db.transaction('history').objectStore('history').index('scope').getAll(value);req.onsuccess=()=>resolve(req.result);req.onerror=()=>reject(req.error);});}catch(error){}
+    try{items.push(...JSON.parse(localStorage.getItem(PREFIX+'history:'+value)||'[]'))}catch(error){}
+    return items.sort((a,b)=>b.date.localeCompare(a.date));
+  }
+  function download(state=bridge.getState(),label='planner-backup'){
+    const body={format:'magic-planner-backup',schemaVersion:VERSION,createdAt:new Date().toISOString(),state:copy(state)};
+    const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([JSON.stringify(body,null,2)],{type:'application/json'}));a.download=label+'-'+new Date().toISOString().replace(/[:.]/g,'-')+'.json';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),1000);
+  }
+  function replace(next,{token=record.baseToken,dirty=false}={}){
+    validateState(next,template);
+    const previous=record,previousState=bridge.getState();
+    try{
+      bridge.setState(next,{persist:false});
+      record={...record,state:copy(bridge.getState()),revision:record.revision+1,baseToken:token,dirty,conflict:null,updatedAt:new Date().toISOString()};
+    }catch(error){record=previous;bridge.setState(previousState,{persist:false});throw new Error('Копия не подошла к планеру. Текущие данные сохранены.');}
+    writeRecord();refreshInfo();
+  }
+  async function switchAccount(uid){
+    const next=uid?'account:'+uid:LOCAL;if(next===scope)return;
+    const previousScope=scope,prior=record,cached=read(next);
+    // Authentication can change in another tab while a local editor is open.
+    // Close drafts before replacing state; renderers then fill live fields from the new account.
+    document.querySelectorAll('dialog[open]').forEach(dialog=>dialog.close());
+    document.querySelectorAll('form').forEach(form=>{if(form.id!=='authForm')form.reset();});
+    const historyList=document.getElementById('plannerHistoryList');if(historyList){historyList.replaceChildren();historyList.hidden=true;}
+    reportCloudLimit(0);
+    scope=next;remoteCandidate=null;storageConflict=false;
+    try{localStorage.setItem(PREFIX+'active',scope)}catch(error){}
+    if(cached){record=cached;bridge.setState(cached.state,{persist:false});}
+    else{
+      const adopt=!!uid&&prior.scope===LOCAL&&prior.legacyUnassigned;
+      record=makeRecord(scope,adopt?prior.state:template,{dirty:adopt,legacyUnassigned:false});writeRecord();bridge.setState(record.state,{persist:false});
+      if(adopt){prior.legacyUnassigned=false;writeRecord(prior);}
+    }
+    document.dispatchEvent(new CustomEvent('planner:scope-change',{bubbles:true,detail:{previousScope,scope}}));
+    await recoverLatest();refreshInfo();
+  }
+  async function recoverLatest(){
+    const observed=scope;
+    try{const recovered=await dbRead(observed);if(scope===observed&&recovered&&recovered.revision>record.revision){validateState(recovered.state,template);record=recovered;writeRecord();bridge?.setState(record.state,{persist:false});status('offline','Восстановлены последние изменения на устройстве');}}catch(error){}
+  }
+  async function receive(remote,token){
+    if(remote)validateState(remote,template);
+    const observed=scope,action=decision(record,remote,token);
+    if(action==='same'){record={...record,dirty:false,baseToken:token,conflict:null};remoteCandidate=null;writeRecord();refreshInfo();return action;}
+    if(action==='remote'){
+      await checkpoint('Перед обновлением из облака');if(observed!==scope)return 'obsolete';replace(remote,{token});return action;
+    }
+    if(action==='conflict'){
+      remoteCandidate={state:remote||copy(template),token};
+      record.conflict={token,receivedAt:new Date().toISOString()};writeRecord();
+      checkpoint('Версия облака при конфликте',remoteCandidate.state).catch(()=>{});
+      status('error','Версии различаются — выбери, какую сохранить');showConflict();return action;
+    }
+    if(action==='write'&&!record.dirty){record={...record,dirty:true};writeRecord();}
+    return action;
+  }
+  function acknowledge(snapshot,token,revision){
+    if(record.revision===revision&&equal(record.state,snapshot))record={...record,dirty:false,baseToken:token,conflict:null};
+    else record={...record,baseToken:token};
+    writeRecord();refreshInfo();
+  }
+  async function resolveConflict(useLocal){
+    if(!remoteCandidate)return;
+    const candidate=remoteCandidate,observed=scope;
+    try{
+      await checkpoint('Перед выбором версии',bridge.getState(),observed);
+      if(observed!==scope)throw new Error('Аккаунт изменился. Открой восстановление заново.');
+      await checkpoint('Другая версия',candidate.state,observed);
+      if(observed!==scope)throw new Error('Аккаунт изменился. Открой восстановление заново.');
+      if(storageConflict){
+        const latest=read(scope);record={...record,revision:Math.max(record.revision,latest?.revision||0)};
+        if(useLocal){storageConflict=false;replace(bridge.getState(),{token:latest?.baseToken||null,dirty:true});}
+        else{storageConflict=false;record={...candidate.localRecord};bridge.setState(record.state,{persist:false});writeRecord();}
+      }else if(useLocal)replace(bridge.getState(),{token:candidate.token,dirty:true});
+      else replace(candidate.state,{token:candidate.token});
+      remoteCandidate=null;document.getElementById('plannerConflictDialog')?.close();
+      root.MagicPlannerCloud?.queueSave();
+    }catch(error){document.getElementById('plannerConflictMessage').textContent=error.message;}
+  }
+  function showConflict(){
+    if(!initialized||!remoteCandidate)return;
+    const dialog=document.getElementById('plannerConflictDialog');
+    document.getElementById('plannerConflictMessage').textContent='Локально: '+summary(bridge.getState())+'. Другая версия: '+summary(remoteCandidate.state)+'. Обе версии сохранятся в истории перед выбором.';
+    if(!dialog.open)dialog.showModal();
+  }
+  async function importText(text){
+    const observed=scope,parsed=parseBackup(text,template),next=bridge.normalize(parsed);
+    // Render validation is pure: do not touch the live state before approval and backup.
+    validateState(next,template);
+    if(!confirm('Заменить текущий планер данными из копии?\n\n'+summary(next)+'\n\nТекущая версия останется в истории восстановления.'))return false;
+    await checkpoint('Перед импортом',bridge.getState(),observed);
+    if(observed!==scope)throw new Error('Аккаунт изменился. Открой импорт заново.');
+    replace(next,{dirty:true});root.MagicPlannerCloud?.queueSave();return true;
+  }
+  async function reset(){
+    const observed=scope;
+    if(!confirm('Очистить текущий планер? Перед очисткой сохранится версия для восстановления.'))return;
+    try{await checkpoint('Перед очисткой',bridge.getState(),observed);if(observed!==scope)throw new Error('Аккаунт изменился. Открой очистку заново.');replace(copy(template),{dirty:true});root.MagicPlannerCloud?.queueSave();}catch(error){alert(error.message);}
+  }
+  function refreshInfo(){
+    const info=document.getElementById('persistenceDetails');
+    if(info&&record)info.textContent=(scope===LOCAL?'Локальная копия':'Копия аккаунта на этом устройстве')+' · '+(record.dirty?'ожидает синхронизации':'сохранена')+' · '+new Date(record.updatedAt).toLocaleString('ru-RU');
+    const conflict=document.getElementById('showPlannerConflict');if(conflict)conflict.hidden=!remoteCandidate;
+  }
+  function reportCloudLimit(bytes){
+    let alert=document.getElementById('plannerCloudLimit');
+    if(!alert){alert=document.createElement('p');alert.id='plannerCloudLimit';alert.setAttribute('role','alert');document.getElementById('plannerRecovery')?.append(alert);}
+    alert.hidden=!bytes;
+    if(bytes)alert.textContent='Копия планера стала слишком большой для облака ('+Math.ceil(bytes/1024)+' КБ). Все изменения остаются на устройстве. Скачай резервную копию; уменьши или убери часть загруженных изображений, чтобы возобновить синхронизацию.';
+  }
+  function buildUI(){
+    const panel=document.createElement('section');panel.className='setting';panel.id='plannerRecovery';
+    panel.innerHTML='<h3>Сохранение и восстановление</h3><p id="persistenceInfo" role="status">Планер доступен локально</p><p id="persistenceDetails" class="small"></p><p id="persistenceAlert" role="alert" hidden></p><div class="helper-edit-actions"><button class="btn secondary" type="button" id="downloadPlannerRecovery">Скачать копию</button><button class="btn secondary" type="button" id="plannerHistoryButton">История версий</button><button class="btn secondary" type="button" id="showPlannerConflict" hidden>Выбрать версию</button><button class="btn ghost" type="button" id="openPlannerLogin">Облачный аккаунт</button></div><div id="plannerHistoryList" hidden></div>';
+    (document.querySelector('#settings .settings-grid')||document.getElementById('settings')||document.body).appendChild(panel);
+    document.getElementById('downloadPlannerRecovery').onclick=()=>download();
+    document.getElementById('openPlannerLogin').onclick=()=>document.getElementById('authOverlay')?.classList.remove('hidden');
+    document.getElementById('showPlannerConflict').onclick=showConflict;
+    document.getElementById('plannerHistoryButton').onclick=async()=>{
+      const observed=scope,list=document.getElementById('plannerHistoryList');list.hidden=false;list.replaceChildren();const entries=await history(observed);if(observed!==scope)return;
+      if(!entries.length){list.textContent='История появится после изменений и защитных копий.';return;}
+      entries.forEach(entry=>{
+        const row=document.createElement('div');row.className='recurring-row';
+        const label=document.createElement('span');label.textContent=new Date(entry.date).toLocaleString('ru-RU')+' · '+entry.label;
+        const button=document.createElement('button');button.type='button';button.className='btn secondary';button.textContent='Восстановить';
+        button.onclick=async()=>{
+          const observed=scope;
+          if(entry.scope!==observed){alert('Аккаунт изменился. Открой историю заново.');return;}
+          if(!confirm('Восстановить эту версию?\n'+summary(entry.state)))return;
+          try{await checkpoint('Перед восстановлением',bridge.getState(),observed);if(observed!==scope)throw new Error('Аккаунт изменился. Открой восстановление заново.');replace(bridge.normalize(validateState(entry.state,template)),{dirty:true});root.MagicPlannerCloud?.queueSave();toast('Версия восстановлена');}
+          catch(error){alert(error.message);}
+        };row.append(label,button);list.append(row);
+      });
+    };
+    const dialog=document.createElement('dialog');dialog.id='plannerConflictDialog';dialog.className='week-dialog';dialog.innerHTML='<h2>Выбери версию планера</h2><p id="plannerConflictMessage"></p><div class="week-transfer-actions"><button type="button" class="btn" id="keepLocalPlanner">Сохранить мою версию</button><button type="button" class="btn secondary" id="takeRemotePlanner">Принять другую версию</button><button type="button" class="btn ghost" id="laterPlannerConflict">Решить позже</button></div>';
+    document.body.append(dialog);document.getElementById('keepLocalPlanner').onclick=()=>resolveConflict(true);document.getElementById('takeRemotePlanner').onclick=()=>resolveConflict(false);document.getElementById('laterPlannerConflict').onclick=()=>dialog.close();
+    const overlay=document.getElementById('authOverlay');
+    if(overlay){overlay.classList.add('hidden');const button=document.createElement('button');button.type='button';button.className='btn secondary';button.textContent='Работать локально';button.onclick=()=>overlay.classList.add('hidden');overlay.querySelector('.auth-card')?.append(button);}
+    const cloudStatus=document.getElementById('cloudStatus');if(cloudStatus){cloudStatus.tabIndex=0;cloudStatus.setAttribute('role','button');cloudStatus.setAttribute('aria-label','Статус синхронизации и аккаунт');}
+  }
+  function init(){
+    if(initialized)return ready;initialized=true;bridge=root.MagicPlannerBridge;buildUI();
+    ready=recoverLatest().then(()=>{refreshInfo();showConflict();});
+    root.addEventListener('storage',event=>{
+      if(event.key!==key()||!event.newValue)return;
+      try{const next=JSON.parse(event.newValue);if(next.revision<record.revision||equal(next.state,record.state))return;
+        if(record.dirty){storageConflict=true;remoteCandidate={state:next.state,token:next.baseToken,localRecord:next};showConflict();}
+        else{record=next;bridge.setState(next.state,{persist:false});refreshInfo();}
+      }catch(error){}
+    });
+    return ready;
+  }
+  root.MagicPlannerPersistence={load,persist,init,get ready(){return ready},getRecord:()=>copy(record),getScope:()=>scope,hasConflict:()=>!!remoteCandidate||storageConflict,hasLocalWriteError:()=>localWriteError,checkpoint,history,download,importText,reset,switchAccount,receive,acknowledge,status,reportCloudLimit,whenStored:()=>queue};
+  root.initPlannerPersistence=init;
+})(typeof globalThis!=='undefined'?globalThis:this);
