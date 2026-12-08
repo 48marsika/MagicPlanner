@@ -1,4 +1,4 @@
-/* Magic Planner build: 25 */
+/* Magic Planner build: 26 */
 /* Dashboard and the shared monthly plans table. */
 let cabinetPeriod;
 let cabinetDate;
@@ -61,17 +61,18 @@ function cabinetSavings(period) {
 
 function renderCabinetMetrics(finance, savings) {
   const previous = financeMonthData(shiftMandatoryMonth(cabinetPeriod, -1));
+  const completed = cabinetPeriod < localPlannerDate().slice(0,7);
   const balance = finance.income - finance.expense;
   const metrics = [
     {label:'Доходы', icon:'↓', value:finance.hasIncome ? finance.income : null,
-      change:finance.hasIncome && previous.hasIncome ? finance.income - previous.income : null, target:'salary'},
+      change:completed && finance.hasIncome && previous.hasIncome ? finance.income - previous.income : null, target:'salary'},
     {label:'Расходы', icon:'↑', value:finance.expense,
-      change:finance.hasExpenses && previous.hasExpenses ? finance.expense - previous.expense : null, target:'expenses'},
-    {label:'Остаток', icon:'≋', value:finance.hasIncome || finance.hasExpenses ? balance : null,
-      change:(finance.hasIncome || finance.hasExpenses) && (previous.hasIncome || previous.hasExpenses)
+      change:completed && finance.hasExpenses && previous.hasExpenses ? finance.expense - previous.expense : null, target:'expenses'},
+    {label:'Результат месяца', icon:'≋', value:finance.hasIncome || finance.hasExpenses ? balance : null,
+      change:completed && (finance.hasIncome || finance.hasExpenses) && (previous.hasIncome || previous.hasExpenses)
         ? balance - (previous.income - previous.expense) : null, target:'overview'},
     {label:'Накопления', icon:'◎', value:savings.total, target:'savings52',
-      note:savings.currentContribution ? '+' + budgetMoney(savings.currentContribution) + ' за месяц' : 'В копилках по ячейкам'}
+      note:'Текущий баланс всех копилок'}
   ];
   cabinetElement('cabinetMetrics').innerHTML = metrics.map(({label, icon, value, change, note, target}) => {
     const delta = change == null ? '' : (change > 0 ? '+' : change < 0 ? '−' : '') + budgetMoney(Math.abs(change)) + ' к прошлому месяцу';
@@ -79,7 +80,7 @@ function renderCabinetMetrics(finance, savings) {
       <span class="cabinet-metric-icon" aria-hidden="true">${icon}</span>
       <span class="cabinet-metric-label">${label}</span>
       <strong>${value == null ? '—' : budgetMoney(value)}</strong>
-      <span class="small cabinet-delta">${note || delta || (value == null ? 'Заполнить в Казне' : 'За выбранный месяц')}</span>
+      <span class="small cabinet-delta">${note || delta || (value == null ? 'Заполнить в Казне' : completed ? 'За выбранный месяц' : 'По внесённым данным · месяц не завершён')}</span>
     </button>`;
   }).join('');
 }
@@ -230,8 +231,7 @@ function refreshOpenCabinet() {
   if (!cabinetElement('utilitiesPanel').hidden) renderUtilities();
   renderMolvaBoard();
   const view = document.body.dataset.view;
-  if(view === 'overview') renderBudgetDashboard();
-  if (view !== 'cabinet' && view !== 'month') return;
+  if (view !== 'overview' && view !== 'cabinet' && view !== 'month') return;
   const monthLabel = mandatoryMonthTitle(cabinetPeriod);
   cabinetElement('cabinetMonthLabel').textContent = monthLabel;
   cabinetElement('monthViewLabel').textContent = monthLabel;
@@ -240,7 +240,7 @@ function refreshOpenCabinet() {
   cabinetElement('cabinetPrev').disabled = cabinetPeriod === '1900-01';
   cabinetElement('cabinetNext').disabled = cabinetPeriod === '9998-12';
   renderMonthPlans();
-  if (view === 'cabinet') {
+  if (view === 'overview' || view === 'cabinet') {
     renderCabinetLayout();
     renderDebtTracker();
     const finance = financeMonthData(cabinetPeriod);
@@ -253,7 +253,7 @@ function refreshOpenCabinet() {
 }
 
 function showCabinetPeriod(view) {
-  cabinetElement(view === 'month' ? 'monthViewPlansSlot' : 'cabinetPlansSlot').append(cabinetElement('monthPlansCard'));
+  cabinetElement('monthViewPlansSlot').append(cabinetElement('monthPlansCard'));
   const periodSlot = view === 'month' ? cabinetElement('monthPeriodSlot') : cabinetElement('cabinet').querySelector('.dashboard-heading');
   periodSlot.append(cabinetElement('cabinetPeriod').parentElement);
   refreshOpenCabinet();
@@ -1269,9 +1269,9 @@ function initializePlannerCalendar() {
 }
 
 const cabinetBlockLabels = {
-  debt:'Кредит',today:'Сегодня',monthlyGoals:'Цели на текущий месяц',projects:'Доски проектов',
-  money:'Деньги и быстрые действия',savings:'Динамика накоплений',expenses:'Расходы по категориям',
-  plans:'Планы на месяц',yearGoals:'Обзор целей',development:'Моё развитие',shortcuts:'Быстрые окна'
+  today:'Сегодня',monthlyGoals:'Фокус текущего месяца',priorities:'Приоритеты месяца',yearGoals:'Обзор целей',
+  development:'Моё развитие',plans:'Планы на месяц',savings:'Готовность копилок',
+  debt:'Кредит',money:'Финансовая сводка',expenses:'Структура расходов'
 };
 function normalizedCabinetLayout(layout=state.cabinetLayout) {
   const keys=Object.keys(cabinetBlockLabels);
@@ -1288,7 +1288,7 @@ function renderCabinetLayout() {
     const block=children.get(key);
     if(!block)return;
     if(host.children[index]!==block)host.insertBefore(block,host.children[index]||null);
-    block.hidden=layout.hidden.includes(key)||(key==='debt'&&debtTotals().remaining<=0);
+    block.hidden=layout.hidden.includes(key);
   });
 }
 function initializeCabinetLayout() {
@@ -1313,7 +1313,7 @@ function initializeCabinetLayout() {
   cabinetElement('cabinetLayoutOpen').onclick=()=>{draft=normalizedCabinetLayout();render();dialog.showModal();};
   cabinetElement('cabinetLayoutClose').onclick=()=>dialog.close();
   cabinetElement('cabinetLayoutReset').onclick=()=>{draft=normalizedCabinetLayout({});render();};
-  cabinetElement('cabinetLayoutSave').onclick=()=>{state.cabinetLayout=normalizedCabinetLayout(draft);save();renderCabinetLayout();dialog.close();};
+  cabinetElement('cabinetLayoutSave').onclick=()=>{state.cabinetLayout=normalizedCabinetLayout(draft);state.cabinetLayout.version=26;save();renderCabinetLayout();dialog.close();};
   list.onchange=event=>{
     if(!event.target.matches('[data-layout-visible]'))return;
     const key=event.target.closest('[data-layout-key]').dataset.layoutKey;
@@ -1358,7 +1358,7 @@ function debtTotals() {
 function renderDebtTracker() {
   const {initial,paid,remaining,percent}=debtTotals();
   const strip=cabinetElement('cabinetDebtStrip');
-  strip.hidden=remaining<=0||normalizedCabinetLayout().hidden.includes('debt');
+  strip.hidden=normalizedCabinetLayout().hidden.includes('debt');
   strip.dataset.debtLevel=remaining>5000000?'high':'low';
   cabinetElement('cabinetDebtRemaining').textContent='Осталось '+budgetMoney(remaining);
   cabinetElement('cabinetDebtPaid').textContent='Погашено '+budgetMoney(paid)+' из '+budgetMoney(initial);
@@ -1494,7 +1494,7 @@ function renderBudgetDashboard(){
   const record=state.expenseBudgets?.[key]||{plans:Object.fromEntries(activeExpenseCategories().map(c=>[c.id,prior?.plans?.[c.id]??c.planCents])),expenses:[]};
   const totals=expenseBudgetTotals(record);
   const fmt=budgetMoney;
-  cabinetElement('dashKpis').innerHTML=[['Доход',finance.hasIncome?fmt(finance.income):'—'],['План расходов',fmt(totals.plan)],['Потрачено',fmt(totals.actual)],['Остаток денег',finance.hasIncome?fmt(summary.balance):'—']].map(([label,value])=>'<div class="budget-kpi"><span>'+label+'</span><strong>'+value+'</strong></div>').join('');
+  cabinetElement('dashKpis').innerHTML=[['Доход',finance.hasIncome?fmt(finance.income):'—'],['План расходов',fmt(totals.plan)],['Потрачено',fmt(totals.actual)],['Результат месяца',finance.hasIncome?fmt(summary.balance):'—']].map(([label,value])=>'<div class="budget-kpi"><span>'+label+'</span><strong>'+value+'</strong></div>').join('');
   cabinetElement('dashIncome').innerHTML=financeTable(finance.incomes,'Источник',finance.income,'Доходы пока не внесены');
   cabinetElement('dashPie').innerHTML=financePie(finance.expenses,'Расходы за '+mandatoryMonthTitle(key)).replace('</svg>','<circle cx="110" cy="110" r="55" fill="var(--panel-strong)"/></svg>');
   const body=cabinetElement('dashRows');body.replaceChildren();

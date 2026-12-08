@@ -1,0 +1,149 @@
+/* Magic Planner build: 26 */
+:root { --content-width:1280px }
+body:is([data-theme=graphite],[data-theme=dark]) { --danger:#ffb4b4 }
+body .app { padding-top:16px }
+body .view { min-width:0 }
+body .hero { display:none }
+body .planner-masthead { min-height:54px;margin-bottom:24px;padding-bottom:14px }
+body .planner-masthead .cloud-status { max-width:32ch;font-size:12px;white-space:normal;line-height:1.35 }
+body .planner-masthead .planner-toolbar { flex-wrap:wrap;justify-content:flex-end;gap:6px }
+body .dashboard-heading { margin-bottom:18px;gap:12px;flex-wrap:wrap }
+body .dashboard-heading h1 { font-size:clamp(27px,3vw,36px);line-height:1.2;font-weight:650;margin:0 }
+body .dashboard-heading .small { margin:5px 0 0 }
+body .cabinet-period { gap:5px;flex-wrap:wrap }
+body .cabinet-period input { max-width:180px;min-width:145px }
+body .cabinet-block-grid { gap:16px;align-items:start }
+body #overview #cabinetBlocks>.card { padding:20px;margin:0 }
+body #overview #cabinetBlocks>[data-cabinet-block] { margin:0 }
+body #cabinetBlocks>[data-cabinet-block=debt],body #cabinetBlocks>[data-cabinet-block=plans] { grid-column:auto }
+body #cabinetBlocks>[data-cabinet-block=priorities],body #cabinetBlocks>[data-cabinet-block=money] { grid-column:1/-1 }
+body #overview h2 { font-size:20px;line-height:1.3;font-weight:650;margin:0 }
+body #overview .cabinet-card-heading { margin-bottom:10px;align-items:flex-start }
+body #overview .cabinet-card-heading .cabinet-link { white-space:normal;text-align:right }
+body .cabinet-metrics { grid-template-columns:repeat(4,minmax(0,1fr));gap:12px }
+body .cabinet-metric { padding:14px;min-height:110px }
+body .cabinet-metric strong { font-size:clamp(19px,2.1vw,25px) }
+body .cabinet-delta { line-height:1.4 }
+body .workspace-notice { padding:12px;border:1px solid var(--line);border-radius:14px;background:var(--theme-soft) }
+.workspace-notice p { margin:8px 0 12px }
+.workspace-today-footer { display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;margin-top:16px }
+.workspace-goal { display:grid;grid-template-columns:1fr auto;gap:6px 12px;margin:12px 0;font-size:14px }
+.workspace-goal progress { grid-column:1/-1 }
+.workspace-goal-list { list-style:none;padding:0;margin:12px 0 0 }
+.workspace-goal-list li { display:flex;justify-content:space-between;gap:16px;margin:10px 0;font-size:13px }
+.workspace-goal-list li span { overflow-wrap:anywhere }
+.workspace-savings-progress { padding:10px 0;border-bottom:1px solid var(--line) }
+.workspace-savings-progress:last-child { border-bottom:0 }
+.workspace-savings-progress .row-between { font-size:14px }
+.workspace-savings-progress progress { margin-top:8px }
+.workspace-savings-progress p { margin:4px 0 0 }
+body progress { accent-color:var(--accent);height:10px;width:100% }
+body progress { appearance:none;border:0;border-radius:20px;overflow:hidden;background:var(--theme-soft) }
+body progress::-webkit-progress-bar { background:var(--theme-soft);border-radius:20px }
+body progress::-webkit-progress-value { background:var(--accent);border-radius:20px }
+body progress::-moz-progress-bar { background:var(--accent);border-radius:20px }
+body #cabinetDebtStrip { --debt-color:var(--accent) }
+body .workspace-heading { color:var(--theme-hero-fg) }
+.workspace-section-links { display:flex;flex-wrap:wrap;gap:7px;margin:0 0 18px }
+body .workspace-section { margin:16px 0;padding:0;overflow:hidden }
+body .workspace-section>summary { cursor:pointer;list-style-position:inside;padding:17px 20px;font-size:19px;font-weight:650;background:var(--panel) }
+.workspace-section-body { padding:0 20px 20px;min-width:0 }
+.workspace-section-body:has(>.finance-dashboard) { padding:0 12px 12px }
+.workspace-section :is(h2,h3) { margin-top:16px }
+.finance-dashboard .dashboard-heading { padding:16px 8px 0;margin-bottom:16px }
+.finance-dashboard .dashboard-heading h1 { font-size:22px }
+.finance-dashboard .budget-kpis { margin:0 0 14px }
+.finance-dashboard .card { min-width:0;margin:12px 0;padding:16px }
+.finance-dashboard .dashboard-budget-table { min-width:650px }
+.finance-dashboard .finance-pie svg { max-width:180px }
+.finance-dashboard .budget-dashboard-grid[hidden] { display:none!important }
+body #treasury-credit { margin:16px 0 }
+#treasury-credit h2 { margin:0 }
+#projects .project-board-row { margin:0 0 16px }
+#projects .project-board-tile { min-height:100px }
+#projects .project-board-tile[aria-pressed=true] { border-color:var(--accent);box-shadow:0 0 0 1px var(--accent) }
+#projects #molvaBoard { padding:18px;border:1px solid var(--line);border-radius:var(--radius);background:var(--panel) }
+#projects #workspaceProjectTitle { margin:0 0 15px }
+body #misc .misc-tabs-card[hidden] { display:none }
+body #plants .card { margin-top:0 }
+.month-priorities { min-width:0 }
+.month-priorities>.row-between { color:var(--theme-hero-fg);margin:2px 0 12px;align-items:baseline }
+.month-priorities h2 { margin:0 }
+.month-priority-grid { display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px }
+.month-priority { display:flex;flex-direction:column;min-width:0;border:1px solid var(--line);border-radius:18px;background:var(--panel);overflow:hidden }
+.month-priority-top { display:flex;align-items:center;justify-content:space-between;gap:4px;padding:8px 12px;min-height:36px }
+.month-priority-top .small { font-size:11px }
+.month-priority-image { width:100%;height:130px;object-fit:cover;border-radius:0!important }
+.month-priority-placeholder { display:grid;place-items:center;height:90px;font-size:34px;background:var(--theme-soft);color:var(--accent) }
+.month-priority-text { white-space:pre-wrap;overflow-wrap:anywhere;margin:0;padding:12px;font-size:14px;line-height:1.45 }
+.month-priority.is-empty { border-style:dashed }
+.month-priority.is-empty .month-priority-text { color:var(--muted) }
+#monthPriorityPreview { width:100%;max-height:230px;object-fit:contain;background:var(--theme-soft) }
+.workspace-calendar { display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:5px;margin:16px 0 20px }
+.workspace-calendar-weekday { text-align:center;color:var(--muted);font-size:12px;padding:4px }
+.workspace-calendar-day { display:flex;flex-direction:column;align-items:flex-start;text-align:left;gap:5px;min-width:0;min-height:82px;padding:9px 7px;border:1px solid var(--line);border-radius:10px;background:var(--panel-strong);color:var(--text);font-size:13px }
+.workspace-calendar-day.is-today { border:2px solid var(--accent);padding:8px 6px }
+.workspace-calendar-day:hover { background:var(--theme-soft) }
+.workspace-calendar-day .small { font-size:10px }
+.workspace-calendar-event { font-size:11px;overflow-wrap:anywhere;line-height:1.2 }
+.workspace-event-list { list-style:none;padding:0;margin:0 }
+.workspace-event-list li { display:flex;align-items:flex-start;gap:14px;padding:12px 0;border-top:1px solid var(--line) }
+.workspace-event-list li>div { flex:1;min-width:0;overflow-wrap:anywhere }
+.workspace-event-list p { margin:5px 0 }
+.workspace-event-list time { color:var(--accent);font-weight:650 }
+.workspace-month-task-list { margin-top:16px }
+.workspace-month-task-list li { margin:6px 0;font-size:13px }
+body .workspace-week-goals>details { scroll-margin-top:16px }
+body .small { line-height:1.45 }
+body [hidden] { display:none!important }
+@media(min-width:1100px) {
+  body:not([data-device=phone]) .planner-masthead #plannerNavSlot { width:218px }
+  body:not([data-device=phone]) .app { width:min(calc(100% - 280px),var(--content-width));margin-left:250px;margin-right:24px }
+}
+@media(max-width:1050px) {
+  .month-priority-grid { grid-template-columns:repeat(2,minmax(0,1fr)) }
+  body .cabinet-metrics { grid-template-columns:repeat(2,minmax(0,1fr)) }
+}
+@media(max-width:760px) {
+  #development .body-table { min-width:0!important;width:100%!important }
+  body #overview #cabinetBlocks>.card { padding:16px }
+  body #cabinetBlocks>[data-cabinet-block] { grid-column:1/-1 }
+  .workspace-section-body { padding:0 12px 12px }
+  body .workspace-section>summary { padding:15px 12px;font-size:17px }
+  .finance-dashboard .dashboard-budget-table { min-width:0 }
+  .finance-dashboard .dashboard-budget-table thead { display:none }
+  .finance-dashboard .dashboard-budget-table tbody { display:grid;gap:10px }
+  .finance-dashboard .dashboard-budget-table tr { display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;padding:12px;border:1px solid var(--line);border-radius:12px;background:var(--panel-strong) }
+  .finance-dashboard .dashboard-budget-table tr>* { display:block;padding:0;border:0;text-align:left;font-size:13px;white-space:normal;min-width:0 }
+  .finance-dashboard .dashboard-budget-table tr>th { grid-column:1/-1;font-size:15px }
+  .finance-dashboard .dashboard-budget-table tr>td:nth-child(2) { grid-column:1/3;color:var(--muted);font-size:11px }
+  .finance-dashboard .dashboard-budget-table tr>td:nth-child(3) { text-align:right;color:var(--muted);font-size:11px }
+  .finance-dashboard .dashboard-budget-table tr>td:nth-child(4)::before { content:'План';display:block;color:var(--muted);font-size:11px;margin-bottom:4px }
+  .finance-dashboard .dashboard-budget-table tr>td:nth-child(5)::before { content:'Потрачено';display:block;color:var(--muted);font-size:11px;margin-bottom:9px }
+  .finance-dashboard .dashboard-budget-table tr>td:nth-child(6)::before { content:'Осталось';display:block;color:var(--muted);font-size:11px;margin-bottom:9px }
+  .finance-dashboard .dashboard-budget-table input { width:100%;min-width:0;max-width:100%;padding:7px 5px }
+  body .planner-masthead .cloud-status { max-width:23ch;font-size:10px }
+  body .planner-masthead { gap:8px;align-items:center }
+  body .planner-masthead .brand-button { font-size:14px;white-space:normal }
+  .month-priority-image { height:130px }
+  .workspace-calendar-day { min-height:72px;padding:6px 4px }
+  .workspace-calendar-day.is-today { padding:5px 3px }
+}
+@media(max-width:460px) {
+  body .planner-masthead { flex-wrap:wrap }
+  body .planner-masthead .planner-toolbar { flex:1;min-width:160px }
+  body .planner-masthead .cloud-status { flex:1;max-width:none }
+  body .planner-masthead .planner-toolbar button { width:34px;min-width:34px;height:34px;font-size:17px }
+  body .planner-masthead { margin-bottom:18px }
+  body .planner-masthead .planner-toolbar { flex:0 0 100%;justify-content:flex-end }
+  body .dashboard-heading .cabinet-period { width:100% }
+  body .cabinet-period input { flex:1;max-width:none }
+  .month-priority-grid { gap:8px }
+  .month-priority-image { height:110px }
+  .month-priority-top { padding:7px 8px }
+  .month-priority-text { padding:10px;font-size:13px }
+  .workspace-calendar { gap:3px }
+  .workspace-calendar-day { min-height:68px;font-size:12px }
+  .workspace-calendar-event { max-height:27px;overflow:hidden;font-size:9px }
+  #projects .project-board-row { grid-template-columns:1fr }
+}

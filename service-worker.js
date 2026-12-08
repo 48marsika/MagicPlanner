@@ -1,18 +1,18 @@
-const BUILD='25';
+const BUILD='26';
 const CACHE='magic-planner-v'+BUILD;
 const scope=new URL(self.registration.scope);
 const shell=new URL('index.html?planner-build='+BUILD,scope);
 const releaseAssets=[
   [shell,'data-planner-build="'+BUILD+'"'],
   [new URL('cabinet.css?planner-build='+BUILD,scope),'/* Magic Planner build: '+BUILD+' */'],
-  [new URL('cabinet.js?planner-build='+BUILD,scope),'/* Magic Planner build: '+BUILD+' */']
+  ...['cabinet.js','planner.js','persistence.js','cloud.js','treasury-table.js','development.js','workspace.js','print.js','treasury-table.css','development.css','workspace.css','print.css'].map(path=>[new URL(path+'?planner-build='+BUILD,scope),'/* Magic Planner build: '+BUILD+' */'])
 ];
 const assets=['manifest.webmanifest?v=15','planner-icon.svg','planner-icon-192.png','planner-icon-512.png'].map(path=>new URL(path,scope));
 const releaseUrls=new Set(releaseAssets.map(([url])=>url.href));
 
 self.addEventListener('install', event=>{
   event.waitUntil((async()=>{
-    // An update activates only when the page and both assets belong to the same release.
+    // Activate only after every script and stylesheet belongs to the same complete release.
     const files=await Promise.all(releaseAssets.map(async ([url,marker])=>{
       const response=await fetch(url,{cache:'no-store'});
       if(!response.ok||!(await response.clone().text()).includes(marker)){

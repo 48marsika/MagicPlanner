@@ -1,0 +1,11 @@
+{
+  "name": "magic-planner",
+  "private": true,
+  "version": "26.0.0",
+  "scripts": {
+    "test": "node --test --test-concurrency=2 tests/*.test.cjs"
+  },
+  "devDependencies": {
+    "jsdom": "31.0.1"
+  }
+}
