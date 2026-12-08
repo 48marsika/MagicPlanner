@@ -1,4 +1,4 @@
-/* Magic Planner build: 28 */
+/* Magic Planner build: 29 */
 /* Dashboard and the shared monthly plans table. */
 let cabinetPeriod;
 let cabinetDate;

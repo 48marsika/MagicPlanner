@@ -1,4 +1,4 @@
-/* Magic Planner build: 28 */
+/* Magic Planner build: 29 */
 /* Body and mind share the monthly plans used by the rest of the planner. */
 const developmentAreas = {body:'Тело', mind:'Мозг', general:'Общее'};
 let developmentPeriod = '';

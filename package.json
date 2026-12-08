@@ -1,7 +1,7 @@
 {
   "name": "magic-planner",
   "private": true,
-  "version": "28.0.0",
+  "version": "29.0.0",
   "scripts": {
     "test": "node --test --test-concurrency=2 tests/*.test.cjs"
   },

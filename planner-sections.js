@@ -1,4 +1,4 @@
-/* Magic Planner build: 28 */
+/* Magic Planner build: 29 */
 let plannerCabinetMode='week';
 const plannerSectionNames={overview:'Обзор',planning:'Кабинет',work:'Работа',development:'Моё развитие',treasury:'Финансы',projects:'Проект',personal:'Личное',misc:'Дом',other:'Прочее',settings:'Настройки'};
 function plannerSectionElement(id){return document.getElementById(id);}

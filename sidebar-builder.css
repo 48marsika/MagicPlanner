@@ -1,9 +1,12 @@
-/* Magic Planner build: 28 */
+/* Magic Planner build: 29 */
 .builder-sidebar-footer {display:flex;flex-direction:column;gap:8px;margin-top:12px;padding-top:12px;border-top:1px solid var(--line)}
 .builder-sidebar-footer .btn {width:100%;text-align:left;justify-content:flex-start;font-size:13px}
-.builder-section-toolbar {display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin:0 0 16px;padding:8px 0;border-bottom:1px solid var(--line)}
+.builder-section-toolbar {display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin:0 0 16px;padding:8px 10px;border:1px solid var(--line);border-radius:var(--control-radius,14px);background:var(--panel-strong);color:var(--text)}
 .builder-section-label {margin-right:auto;font-size:13px;font-weight:650;color:var(--muted);overflow-wrap:anywhere}
 .builder-section-toolbar .btn {font-size:13px;min-height:36px;padding:7px 12px}
+body .builder-section-toolbar .btn.ghost {background:var(--theme-soft);color:var(--text);border:1px solid var(--line)}
+body .builder-sidebar-footer .btn.ghost {background:var(--panel-strong);color:var(--text);border:1px solid var(--line)}
+body .builder-section-toolbar .btn:focus-visible {outline:2px solid var(--accent);outline-offset:3px}
 .builder-section-blocks {display:grid;gap:16px;margin-top:18px;min-width:0}
 .builder-section-blocks:empty {display:none}
 .builder-custom-view {min-height:50vh}
