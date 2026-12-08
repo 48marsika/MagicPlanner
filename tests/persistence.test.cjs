@@ -2,11 +2,34 @@ const test=require('node:test');
 const assert=require('node:assert/strict');
 const fs=require('node:fs');
 const path=require('node:path');
+const vm=require('node:vm');
 const {JSDOM}=require('jsdom');
 const core=require('../persistence.js');
 const source=fs.readFileSync(path.join(__dirname,'../persistence.js'),'utf8');
 const defaults={settings:{title:'Мой планер',opacity:93},week:{Понедельник:[]},yearGoals:[],habits:[],inbox:[],recurringTasks:[],treasury:{funds:[],transactions:[]},savings52:{active:null,pots:[],history:[]}};
 const clone=value=>JSON.parse(JSON.stringify(value));
+function realDefaults(){
+  const planner=fs.readFileSync(path.join(__dirname,'../planner.js'),'utf8');
+  const prefix=planner.slice(0,planner.indexOf('let applyingIncomingState='));
+  return JSON.parse(vm.runInNewContext(prefix+'\nJSON.stringify(defaults)'));
+}
+test('complete production defaults and populated legacy layout keys pass validation',()=>{
+  const actual=realDefaults();assert.deepEqual(core.validateState(actual,actual),actual);
+  const saved=clone(actual);saved.cabinetLayout={order:['money','today','savings','projects','debt'],hidden:['debt','expenses']};
+  assert.deepEqual(core.validateState(saved,actual),saved);
+  const nullable=clone(saved);nullable.cabinetLayout={order:null,hidden:null};assert.deepEqual(core.validateState(nullable,actual),nullable);
+  for(const field of ['order','hidden'])for(const invalid of [[null],[{}],[1],false,'today']){const broken=clone(saved);broken.cabinetLayout[field]=invalid;assert.throws(()=>core.validateState(broken,actual));}
+});
+test('legacy fund current and target accept only numeric money strings or numbers',()=>{
+  const actual=realDefaults();
+  for(const amount of ['','0','1234.56','1 234,56','-12,5','1e3',0,1234.56]){
+    const saved=clone(actual);saved.treasury.funds[0].current=amount;saved.treasury.funds[0].target=amount;
+    assert.deepEqual(core.validateState(saved,actual),saved);
+  }
+  for(const amount of [null,false,[],{},'не число','Infinity','1,2,3'])for(const field of ['current','target']){
+    const broken=clone(actual);broken.treasury.funds[0][field]=amount;assert.throws(()=>core.validateState(broken,actual));
+  }
+});
 function fixture(saved={}){
   const dom=new JSDOM('<div id="cloudStatus"></div><section id="settings"><div class="settings-grid"></div></section><div id="authOverlay"><div class="auth-card"></div></div>',{url:'https://planner.test/',runScripts:'outside-only'});
   const w=dom.window;

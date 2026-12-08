@@ -1,4 +1,4 @@
-/* Magic Planner build: 26 */
+/* Magic Planner build: 27 */
 /* Firebase is optional: the local application is initialized before this module. */
 const persistence=window.MagicPlannerPersistence;
 const core=window.PlannerPersistenceCore;
@@ -127,7 +127,7 @@ async function connect(){
         serverSeen=true;
         if(snap.exists())receiveStudentJournalCloud(snap.data().studentJournal);
         try{await receive(snap.exists()?snap.data():null,observedEpoch);queueStudentJournalSync();}
-        catch(error){console.warn('Invalid planner cloud state:',error.name);status('error','Версия облака не прочитана · локальные данные сохранены');}
+        catch(error){console.warn('Invalid planner cloud state:',error.name,error.message);status('error','Версия облака не прочитана · локальные данные сохранены');}
       },error=>{console.warn('Planner cloud access:',error.code);if(observedEpoch===epoch)status('error','Нет доступа к облаку · работаю локально');});
     });
     return true;

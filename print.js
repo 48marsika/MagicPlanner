@@ -1,4 +1,4 @@
-/* Magic Planner build: 26 */
+/* Magic Planner build: 27 */
 /* A report copy is prepared for the browser's native Print / Save as PDF. */
 const plannerPrintViews = {overview:'Обзор',week:'Неделя',month:'Месяц',treasury:'Казна',development:'Моё развитие',projects:'Проекты',misc:'Дом',settings:'Настройки'};
 const plannerPrintAliases = {cabinet:'overview',savings52:'treasury',body:'development'};

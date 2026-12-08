@@ -1,4 +1,4 @@
-/* Magic Planner build: 26 */
+/* Magic Planner build: 27 */
 (function (root) {
   'use strict';
   const VERSION=5, PREFIX='magic-planner:v5:', LOCAL='local';
@@ -30,7 +30,19 @@
     walk(value,'планер',0);
     function check(node,expected,path){
       if(expected===null)return;
+      if((path==='планер.treasury.funds[].current'||path==='планер.treasury.funds[].target')&&typeof node==='string'){
+        // Legacy fund inputs stored their .value verbatim; preserve parseNum-compatible money strings.
+        if(!Number.isFinite(Number(node.replace(/\s/g,'').replace(',','.'))))throw new Error('Некорректная сумма копилки: '+path);
+        return;
+      }
       if(Array.isArray(expected)){
+        if(path==='планер.cabinetLayout.order'||path==='планер.cabinetLayout.hidden'){
+          // Layout stores block keys, whereas the planner's other default arrays store records.
+          // The previous normalizer also treated a null layout list as the empty default.
+          if(node===null)return;
+          if(!Array.isArray(node)||node.some(item=>typeof item!=='string'))throw new Error('Ожидался список названий блоков: '+path);
+          return;
+        }
         if(!Array.isArray(node)||node.some(item=>!plain(item)))throw new Error('Ожидался список записей: '+path);
         if(expected.length&&plain(expected[0]))node.forEach(item=>check(item,expected[0],path+'[]'));
       }else if(plain(expected)){
