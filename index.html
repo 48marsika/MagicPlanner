@@ -673,13 +673,13 @@ body input[type=file]:focus-visible{outline:2px solid var(--accent);outline-offs
 <link rel="icon" type="image/svg+xml" href="planner-icon.svg">
 <link rel="apple-touch-icon" href="planner-icon-192.png">
 
-<link rel="stylesheet" href="./cabinet.css?planner-build=24">
+<link rel="stylesheet" href="./cabinet.css?planner-build=25">
 </head>
-<body data-planner-build="24" data-theme="emerald" data-device="auto">
+<body data-planner-build="25" data-theme="emerald" data-device="auto">
 <div class="app">
   <div class="planner-masthead">
     <button id="cabinetHome" class="brand-button" type="button"><span aria-hidden="true">✦</span> Magic Planner</button>
-    <div id="plannerNavSlot"></div>
+    <button id="sidebarToggle" class="btn ghost" type="button" aria-label="Меню" aria-expanded="false" aria-controls="plannerNavSlot">☰</button><div id="plannerNavSlot"></div><button id="sidebarBackdrop" type="button" aria-label="Закрыть меню" hidden></button>
     <div class="planner-toolbar">
       <button id="cabinetTheme" class="btn ghost" aria-label="Включить синюю тему" title="Тема">☾</button>
       <button id="openSettings" class="btn ghost" aria-label="Открыть настройки" title="Настройки">⚙︎</button>
@@ -694,7 +694,15 @@ body input[type=file]:focus-visible{outline:2px solid var(--accent);outline-offs
     <img id="monthArtImage" class="month-art-image" alt="" width="1536" height="1024" decoding="async">
   </header>
 
-  <section id="cabinet" class="view active" aria-labelledby="cabinetTitle">
+  <section id="overview" class="view active" aria-labelledby="budgetDashboardTitle">
+    <div class="dashboard-heading"><div><h1 id="budgetDashboardTitle">Обзор</h1><p class="small">Личный бюджет · 12 месяцев</p></div><div class="cabinet-period"><button id="dashPrev" class="btn secondary" aria-label="Предыдущий месяц">‹</button><input id="dashMonth" type="month" aria-label="Месяц обзора" min="1900-01" max="9998-12"><button id="dashNext" class="btn secondary" aria-label="Следующий месяц">›</button><button id="dashNow" class="btn ghost">Сейчас</button></div></div>
+    <div id="dashKpis" class="budget-kpis"></div>
+    <div class="budget-dashboard-grid"><article class="card"><h2>Доходы и источники</h2><div id="dashIncome"></div><button class="btn secondary" id="dashSalary">Редактировать доходы</button></article><article class="card"><h2>Структура расходов</h2><div id="dashPie"></div></article></div>
+    <article class="card"><div class="row-between"><h2>Мой бюджет</h2><div class="helper-edit-actions"><button id="dashCategories" class="btn secondary">⚙ Категории</button><button id="dashExpense" class="btn">+ Расход</button></div></div><p class="small">План можно менять прямо в таблице. Доля — процент от общего плана расходов.</p><div class="scrollbox"><table class="budget-table dashboard-budget-table"><thead><tr><th>Категория</th><th>Группа</th><th>Доля</th><th>План, ₽</th><th>Факт</th><th>Остаток</th></tr></thead><tbody id="dashRows"></tbody></table></div></article>
+    <div class="budget-dashboard-grid"><article class="card"><h2>Накопления</h2><div id="dashSavings"></div><button class="btn secondary" id="dashSavingsOpen">Мои копилки</button></article><article class="card"><h2>Кредит</h2><div id="dashDebt"></div><button id="dashDebtOpen" class="btn secondary">Трекер погашения</button></article></div>
+    <article class="card"><h2>Годовой бюджет <span id="dashYear"></span></h2><div id="dashAnnual"></div></article>
+  </section>
+  <section id="cabinet" class="view" aria-labelledby="cabinetTitle">
     <div class="dashboard-heading">
       <div><div class="cabinet-title-tools"><h1 id="cabinetTitle">Кабинет</h1><button id="cabinetDebtOpen" class="btn ghost" type="button" aria-label="Погашение кредита" title="Погашение кредита">₽</button><button id="cabinetLayoutOpen" class="btn ghost" type="button" aria-label="Настроить расположение блоков" title="Настроить Кабинет">▦</button></div><p id="cabinetMonthLabel" class="small"></p></div>
       <div class="cabinet-period">
@@ -1010,7 +1018,7 @@ body input[type=file]:focus-visible{outline:2px solid var(--accent);outline-offs
 <div class="section-title"><div><h2>▤ Траты за месяц</h2><div class="sub">План, фактические расходы и остаток по категориям.</div></div></div>
 <div class="month-nav"><button id="budgetPrev" class="btn ghost" aria-label="Бюджет предыдущего месяца">←</button><strong id="budgetTitle"></strong><button id="budgetNext" class="btn ghost" aria-label="Бюджет следующего месяца">→</button><input id="budgetMonth" type="month" aria-label="Месяц бюджета"><button id="budgetToday" class="btn secondary">Текущий месяц</button></div>
 <p class="small">План можно менять для каждого месяца. Для внезапных трат и праздников план по умолчанию — 0 ₽: просто записывай расходы и пояснение. Факт в новом месяце начинается с нуля.</p>
-<div id="budgetKpis" class="budget-kpis" aria-live="polite"></div>
+<button id="budgetCategories" class="btn secondary" type="button">⚙ Управление категориями</button><div id="budgetKpis" class="budget-kpis" aria-live="polite"></div>
 <div class="scrollbox"><table class="budget-table"><thead><tr><th>Категория</th><th>План, ₽</th><th>Факт, ₽</th><th>Остаток, ₽</th></tr></thead><tbody id="budgetRows"></tbody></table></div>
 
 <div class="budget-entry"><h3>Записать расход</h3><form id="budgetExpenseForm" class="budget-expense-form">
@@ -1195,8 +1203,9 @@ body input[type=file]:focus-visible{outline:2px solid var(--accent);outline-offs
   </div>
 </div>
 
-<nav class="tabbar">
-  <button class="navbtn active" data-view="cabinet" aria-current="page"><span aria-hidden="true">✦</span><span>Кабинет</span></button>
+<nav class="tabbar" aria-label="Разделы планнера">
+  <button class="navbtn active" data-view="overview" aria-current="page"><span aria-hidden="true">◈</span><span>Обзор</span></button>
+  <button class="navbtn" data-view="cabinet"><span aria-hidden="true">✦</span><span>Кабинет</span></button>
   <button class="navbtn" data-view="week"><span>▦</span><span>Неделя</span></button>
   <button class="navbtn" data-view="month"><span aria-hidden="true">▦</span><span>Месяц</span></button>
 
@@ -1204,8 +1213,10 @@ body input[type=file]:focus-visible{outline:2px solid var(--accent);outline-offs
   <button class="navbtn" data-view="savings52" aria-label="Копилки и ОФЗ"><span>◎</span><span>Копилки</span></button>
 
   <button class="navbtn" data-view="misc"><span>▤</span><span>Прочее</span></button>
+  <button class="navbtn" data-view="settings"><span aria-hidden="true">⚙</span><span>Настройки</span></button>
 
 </nav>
+<dialog id="expenseCategoryDialog" class="week-dialog"><div class="row-between"><h2>Категории расходов</h2><button class="btn ghost" id="categoryClose" aria-label="Закрыть">×</button></div><p class="small">Названия и группы общие для всех месяцев. Удаление скрывает категорию из новых расходов, сохраняя историю.</p><div id="categoryList"></div><form id="categoryAdd" class="budget-expense-form"><label>Название<input name="name" required maxlength="120"></label><label>Группа<input name="group" maxlength="120"></label><label>План выбранного и новых месяцев, ₽<input name="plan" inputmode="decimal" value="0" required></label><button class="btn" type="submit">+ Категория</button></form></dialog>
 <dialog id="paymentExpenseDialog" class="week-dialog"><form id="paymentExpenseForm">
 <div class="row-between"><h3>Записать оплату в расходы?</h3><button id="paymentExpenseClose" class="btn ghost" type="button" aria-label="Закрыть">×</button></div>
 <p id="paymentExpenseTitle"></p><p class="small">Отметка об оплате сохранена. Расход добавится только после нажатия «Записать расход». Если уже записывала его вручную, нажми «Уже записано / пропустить».</p>
@@ -1213,7 +1224,7 @@ body input[type=file]:focus-visible{outline:2px solid var(--accent);outline-offs
 <p class="small" id="paymentExpenseMessage" role="status"></p><div class="week-transfer-actions"><button id="paymentExpenseSkip" type="button" class="btn ghost">Уже записано / пропустить</button><button type="submit" class="btn">Записать расход</button></div></form></dialog>
 <div id="toast" class="toast">Сохранено</div><div id="undoBar" class="undo-bar" hidden><span id="undoMessage"></span><button id="undoDelete" class="btn secondary">Отменить удаление</button><button id="dismissUndo" class="icon-btn" aria-label="Закрыть">×</button></div>
 
-<script src="./cabinet.js?planner-build=24"></script>
+<script src="./cabinet.js?planner-build=25"></script>
 <script>
 const KEY='yuliaPlannerV3';
 const OLDKEY='yuliaPlannerV2';
@@ -1249,6 +1260,7 @@ const defaults={
   recurringTasks:[],
   mandatoryMonths:{},
   expenseBudgets:{},
+  expenseCategories:null,
   utilityMonths:{},
   utilityObjects:[],
   creditTracker:{initialCents:null,payments:[]},
@@ -2504,6 +2516,8 @@ function openPlannerView(view){
   if(!document.getElementById(view)?.classList.contains('view'))return;
   if(view==='misc')selectMiscPanel(miscTarget);
   if(view==='week')renderTodayPanel();
+  if(view==='overview')renderBudgetDashboard();
+  closePlannerSidebar();
   if(view==='treasury')openTreasuryOverview();
   document.querySelectorAll('.navbtn').forEach(button=>{
     const active=button.dataset.view===view;
@@ -2625,7 +2639,8 @@ document.addEventListener('visibilitychange',()=>{if(!document.hidden)refreshMan
 
 
 /* Amounts are stored as integer kopecks; months own independent plans and expenses. */
-const expenseBudgetCategories=[
+const expenseDefaultGroups={'food-me':'Повседневные','food-cats':'Коты',tax:'Обязательные',chatgpt:'Подписки',internet:'Обязательные',npf:'Пенсия',ll:'Подписки',unexpected:'Дополнительные',celebrations:'Подарки','household-chemicals':'Повседневные',clothes:'На себя',shoes:'На себя','medicine-me':'Здоровье','medicine-cats':'Коты',doctor:'Здоровье',vet:'Коты',marketplaces:'Дополнительные',utilities:'Обязательные'};
+const defaultExpenseBudgetCategories=[
 {id:'food-me',name:'Еда Я',planCents:1500000},
 {id:'food-cats',name:'Еда Коты',planCents:1500000},
 {id:'tax',name:'Налог',planCents:800000},
@@ -2644,7 +2659,19 @@ const expenseBudgetCategories=[
 {id:'vet',name:'Вет',planCents:0},
 {id:'marketplaces',name:'WB/Ozon',planCents:0},
 {id:'utilities',name:'Коммуналка',planCents:0}
-];
+].map(c=>({...c,group:expenseDefaultGroups[c.id]||''}));
+function allExpenseCategories(){
+  return Array.isArray(state.expenseCategories)?state.expenseCategories:defaultExpenseBudgetCategories;
+}
+function activeExpenseCategories(){return allExpenseCategories().filter(c=>!c.archived)}
+function recordExpenseCategories(record){
+  return allExpenseCategories().filter(c=>!c.archived||Object.hasOwn(record.plans||{},c.id)||record.expenses.some(e=>e.category===c.id));
+}
+function fillExpenseSelect(select){
+  const old=select.value;select.replaceChildren();
+  activeExpenseCategories().forEach(c=>select.add(new Option(c.name,c.id)));
+  if(activeExpenseCategories().some(c=>c.id===old))select.value=old;
+}
 let budgetPeriod=monthlyFocusPeriod().key;
 function budgetParseCents(value){
   const text=String(value).replace(/\s/g,'').replace(',','.');
@@ -2662,19 +2689,19 @@ function ensureExpenseBudget(key){
   if(state.expenseBudgets[key]){
     const record=state.expenseBudgets[key];let changed=false;
     if(!record.plans){record.plans={};changed=true;}
-    expenseBudgetCategories.forEach(category=>{
+    activeExpenseCategories().forEach(category=>{
       if(record.plans[category.id]===undefined){record.plans[category.id]=category.planCents;changed=true;}
     });
     return changed;
   }
   const previous=Object.keys(state.expenseBudgets).filter(k=>k<key).sort().at(-1);
   const prior=previous?state.expenseBudgets[previous]:null;
-  state.expenseBudgets[key]={plans:Object.fromEntries(expenseBudgetCategories.map(c=>[c.id,prior?.plans?.[c.id]??c.planCents])),expenses:[]};
+  state.expenseBudgets[key]={plans:Object.fromEntries(activeExpenseCategories().map(c=>[c.id,prior?.plans?.[c.id]??c.planCents])),expenses:[]};
   return true;
 }
 function expenseBudgetTotals(record){
-  const rows=expenseBudgetCategories.map(c=>{
-    const plan=record.plans[c.id]??c.planCents;
+  const rows=recordExpenseCategories(record).map(c=>{
+    const plan=record.plans[c.id]??(c.archived?0:c.planCents);
     const actual=record.expenses.filter(e=>e.category===c.id).reduce((sum,e)=>sum+e.amountCents,0);
     return {...c,plan,actual,remaining:plan-actual};
   });
@@ -2686,7 +2713,7 @@ function addBudgetExpense(key,{date,category,amount,note}){
   if(Number.isNaN(parsed.getTime())||parsed.toISOString().slice(0,10)!==date)return {ok:false,message:'Проверь дату.'};
   const cents=budgetParseCents(amount);
   if(cents===null||cents<=0)return {ok:false,message:'Введи сумму больше нуля, максимум с двумя знаками после запятой.'};
-  if(!expenseBudgetCategories.some(c=>c.id===category))return {ok:false,message:'Выбери категорию.'};
+  if(!activeExpenseCategories().some(c=>c.id===category))return {ok:false,message:'Выбери категорию.'};
   ensureExpenseBudget(key);
   state.expenseBudgets[key].expenses.push({id:crypto.randomUUID(),date,category,amountCents:cents,note:String(note||'').trim().slice(0,300)});
   return {ok:true};
@@ -2726,7 +2753,7 @@ function renderBudgetExpenses(){
   if(!record.expenses.length){list.textContent='Расходы пока не записаны.';return;}
   record.expenses.map((expense,index)=>({expense,index})).sort((a,b)=>b.expense.date.localeCompare(a.expense.date)||b.index-a.index).forEach(({expense,index})=>{
     const row=document.createElement('div');row.className='budget-expense-row';
-    const text=document.createElement('div'),title=document.createElement('strong');title.textContent=budgetMoney(expense.amountCents)+' · '+expenseBudgetCategories.find(c=>c.id===expense.category).name;
+    const text=document.createElement('div'),title=document.createElement('strong');title.textContent=budgetMoney(expense.amountCents)+' · '+(allExpenseCategories().find(c=>c.id===expense.category)?.name||"Архивная категория");
     const note=document.createElement('div');note.className='small';note.textContent=expense.date.split('-').reverse().join('.')+(expense.note?' · '+expense.note:'');text.append(title,note);
     const remove=document.createElement('button');remove.className='icon-btn';remove.textContent='×';remove.setAttribute('aria-label','Удалить расход '+budgetMoney(expense.amountCents));
     const key=budgetPeriod;
@@ -2741,8 +2768,8 @@ function renderExpenseBudget(key){
   document.getElementById('budgetMonth').value=budgetPeriod;
   document.getElementById('budgetToday').disabled=budgetPeriod===monthlyFocusPeriod().key;
   const record=state.expenseBudgets[budgetPeriod],body=document.getElementById('budgetRows');body.replaceChildren();
-  expenseBudgetCategories.forEach(category=>{
-    const row=document.createElement('tr'),name=document.createElement('th');name.scope='row';name.textContent=category.name;
+  recordExpenseCategories(record).forEach(category=>{
+    const row=document.createElement('tr'),name=document.createElement('th');name.scope='row';name.textContent=category.name+(category.archived?" · архив":"");
     const planCell=document.createElement('td'),input=document.createElement('input');input.type='text';input.inputMode='decimal';input.value=String((record.plans[category.id]??category.planCents)/100);input.setAttribute('aria-label','План на '+category.name+', рублей');
     input.onchange=()=>{
       const value=budgetParseCents(input.value);
@@ -2753,6 +2780,7 @@ function renderExpenseBudget(key){
     const actual=document.createElement('td');actual.id='budget-actual-'+category.id;
     const rest=document.createElement('td');rest.id='budget-rest-'+category.id;row.append(name,planCell,actual,rest);body.appendChild(row);
   });
+  fillExpenseSelect(document.getElementById("budgetExpenseCategory"));
   const date=document.getElementById('budgetExpenseDate'),today=localPlannerDate();
   date.min=budgetPeriod+'-01';date.max=shiftPlannerDate(shiftMandatoryMonth(budgetPeriod,1)+'-01',-1);
   if(date.value.slice(0,7)!==budgetPeriod)date.value=today.slice(0,7)===budgetPeriod?today:budgetPeriod+'-01';
@@ -2760,7 +2788,7 @@ function renderExpenseBudget(key){
   renderBudgetExpenses();renderBudgetCharts();
   if(created){localStorage.setItem(KEY,JSON.stringify(state));if(window.MagicPlannerCloud)save()}
 }
-expenseBudgetCategories.forEach(c=>{const option=document.createElement('option');option.value=c.id;option.textContent=c.name;document.getElementById('budgetExpenseCategory').appendChild(option)});
+
 document.getElementById('budgetExpenseForm').onsubmit=e=>{
   e.preventDefault();
   const amount=document.getElementById('budgetExpenseAmount'),note=document.getElementById('budgetExpenseNote');
@@ -2778,9 +2806,9 @@ let budgetSummaryYear=monthlyFocusPeriod().key.slice(0,4);
 function budgetSummaryData(year){
   const keys=Object.keys(state.expenseBudgets||{}).filter(key=>key.startsWith(year+'-')).sort();
   const months=keys.map(key=>({key,...expenseBudgetTotals(state.expenseBudgets[key])}));
-  const categories=expenseBudgetCategories.map(category=>{
-    const plan=months.reduce((sum,month)=>sum+month.rows.find(r=>r.id===category.id).plan,0);
-    const actual=months.reduce((sum,month)=>sum+month.rows.find(r=>r.id===category.id).actual,0);
+  const categories=allExpenseCategories().map(category=>{
+    const plan=months.reduce((sum,month)=>sum+(month.rows.find(r=>r.id===category.id)?.plan??0),0);
+    const actual=months.reduce((sum,month)=>sum+(month.rows.find(r=>r.id===category.id)?.actual??0),0);
     return {id:category.id,name:category.name,plan,actual,remaining:plan-actual};
   });
   const plan=months.reduce((sum,m)=>sum+m.plan,0),actual=months.reduce((sum,m)=>sum+m.actual,0);
@@ -2830,7 +2858,7 @@ function renderBudgetSummary(){
   }).join('');
   document.getElementById('budgetSummaryMonthsFoot').innerHTML='<tr><th>Итого</th>'+cell(budgetMoney(data.plan))+cell(budgetMoney(data.actual))+cell(budgetMoney(data.remaining),data.remaining<0)+cell('—')+cell('—')+'</tr>';
   document.getElementById('budgetSummaryCategoriesHead').innerHTML='<tr><th>Категория</th>'+data.months.map(month=>'<th>'+mandatoryMonthTitle(month.key)+' · факт</th>').join('')+'<th>План всего</th><th>Факт всего</th><th>Остаток</th></tr>';
-  document.getElementById('budgetSummaryCategories').innerHTML=data.categories.map(category=>'<tr><th scope="row">'+esc(category.name)+'</th>'+data.months.map(month=>cell(budgetMoney(month.rows.find(r=>r.id===category.id).actual))).join('')+cell(budgetMoney(category.plan))+cell(budgetMoney(category.actual))+cell(budgetMoney(category.remaining),category.remaining<0)+'</tr>').join('');
+  document.getElementById('budgetSummaryCategories').innerHTML=data.categories.map(category=>'<tr><th scope="row">'+esc(category.name)+'</th>'+data.months.map(month=>cell(budgetMoney((month.rows.find(r=>r.id===category.id)?.actual??0)))).join('')+cell(budgetMoney(category.plan))+cell(budgetMoney(category.actual))+cell(budgetMoney(category.remaining),category.remaining<0)+'</tr>').join('');
   document.getElementById('budgetSummaryCategoriesFoot').innerHTML='<tr><th>Итого</th>'+data.months.map(month=>cell(budgetMoney(month.actual))).join('')+cell(budgetMoney(data.plan))+cell(budgetMoney(data.actual))+cell(budgetMoney(data.remaining),data.remaining<0)+'</tr>';
 }
 document.getElementById('budgetSummaryYear').onchange=e=>{budgetSummaryYear=e.target.value;renderBudgetSummary()};
@@ -2863,7 +2891,7 @@ document.addEventListener('visibilitychange',()=>{if(!document.hidden)refreshOve
 function treasuryOverviewData(key){
   const salary=state.salaryMonths?.[key],budget=state.expenseBudgets?.[key];
   const income=salary?salaryMonthTotals(salary):{total:0,filled:0};
-  const expenses=budget?expenseBudgetTotals(budget):{plan:expenseBudgetCategories.reduce((sum,c)=>sum+c.planCents,0),actual:0};
+  const expenses=budget?expenseBudgetTotals(budget):{plan:activeExpenseCategories().reduce((sum,c)=>sum+c.planCents,0),actual:0};
   return {income:income.total,incomeEntered:income.filled>0,plan:expenses.plan,actual:expenses.actual,balance:income.total-expenses.actual,hasBudget:!!budget};
 }
 function renderTreasuryOverview(){
@@ -2878,6 +2906,7 @@ function renderTreasuryOverview(){
   const rows=keys.map(key=>{const d=treasuryOverviewData(key);return {name:mandatoryMonthTitle(key),plan:d.income,actual:d.actual}});
   document.getElementById('overviewChart').innerHTML=rows.length?budgetSvgBars(rows,'Внесённые доходы и фактические расходы по месяцам','доход','расходы'):'<p class="small">Внеси доходы и расходы — здесь появится сравнение.</p>';
   renderFinanceYear();
+  if(document.body.dataset.view==="overview")renderBudgetDashboard();
 }
 document.getElementById('overviewPrev').onclick=()=>{overviewPeriod=shiftMandatoryMonth(overviewPeriod,-1);renderTreasuryOverview()};
 document.getElementById('overviewNext').onclick=()=>{overviewPeriod=shiftMandatoryMonth(overviewPeriod,1);renderTreasuryOverview()};
@@ -2903,10 +2932,10 @@ function offerPaymentExpense(payment,key){
   pendingPaymentExpense={payment,key};
   const category=paymentCategory(payment.name);
   const select=document.getElementById('paymentExpenseCategory');select.replaceChildren();
-  expenseBudgetCategories.forEach(c=>{const option=document.createElement('option');option.value=c.id;option.textContent=c.name;select.appendChild(option)});select.value=category;
+  fillExpenseSelect(select);if(activeExpenseCategories().some(c=>c.id===category))select.value=category;
   const today=localPlannerDate(),date=document.getElementById('paymentExpenseDate');
   date.value=today.slice(0,7)===key?today:key+'-01';date.min=key+'-01';date.max=shiftPlannerDate(shiftMandatoryMonth(key,1)+'-01',-1);
-  const plan=state.expenseBudgets?.[key]?.plans?.[category]??expenseBudgetCategories.find(c=>c.id===category).planCents;
+  const plan=state.expenseBudgets?.[key]?.plans?.[category]??(activeExpenseCategories().find(c=>c.id===category)?.planCents??0);
   document.getElementById('paymentExpenseAmount').value=plan?String(plan/100):'';
   document.getElementById('paymentExpenseTitle').textContent=payment.name+' · '+mandatoryMonthTitle(key);
   document.getElementById('paymentExpenseMessage').textContent='';
@@ -3410,7 +3439,9 @@ function renderAll(){
   refreshOpenCabinet();
 }
 initializeCabinet();
+initializeBudgetDashboard();
 renderAll();
+openPlannerView("overview");
 </script>
 
 

@@ -1,4 +1,4 @@
-/* Magic Planner build: 24 */
+/* Magic Planner build: 25 */
 body[data-theme="emerald"] {
   color-scheme: light;
   --text: #192834;
@@ -458,3 +458,35 @@ body :is(.dashboard-heading,.planner-masthead,.cabinet-money-heading) :is(button
 body .planner-masthead .brand-button span { color:inherit }
 body .tabbar .navbtn { opacity:1 }
 body .cabinet-title-tools .btn { font-weight:700;min-height:34px }
+
+/* Sidebar and financial overview */
+body[data-view="overview"] .hero {display:none}
+#sidebarToggle {display:none}
+#sidebarBackdrop {display:none}
+body .planner-masthead #plannerNavSlot {position:fixed;inset:14px auto 14px 14px;width:212px;z-index:30;background:var(--panel-strong);border:1px solid var(--line);border-radius:22px;padding:14px;box-shadow:var(--shadow);overflow:auto}
+body .planner-masthead #plannerNavSlot .tabbar {position:static;display:flex;flex-direction:column;transform:none;width:100%;padding:0;gap:8px;background:none;border:0;box-shadow:none;backdrop-filter:none}
+body .planner-masthead #plannerNavSlot .tabbar .navbtn {display:flex;align-items:center;justify-content:flex-start;gap:12px;text-align:left;font-size:15px;padding:12px 14px;border-radius:14px;color:var(--text);opacity:1}
+body .planner-masthead #plannerNavSlot .tabbar .navbtn span:first-child {display:inline;font-size:19px;width:24px;text-align:center}
+body .planner-masthead #plannerNavSlot .tabbar .navbtn.active {background:var(--accent-dark);color:var(--on-accent)}
+.planner-masthead .planner-toolbar {margin-left:auto}
+@media(min-width:900px){body:not([data-device="phone"]) .app {width:min(calc(100% - 264px),var(--content-width));margin-left:max(244px,calc((100% - var(--content-width) + 220px)/2));margin-right:12px}}
+@media(max-width:899px){body .planner-masthead #plannerNavSlot {display:none}body.sidebar-open .planner-masthead #plannerNavSlot {display:block}#sidebarToggle {display:inline-flex}body.sidebar-open #sidebarBackdrop:not([hidden]) {display:block;position:fixed;inset:0;background:color-mix(in srgb,var(--text) 35%,transparent);border:0;z-index:29}}
+body[data-device="phone"] .planner-masthead #plannerNavSlot {display:none}
+body[data-device="phone"].sidebar-open .planner-masthead #plannerNavSlot {display:block}
+body[data-device="phone"] #sidebarToggle {display:inline-flex}
+body[data-device="phone"].sidebar-open #sidebarBackdrop:not([hidden]) {display:block;position:fixed;inset:0;background:color-mix(in srgb,var(--text) 35%,transparent);border:0;z-index:29}
+.budget-dashboard-grid {display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}
+#overview .card {min-width:0;margin:0 0 14px;padding:16px}
+#overview .budget-kpis {margin-bottom:14px}
+#overview .dashboard-budget-table {min-width:650px}
+#overview .finance-pie svg {max-width:180px}
+#overview .dash-progress {margin:12px 0}
+#overview progress {width:100%;height:12px;accent-color:var(--accent);border-radius:20px;overflow:hidden}
+#expenseCategoryDialog {width:min(760px,calc(100vw - 24px));max-height:85vh;overflow:auto}
+.category-editor-row {display:grid;grid-template-columns:minmax(0,2fr) minmax(0,1.4fr) minmax(0,1fr) auto;gap:8px;align-items:end;padding:10px;border:1px solid var(--line);border-radius:14px;margin:8px 0}
+.category-editor-row label {min-width:0;font-size:12px;color:var(--muted)}
+.category-editor-row input {width:100%;min-width:0}
+.category-editor-row.archived {background:var(--month-soft)}
+#categoryAdd {margin-top:16px}
+@media(max-width:760px){.budget-dashboard-grid{grid-template-columns:1fr}.category-editor-row{grid-template-columns:1fr 1fr}.planner-masthead{gap:6px}.brand-button{font-size:16px}.planner-toolbar .cloud-status{max-width:7ch}}
+body .planner-masthead #plannerNavSlot .tabbar .navbtn {flex-direction:row}

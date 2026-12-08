@@ -1,4 +1,4 @@
-/* Magic Planner build: 24 */
+/* Magic Planner build: 25 */
 /* Dashboard and the shared monthly plans table. */
 let cabinetPeriod;
 let cabinetDate;
@@ -230,6 +230,7 @@ function refreshOpenCabinet() {
   if (!cabinetElement('utilitiesPanel').hidden) renderUtilities();
   renderMolvaBoard();
   const view = document.body.dataset.view;
+  if(view === 'overview') renderBudgetDashboard();
   if (view !== 'cabinet' && view !== 'month') return;
   const monthLabel = mandatoryMonthTitle(cabinetPeriod);
   cabinetElement('cabinetMonthLabel').textContent = monthLabel;
@@ -372,9 +373,10 @@ function initializeCabinetExpense() {
   const form = cabinetElement('cabinetExpenseForm');
   const message = cabinetElement('cabinetExpenseMessage');
   const {amount, category, date, note} = form.elements;
-  expenseBudgetCategories.forEach(item => category.add(new Option(item.name, item.id)));
+  fillExpenseSelect(category);
   cabinetElement('cabinetQuickExpense').onclick = () => {
     form.reset();
+    fillExpenseSelect(category);
     date.value = localPlannerDate();
     message.textContent = '';
     dialog.showModal();
@@ -406,7 +408,7 @@ function animateCabinetUpdate(element) {
 function initializeCabinet() {
   cabinetDate = localPlannerDate();
   cabinetPeriod = cabinetDate.slice(0, 7);
-  document.body.dataset.view = 'cabinet';
+  document.body.dataset.view = 'overview';
   cabinetElement('plannerNavSlot').append(document.querySelector('.tabbar'));
   initializeCabinetExpense();
   initializeCabinetLayout();
@@ -437,7 +439,7 @@ function initializeCabinet() {
   };
   initializeStudentBalance();
   initializeCabinetSavings();
-  cabinetElement('cabinetHome').onclick = () => openPlannerView('cabinet');
+  cabinetElement('cabinetHome').onclick = () => openPlannerView('overview');
   cabinetElement('cabinetTheme').onclick = () => {
     state.settings.appearance = state.settings.appearance === 'graphite' ? 'emerald' : 'graphite';
     save();
@@ -1384,6 +1386,7 @@ function initializeDebtTracker() {
   cabinetElement('cabinetDebtOpen').onclick=open;
   cabinetElement('cabinetDebtDetails').onclick=open;
   cabinetElement('cabinetDebtClose').onclick=()=>dialog.close();
+  dialog.addEventListener('close',()=>{if(document.body.dataset.view==='overview')renderBudgetDashboard()});
   cabinetElement('cabinetDebtAmountForm').onsubmit=event=>{
     event.preventDefault();
     const value=budgetParseCents(initialInput.value);
@@ -1406,4 +1409,107 @@ function initializeDebtTracker() {
     state.creditTracker.payments=state.creditTracker.payments.filter(payment=>payment.id!==button.dataset.debtDelete);
     save();renderDebtTracker();message.textContent='Платёж удалён.';
   };
+}
+
+/* Financial overview and category administration */
+let dashboardPeriod;
+function closePlannerSidebar(){
+  document.body.classList.remove('sidebar-open');
+  cabinetElement('sidebarToggle').setAttribute('aria-expanded','false');
+  cabinetElement('sidebarBackdrop').hidden=true;
+}
+function initializeBudgetDashboard(){
+  dashboardPeriod=monthlyFocusPeriod().key;
+  const change=key=>{
+    if(!/^\d{4}-(0[1-9]|1[0-2])$/.test(key)||key<'1900-01'||key>'9998-12')return;
+    dashboardPeriod=key;renderBudgetDashboard();
+  };
+  cabinetElement('dashMonth').onchange=e=>change(e.target.value);
+  cabinetElement('dashPrev').onclick=()=>change(shiftMandatoryMonth(dashboardPeriod,-1));
+  cabinetElement('dashNext').onclick=()=>change(shiftMandatoryMonth(dashboardPeriod,1));
+  cabinetElement('dashNow').onclick=()=>change(monthlyFocusPeriod().key);
+  cabinetElement('sidebarToggle').onclick=()=>{
+    if(document.body.classList.contains('sidebar-open'))return closePlannerSidebar();
+    document.body.classList.add('sidebar-open');
+    cabinetElement('sidebarToggle').setAttribute('aria-expanded','true');
+    cabinetElement('sidebarBackdrop').hidden=false;
+  };
+  cabinetElement('sidebarBackdrop').onclick=closePlannerSidebar;
+  document.addEventListener('keydown',e=>{if(e.key==='Escape')closePlannerSidebar()});
+  const go=panel=>{openPlannerView('treasury');selectTreasuryPanel(panel)};
+  cabinetElement('dashSalary').onclick=()=>{go('salary');salaryPeriod=dashboardPeriod;renderSalaryMonth()};
+  cabinetElement('dashExpense').onclick=()=>{go('expenses');renderExpenseBudget(dashboardPeriod);cabinetElement('budgetExpenseAmount').focus()};
+  cabinetElement('dashSavingsOpen').onclick=()=>openPlannerView('savings52');
+  cabinetElement('dashDebtOpen').onclick=()=>cabinetElement('cabinetDebtOpen').click();
+  const openCategories=()=>{renderExpenseCategoryEditor();cabinetElement('expenseCategoryDialog').showModal()};
+  cabinetElement('dashCategories').onclick=openCategories;
+  cabinetElement('budgetCategories').onclick=openCategories;
+  cabinetElement('categoryClose').onclick=()=>cabinetElement('expenseCategoryDialog').close();
+  cabinetElement('categoryAdd').onsubmit=e=>{
+    e.preventDefault();const fields=e.target.elements, name=fields.name.value.trim(),plan=budgetParseCents(fields.plan.value);
+    if(!name||plan===null){toast('Проверь название и сумму');return}
+    if(!Array.isArray(state.expenseCategories))state.expenseCategories=clone(allExpenseCategories());
+    const id=crypto.randomUUID();
+    state.expenseCategories.push({id,name,group:fields.group.value.trim(),planCents:plan});
+    const key=document.body.dataset.view==='overview'?dashboardPeriod:budgetPeriod;
+    for(const [month,record] of Object.entries(state.expenseBudgets||{}))record.plans[id]=month>=key?plan:0;
+    ensureExpenseBudget(key);state.expenseBudgets[key].plans[id]=plan;
+    e.target.reset();fields.plan.value='0';commitExpenseCategories();
+  };
+}
+function commitExpenseCategories(){
+  save();renderExpenseBudget();renderBudgetDashboard();renderExpenseCategoryEditor();toast();
+}
+function renderExpenseCategoryEditor(){
+  const target=cabinetElement('categoryList');target.replaceChildren();
+  allExpenseCategories().forEach(category=>{
+    const form=document.createElement('form');form.className='category-editor-row';
+    form.innerHTML='<label>Название<input name="name" required maxlength="120"></label><label>Группа<input name="group" maxlength="120"></label><label>План, ₽<input name="plan" required inputmode="decimal"></label><div class="helper-edit-actions"><button class="btn secondary" type="submit">Сохранить</button><button class="btn ghost" type="button" data-archive></button></div>';
+    const f=form.elements;f.name.value=category.name;f.group.value=category.group||'';f.plan.value=String(category.planCents/100);
+    const archive=form.querySelector('[data-archive]');archive.textContent=category.archived?'Восстановить':'Удалить';form.classList.toggle('archived',!!category.archived);
+    const get=()=>{if(!Array.isArray(state.expenseCategories))state.expenseCategories=clone(allExpenseCategories());return state.expenseCategories.find(c=>c.id===category.id)};
+    form.onsubmit=e=>{
+      e.preventDefault();const name=f.name.value.trim(),plan=budgetParseCents(f.plan.value);
+      if(!name||plan===null){toast('Проверь название и сумму');return}
+      const item=get(),oldPlan=item.planCents;
+      Object.assign(item,{name,group:f.group.value.trim(),planCents:plan});
+      const current=document.body.dataset.view==='overview'?dashboardPeriod:budgetPeriod;
+      if(plan!==oldPlan){ensureExpenseBudget(current);state.expenseBudgets[current].plans[item.id]=plan}
+      commitExpenseCategories();
+    };
+    archive.onclick=()=>{
+      if(!category.archived&&!confirm('Удалить категорию из новых расходов? История сохранится.'))return;
+      const item=get();item.archived=!item.archived;commitExpenseCategories();
+    };
+    target.append(form);
+  });
+}
+function renderBudgetDashboard(){
+  if(!dashboardPeriod)return;
+  const key=dashboardPeriod, year=key.slice(0,4), finance=financeMonthData(key), summary=treasuryOverviewData(key);
+  cabinetElement('dashMonth').value=key;cabinetElement('dashYear').textContent=year;
+  cabinetElement('dashNow').disabled=key===monthlyFocusPeriod().key;
+  const priorKey=Object.keys(state.expenseBudgets||{}).filter(k=>k<key).sort().at(-1);
+  const prior=state.expenseBudgets?.[priorKey];
+  const record=state.expenseBudgets?.[key]||{plans:Object.fromEntries(activeExpenseCategories().map(c=>[c.id,prior?.plans?.[c.id]??c.planCents])),expenses:[]};
+  const totals=expenseBudgetTotals(record);
+  const fmt=budgetMoney;
+  cabinetElement('dashKpis').innerHTML=[['Доход',finance.hasIncome?fmt(finance.income):'—'],['План расходов',fmt(totals.plan)],['Потрачено',fmt(totals.actual)],['Остаток денег',finance.hasIncome?fmt(summary.balance):'—']].map(([label,value])=>'<div class="budget-kpi"><span>'+label+'</span><strong>'+value+'</strong></div>').join('');
+  cabinetElement('dashIncome').innerHTML=financeTable(finance.incomes,'Источник',finance.income,'Доходы пока не внесены');
+  cabinetElement('dashPie').innerHTML=financePie(finance.expenses,'Расходы за '+mandatoryMonthTitle(key)).replace('</svg>','<circle cx="110" cy="110" r="55" fill="var(--panel-strong)"/></svg>');
+  const body=cabinetElement('dashRows');body.replaceChildren();
+  totals.rows.forEach(row=>{
+    const tr=document.createElement('tr');
+    tr.innerHTML='<th scope="row">'+esc(row.name)+(row.archived?' · архив':'')+'</th><td>'+esc(row.group||'—')+'</td><td>'+cabinetPercent.format(totals.plan?row.plan/totals.plan*100:0)+'%</td><td><input inputmode="decimal" aria-label="План '+esc(row.name)+'" value="'+row.plan/100+'"></td><td>'+fmt(row.actual)+'</td><td class="'+(row.remaining<0?'budget-over-text':'')+'">'+fmt(row.remaining)+'</td>';
+    const input=tr.querySelector('input');input.onchange=()=>{
+      const cents=budgetParseCents(input.value);if(cents===null){input.value=row.plan/100;toast('Проверь сумму');return}
+      ensureExpenseBudget(key);state.expenseBudgets[key].plans[row.id]=cents;save();renderBudgetDashboard();
+    };body.append(tr);
+  });
+  const savings=cabinetSavings(key).charts.filter(c=>!c.archived);
+  cabinetElement('dashSavings').innerHTML=savings.length?savings.map(c=>'<div class="dash-progress"><div class="row-between"><strong>'+esc(c.name)+'</strong><span>'+fmt(c.saved)+' / '+fmt(c.target)+'</span></div><progress max="'+Math.max(1,c.target)+'" value="'+Math.min(c.saved,Math.max(1,c.target))+'"></progress></div>').join(''):'<p class="small">Нет активных копилок</p>';
+  const debt=debtTotals();
+  cabinetElement('dashDebt').innerHTML=debt.initial?'<p>Осталось <strong>'+fmt(debt.remaining)+'</strong></p><progress max="100" value="'+debt.percent+'"></progress><p class="small">Погашено '+fmt(debt.paid)+' · текущий остаток</p>':'<p class="small">Кредит не задан</p>';
+  const annual=financeYearData(year);
+  cabinetElement('dashAnnual').innerHTML='<div class="scrollbox"><table class="finance-table"><thead><tr><th>Месяц</th><th>Доходы</th><th>Расходы</th><th>Разница</th></tr></thead><tbody>'+annual.months.map(m=>'<tr><th>'+esc(mandatoryMonthTitle(m.key))+'</th><td>'+fmt(m.income)+'</td><td>'+fmt(m.expense)+'</td><td>'+fmt(m.income-m.expense)+'</td></tr>').join('')+'</tbody><tfoot><tr><th>Итого</th><td>'+fmt(annual.income)+'</td><td>'+fmt(annual.expense)+'</td><td>'+fmt(annual.income-annual.expense)+'</td></tr></tfoot></table></div>'+financePair(annual,year);
 }
