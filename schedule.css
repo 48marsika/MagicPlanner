@@ -1,0 +1,109 @@
+/* Magic Planner build: 30 */
+.planner-schedule { min-width:0; }
+.planner-schedule-heading { display:flex;align-items:flex-start;justify-content:space-between;gap:18px;margin-bottom:16px; }
+.planner-schedule-heading h2 { margin:0 0 8px; }
+.planner-schedule-heading p { max-width:76ch;margin:0; }
+.planner-schedule-heading>.btn { flex-shrink:0;min-height:44px; }
+.planner-schedule-toolbar { display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:12px; }
+.planner-schedule-toolbar .btn { min-height:40px;padding:8px 12px; }
+.planner-schedule-toolbar>strong { font-size:14px;flex:1;min-width:220px; }
+.planner-schedule-toolbar input { width:160px;min-height:40px; }
+.planner-schedule-view-buttons { display:flex;gap:4px; }
+.planner-schedule-view-buttons [aria-pressed=true] { background:var(--accent);color:var(--on-accent,#fff); }
+.planner-schedule-settings { padding:10px 0;border-top:1px solid var(--line);border-bottom:1px solid var(--line);font-size:13px; }
+.planner-schedule-settings summary { cursor:pointer;font-weight:600; }
+.planner-schedule-settings>div { display:flex;gap:14px;align-items:end;flex-wrap:wrap;margin:12px 0; }
+.planner-schedule-settings label:not(.planner-schedule-confirm-setting) { display:grid;gap:5px;min-width:120px; }
+.planner-schedule-settings select { min-height:40px; }
+.planner-schedule-confirm-setting { display:flex;align-items:center;gap:8px;min-height:40px; }
+.planner-schedule-confirm-setting input { width:18px;height:18px;accent-color:var(--accent); }
+.planner-schedule-message { min-height:1.4em;margin:10px 0; }
+.planner-schedule-grid-scroll { max-height:610px;overflow:auto;border:1px solid var(--line);border-radius:16px; }
+.planner-schedule-grid-scroll:focus-visible { outline:2px solid var(--accent);outline-offset:3px; }
+.planner-schedule-grid { display:grid;grid-template-columns:48px repeat(7,minmax(0,1fr));position:relative;width:100%;padding-bottom:18px;box-sizing:border-box; }
+.planner-schedule-time-heading,.planner-schedule-day-heading { position:sticky;top:0;z-index:5;min-height:52px;background:var(--panel-strong);border-bottom:1px solid var(--line);text-align:center; }
+.planner-schedule-time-heading { display:flex;align-items:center;justify-content:center;font-size:10px;color:var(--muted); }
+.planner-schedule-day-heading { border-left:1px solid var(--line); }
+.planner-schedule-day-heading button { border:0;background:transparent;color:var(--text);width:100%;height:100%;min-height:52px;padding:6px;display:grid;align-content:center;gap:4px; }
+.planner-schedule-day-heading span { font-size:12px;color:var(--muted); }
+.planner-schedule-day-heading strong { font-size:13px; }
+.planner-schedule-day-heading.is-today strong { color:var(--accent); }
+.planner-schedule-hours { position:relative;font-size:10px;color:var(--muted); }
+.planner-schedule-hours>span { position:absolute;left:0;right:4px;height:20px;text-align:right;transform:translateY(-5px);pointer-events:none; }
+.planner-schedule-last-hour { transform:translateY(0)!important; }
+.planner-schedule-day-column { position:relative;border-left:1px solid var(--line);min-width:0; }
+.planner-schedule-day-column.is-today { background:color-mix(in srgb,var(--accent) 4%,transparent); }
+.planner-schedule-slot { position:absolute;left:0;width:100%;padding:0;border:0;border-top:1px solid color-mix(in srgb,var(--line) 75%,transparent);border-radius:0;background:transparent;color:var(--accent); }
+.planner-schedule-slot:nth-child(2n) { border-top-style:dashed; }
+.planner-schedule-slot:hover,.planner-schedule-slot:focus-visible { background:color-mix(in srgb,var(--accent) 8%,transparent); }
+.planner-schedule-slot:hover:after,.planner-schedule-slot:focus-visible:after { content:'+';font-size:16px;font-weight:700; }
+.planner-schedule-event { position:absolute;box-sizing:border-box;border:1px solid var(--accent);border-radius:8px;background:var(--month-soft,var(--panel-strong));color:var(--text);overflow:hidden;z-index:2;min-width:0;touch-action:pan-y; }
+.planner-schedule-event-copy { padding:4px 5px;pointer-events:none;display:grid;gap:3px; }
+.planner-schedule-event-copy time { font-size:10px;font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis; }
+.planner-schedule-event-copy strong { font-size:11px;line-height:1.25;font-weight:600;overflow-wrap:anywhere; }
+.planner-schedule-event-hit { position:absolute;inset:0;border:0;background:transparent;border-radius:inherit;width:100%;height:100%;padding:0;cursor:grab; }
+.planner-schedule-event-hit:focus-visible { outline:2px solid var(--accent);outline-offset:-3px; }
+.planner-schedule-resize { position:absolute;height:8px;width:60%;left:20%;padding:0;border:0;background:transparent;z-index:3;cursor:ns-resize; }
+.planner-schedule-resize:focus-visible { background:var(--accent);outline:none; }
+.planner-schedule-resize-start { top:0; }
+.planner-schedule-resize-end { bottom:0; }
+.schedule-status-done { border-color:var(--accent);opacity:.85; }
+.schedule-status-done .planner-schedule-event-hit { cursor:pointer; }
+.schedule-status-cancelled strong { text-decoration:line-through; }
+.planner-schedule-event-group { position:absolute;left:2px;right:2px;z-index:2;display:grid;align-content:start;gap:5px;padding:5px;border:1px solid var(--accent);border-radius:8px;background:var(--month-soft,var(--panel-strong));color:var(--text);overflow:hidden;text-align:left; }
+.planner-schedule-event-group time { font-size:10px;font-weight:600;white-space:nowrap; }
+.planner-schedule-event-group strong { font-size:11px; }
+.planner-schedule-gesture-preview { position:absolute;left:2px;right:2px;z-index:6;border:2px dashed var(--accent);background:var(--panel-strong);box-shadow:0 2px 9px color-mix(in srgb,var(--text) 20%,transparent);border-radius:8px;color:var(--text);padding:4px;font-size:11px;font-weight:700;pointer-events:none;box-sizing:border-box; }
+.planner-schedule-agenda { display:none; }
+.planner-schedule-agenda h3 { margin:0;font-size:18px; }
+.planner-schedule-agenda>ul { list-style:none;padding:0;margin:16px 0 0;display:grid;gap:12px; }
+.planner-schedule-agenda-entry { display:flex;align-items:center;justify-content:space-between;gap:18px;padding:14px;border:1px solid var(--line);border-left:4px solid var(--accent);border-radius:12px;background:var(--panel-strong); }
+.planner-schedule-agenda-entry>div { display:grid;gap:6px;min-width:0; }
+.planner-schedule-agenda-entry strong { overflow-wrap:anywhere; }
+.planner-schedule-agenda-entry time { font-size:13px;font-weight:700; }
+.planner-schedule-agenda-entry p { white-space:pre-wrap;overflow-wrap:anywhere;margin:3px 0 0; }
+.planner-schedule-empty { padding:20px;color:var(--muted);border:1px dashed var(--line);border-radius:12px; }
+.planner-schedule-day-strip { display:none;grid-template-columns:repeat(7,minmax(0,1fr));gap:5px;margin:12px 0 18px; }
+.planner-schedule-day-strip .btn { display:grid;justify-items:center;gap:4px;padding:8px 3px;min-height:58px;position:relative; }
+.planner-schedule-day-strip span { font-size:11px; }
+.planner-schedule-day-strip strong { font-size:15px; }
+.planner-schedule-day-strip i { position:absolute;width:4px;height:4px;bottom:4px;border-radius:50%;background:currentColor; }
+.planner-schedule[data-schedule-view=agenda] .planner-schedule-grid-scroll { display:none; }
+.planner-schedule[data-schedule-view=agenda] .planner-schedule-day-strip { display:grid; }
+.planner-schedule[data-schedule-view=agenda] .planner-schedule-agenda { display:block; }
+.planner-schedule-dialog { width:min(660px,calc(100% - 24px)); }
+.planner-schedule-dialog h2 { margin:0;font-size:24px; }
+.planner-schedule-dialog form>label,.planner-schedule-form-grid>label { display:grid;gap:6px;margin:14px 0;font-size:13px;font-weight:600; }
+.planner-schedule-form-grid { display:grid;grid-template-columns:1fr 1fr;gap:0 16px; }
+.planner-schedule-dialog input:not([type=checkbox]),.planner-schedule-dialog textarea,.planner-schedule-dialog select { width:100%;min-width:0;min-height:44px; }
+.planner-schedule-overlap { padding:12px;border:1px solid var(--line);border-radius:12px;font-size:13px;background:var(--panel-strong); }
+.planner-schedule-overlap label { display:flex;align-items:center;gap:10px;font-weight:600; }
+.planner-schedule-overlap input { width:18px;height:18px;accent-color:var(--accent); }
+.planner-schedule-dialog-actions { display:flex;justify-content:flex-end;align-items:center;gap:12px;margin-top:18px; }
+.planner-schedule-delete { color:var(--danger,#a52b2b)!important;margin-right:auto; }
+.planner-schedule-group-entry { display:grid;gap:7px;width:100%;text-align:left;padding:14px;border:1px solid var(--line);border-radius:12px;background:var(--panel-strong);color:var(--text);margin-top:12px; }
+.planner-schedule-group-entry span { overflow-wrap:anywhere; }
+.planner-schedule-group-entry small { color:var(--muted); }
+@media(max-width:700px) {
+  .planner-schedule-heading { flex-direction:column;gap:12px; }
+  .planner-schedule-heading>.btn { width:100%; }
+  .planner-schedule-toolbar>strong { order:5;flex-basis:100%;min-width:0; }
+  .planner-schedule-toolbar input { margin-left:auto;max-width:155px;font-size:16px;min-height:44px; }
+  .planner-schedule-toolbar .btn { min-height:44px; }
+  .planner-schedule-view-buttons { display:none; }
+  .planner-schedule-grid-scroll { display:none!important; }
+  .planner-schedule-day-strip { display:grid; }
+  .planner-schedule-agenda { display:block; }
+  .planner-schedule-agenda>.row-between { align-items:flex-start;gap:10px; }
+  .planner-schedule-agenda>.row-between .btn { font-size:12px;min-height:44px; }
+  .planner-schedule-agenda-entry { align-items:stretch;flex-direction:column;gap:12px; }
+  .planner-schedule-agenda-entry>.btn { min-height:44px; }
+  .planner-schedule-settings select,.planner-schedule-dialog input:not([type=checkbox]),.planner-schedule-dialog textarea,.planner-schedule-dialog select { font-size:16px; }
+  .planner-schedule-settings label:not(.planner-schedule-confirm-setting) { flex:1; }
+  .planner-schedule-dialog-actions { flex-wrap:wrap; }
+  .planner-schedule-dialog-actions>.btn { min-height:44px; }
+}
+@media print {
+  .planner-schedule-heading>.btn,.planner-schedule-toolbar,.planner-schedule-settings,.planner-schedule-message,.planner-schedule-day-strip { display:none!important; }
+  .planner-schedule-grid-scroll { max-height:none!important;overflow:visible!important; }
+}

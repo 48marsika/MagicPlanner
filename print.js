@@ -1,4 +1,4 @@
-/* Magic Planner build: 29 */
+/* Magic Planner build: 30 */
 /* A report copy is prepared for the browser's native Print / Save as PDF. */
 const plannerPrintViews = {overview:'Обзор',planning:'Кабинет',work:'Работа',personal:'Личное',other:'Прочее',week:'Неделя',month:'Месяц',treasury:'Финансы',development:'Моё развитие',projects:'Проект',misc:'Дом',settings:'Настройки'};
 const plannerPrintAliases = {cabinet:'planning',savings52:'treasury',body:'development'};
@@ -171,7 +171,7 @@ function preparePlannerPrint(requestedView) {
   const active=document.querySelector('section.view.active');
   const view=plannerPrintCanonical(requestedView||document.body.dataset.view||active?.id);
   const source=document.getElementById(view);
-  if((!Object.hasOwn(plannerPrintViews,view)&&!source?.classList.contains('builder-custom-view'))||!source?.matches('section.view'))return null;
+  if((!Object.hasOwn(plannerPrintViews,view)&&!source?.classList.contains('builder-custom-view'))||!source?.matches('section.view,section#planning'))return null;
   const configured=typeof builderConfig==='function'?builderConfig().sections.find(section=>section.id===view):null;
   const sectionTitle=configured?.title||plannerPrintViews[view]||source.querySelector('h1')?.textContent||'Мой раздел';
   const root=document.createElement('article');root.id='plannerPrintRoot';root.className='planner-print-root';root.dataset.printView=view;

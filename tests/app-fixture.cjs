@@ -14,6 +14,7 @@ async function createApp(seed) {
   w.Element.prototype.scrollIntoView=function(){};
   w.Element.prototype.animate=function(){return {finished:Promise.resolve(),cancel(){}}};
   w.HTMLDialogElement.prototype.showModal=function(){this.open=true;};
+  w.HTMLDialogElement.prototype.show=function(){this.open=true;};
   w.HTMLDialogElement.prototype.close=function(){this.open=false;this.dispatchEvent(new w.Event('close'));};
   w.confirm=()=>true;w.alert=message=>errors.push(new Error(message));
   w.fetch=()=>Promise.reject(new Error('Network disabled in app test'));
@@ -21,10 +22,10 @@ async function createApp(seed) {
   if(seed)w.localStorage.setItem('yuliaPlannerV3',JSON.stringify(seed));
   const context=dom.getInternalVMContext();
   const run=source=>vm.runInContext(source,context);
-  for(const name of ['cabinet.js','persistence.js','planner.js','treasury-table.js','development.js','workspace.js','planner-sections.js','builder-blocks.js','sidebar-builder.js','print.js']) {
+  for(const name of ['cabinet.js','persistence.js','planner.js','treasury-table.js','development.js','workspace.js','planner-sections.js','overview-floating.js','schedule.js','builder-blocks.js','sidebar-builder.js','print.js']) {
     new vm.Script(fs.readFileSync(path.join(repo,name),'utf8'),{filename:name}).runInContext(context);
   }
-  run('initializeCabinet();initializeBudgetDashboard();initializeWorkspace();initTreasuryTable();initDevelopment();initPlannerSections();initBuilderBlocks();initSidebarBuilder();initPlannerPrint();renderAll();openPlannerView("overview");');
+  run('initializeCabinet();initializeBudgetDashboard();initializeWorkspace();initTreasuryTable();initDevelopment();initPlannerSections();initOverviewFloatingWindows();initPlannerSchedule();initBuilderBlocks();initSidebarBuilder();initPlannerPrint();renderAll();openPlannerView("overview");');
   await w.MagicPlannerPersistence.ready;
   await new Promise(resolve=>setTimeout(resolve,0));
   return {dom,window:w,document:w.document,run,errors,state:()=>JSON.parse(JSON.stringify(w.MagicPlannerBridge.getState())),close:()=>dom.window.close()};

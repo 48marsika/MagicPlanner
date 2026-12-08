@@ -1,4 +1,4 @@
-/* Magic Planner build: 29 */
+/* Magic Planner build: 30 */
 (function (root) {
   'use strict';
   const VERSION=5, PREFIX='magic-planner:v5:', LOCAL='local';
@@ -10,6 +10,35 @@
     return JSON.stringify(value);
   }
   const equal=(a,b)=>canonical(a)===canonical(b);
+  function validatePlannerExtensions(value){
+    const text=(item,max)=>typeof item==='string'&&item.length<=max;
+    const id=item=>text(item,160)&&/^[A-Za-z0-9][A-Za-z0-9_.:-]*$/.test(item)&&!['__proto__','prototype','constructor'].includes(item);
+    const month=item=>typeof item==='string'&&/^\d{4}-(?:0[1-9]|1[0-2])$/.test(item)&&item>='1900-01'&&item<='9998-12';
+    const date=item=>{
+      if(typeof item!=='string'||!/^\d{4}-\d{2}-\d{2}$/.test(item)||!month(item.slice(0,7)))return false;
+      const parsed=new Date(item+'T12:00:00Z');return Number.isFinite(parsed.getTime())&&parsed.toISOString().slice(0,10)===item;
+    };
+    function records(items,label){
+      if(!Array.isArray(items)||items.length>20000)throw new Error('Некорректный список: '+label);
+      const ids=new Set();
+      for(const item of items){if(!plain(item)||!id(item.id)||ids.has(item.id))throw new Error('Некорректный или повторяющийся ID: '+label);ids.add(item.id);}
+    }
+    if(value.developmentItems!==undefined){
+      records(value.developmentItems,'Моё развитие');
+      for(const item of value.developmentItems){
+        let safeUrl=item.url==='';
+        if(text(item.url,2048)&&item.url){try{const url=new URL(item.url);safeUrl=['https:','http:'].includes(url.protocol)&&!url.username&&!url.password;}catch{}}
+        if(!text(item.name,200)||!item.name.trim()||!safeUrl||!month(item.month)||!Number.isSafeInteger(item.priceCents)||item.priceCents<0||item.priceCents>1e12||!['work','personal'].includes(item.context)||typeof item.done!=='boolean')throw new Error('Проверь поля таблицы «Моё развитие».');
+      }
+    }
+    if(value.scheduleEntries!==undefined){
+      records(value.scheduleEntries,'Расписание');
+      for(const item of value.scheduleEntries){
+        if(!text(item.title,240)||!item.title.trim()||!date(item.date)||!Number.isInteger(item.startMinute)||item.startMinute<0||item.startMinute>1435||!Number.isInteger(item.durationMinutes)||item.durationMinutes<5||item.startMinute+item.durationMinutes>1440||!text(item.notes,5000)||!['scheduled','done','cancelled'].includes(item.status)||!Number.isSafeInteger(item.revision)||item.revision<0)throw new Error('Проверь дату, время и длительность записи расписания.');
+        for(const key of ['createdAt','updatedAt'])if(item[key]!=null&&(!text(item[key],64)||!Number.isFinite(Date.parse(item[key]))))throw new Error('Некорректная дата изменения расписания.');
+      }
+    }
+  }
   function validateWorkspaceBuilder(builder){
     if(builder==null)return;
     const fail=message=>{throw new Error('Некорректный конструктор разделов: '+message);};
@@ -116,6 +145,7 @@
       }
     }
     validateWorkspaceBuilder(value.workspaceBuilder);
+    validatePlannerExtensions(value);
     return copy(value);
   }
   function parseBackup(text,template){
@@ -129,7 +159,7 @@
   }
   function summary(state){
     const tasks=Object.values(state.week||{}).flat().filter(t=>t&&String(t.text||'').trim()).length;
-    return tasks+' задач недели, '+(state.yearGoals||[]).length+' целей, '+(state.habits||[]).length+' привычек';
+    return tasks+' задач недели, '+(state.yearGoals||[]).length+' целей, '+(state.habits||[]).length+' привычек'+(state.developmentItems?.length?', '+state.developmentItems.length+' записей развития':'')+(state.scheduleEntries?.length?', '+state.scheduleEntries.length+' событий расписания':'');
   }
   function decision(record,remote,token){
     if(remote&&equal(record.state,remote))return 'same';

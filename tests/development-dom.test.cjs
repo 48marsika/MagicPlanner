@@ -144,15 +144,80 @@ test('copy previous month appends only the selected direction and never duplicat
   f.dom.window.close();
 });
 
-test('development tabs support keyboard focus without saving state',()=>{
+test('legacy direction filtering stays secondary and never saves state while choosing a view',()=>{
   const f=fixture();
-  f.document.getElementById('developmentPersonalTab').dispatchEvent(new f.window.KeyboardEvent('keydown',{key:'Home',bubbles:true}));
+  assert.equal(f.document.querySelector('.development-context-tabs').hidden,true);
+  assert.equal(f.document.getElementById('developmentLegacyDetails').open,false);
+  const filter=f.document.getElementById('developmentLegacyContext');filter.value='work';change(f.window,filter);
   assert.equal(f.document.getElementById('developmentWorkTab').getAttribute('aria-selected'),'true');
-  assert.equal(f.document.activeElement.id,'developmentWorkTab');
   assert.equal(f.document.getElementById('developmentContextPanel').getAttribute('aria-labelledby'),'developmentWorkTab');
-  f.document.getElementById('developmentWorkTab').dispatchEvent(new f.window.KeyboardEvent('keydown',{key:'ArrowRight',bubbles:true}));
+  filter.value='personal';change(f.window,filter);
   assert.equal(f.document.getElementById('developmentPersonalTab').getAttribute('aria-selected'),'true');
   assert.equal(f.saved(),0);
+  f.dom.window.close();
+});
+
+test('training is the primary editable table and a read render never creates or migrates legacy state',()=>{
+  const f=fixture({'2026-12':[{id:'old',name:'Старая привычка',days:[1],goal:8}]});
+  const before=JSON.stringify(f.window.state);f.window.renderDevelopment();
+  assert.equal(JSON.stringify(f.window.state),before);
+  assert.equal('developmentItems' in f.window.state,false);
+  const host=f.document.getElementById('development');
+  assert.ok([...host.children].indexOf(f.document.getElementById('developmentTraining'))<[...host.children].indexOf(f.document.getElementById('developmentLegacyDetails')));
+  assert.deepEqual([...f.document.querySelectorAll('.development-training-table th')].slice(0,6).map(cell=>cell.textContent),['Название','Ссылка','Месяц','Цена, ₽','Выбор','Готовность']);
+  assert.ok(f.document.getElementById('developmentLegacyDetails').contains(f.document.getElementById('body')));
+  assert.equal(f.saved(),0);f.dom.window.close();
+});
+
+test('training add and inline edits retain exact money, choices and readiness without changing legacy plans',()=>{
+  const f=fixture({'2026-12':[{id:'old',name:'Старая привычка',days:[1]}]});
+  const oldPlans=JSON.stringify(f.window.state.monthlyPlans),oldBody=JSON.stringify(f.window.state.body);
+  click(f.window,f.document.getElementById('developmentTrainingAdd'));
+  const form=f.document.getElementById('developmentTrainingForm');
+  form.elements.name.value='Курс испанского';form.elements.url.value='https://example.test/course';form.elements.month.value='2026-12';form.elements.price.value='1 234,50';form.elements.context.value='work';
+  form.dispatchEvent(new f.window.Event('submit',{bubbles:true,cancelable:true}));
+  const row=f.window.state.developmentItems[0];assert.equal(row.priceCents,123450);assert.equal(row.context,'work');
+  assert.equal(row.url,'https://example.test/course');
+  let input=f.document.querySelector('[data-training-field="priceCents"]');input.value='0,29';change(f.window,input);assert.equal(row.priceCents,29);
+  input=f.document.querySelector('[data-training-field="context"]');input.value='personal';change(f.window,input);assert.equal(row.context,'personal');
+  input=f.document.querySelector('[data-training-field="done"]');input.checked=true;change(f.window,input);assert.equal(row.done,true);
+  input=f.document.querySelector('[data-training-field="name"]');input.value='Мой испанский';change(f.window,input);assert.equal(row.name,'Мой испанский');
+  const summary=f.window.getDevelopmentSummary('2026-12');assert.equal(summary.training.total,1);assert.equal(summary.training.done,1);assert.equal(summary.training.percent,100);assert.equal(summary.training.priceCents,29);assert.equal(summary.total,1);
+  assert.equal(JSON.stringify(f.window.state.monthlyPlans),oldPlans);assert.equal(JSON.stringify(f.window.state.body),oldBody);
+  click(f.window,f.document.querySelector('[data-training-delete]'));assert.equal(f.window.state.developmentItems.length,0);
+  f.undo();assert.equal(f.window.state.developmentItems.length,1);assert.equal(f.window.state.developmentItems[0].priceCents,29);assert.equal(f.window.state.developmentItems[0].done,true);
+  f.dom.window.close();
+});
+
+test('invalid inline URLs, prices and empty names leave the saved training record unchanged',()=>{
+  const f=fixture();f.window.state.developmentItems=[{id:'course',name:'Курс',url:'https://example.test/',month:'2026-12',priceCents:500,context:'personal',done:false}];f.window.renderDevelopment();
+  for(const [field,value]of [['url','javascript:alert(1)'],['priceCents','-5'],['name','   ']]){
+    const input=f.document.querySelector('[data-training-field="'+field+'"]');input.value=value;change(f.window,input);assert.equal(input.getAttribute('aria-invalid'),'true');
+  }
+  assert.equal(f.window.state.developmentItems[0].url,'https://example.test/');assert.equal(f.window.state.developmentItems[0].priceCents,500);assert.equal(f.window.state.developmentItems[0].name,'Курс');assert.equal(f.saved(),0);
+  f.dom.window.close();
+});
+
+test('month filtering reads all records and changing month keeps the row in the same source',()=>{
+  const f=fixture();f.window.state.developmentItems=[{id:'one',name:'Декабрь',url:'',month:'2026-12',priceCents:0,context:'personal',done:false},{id:'two',name:'Январь',url:'',month:'2027-01',priceCents:100,context:'work',done:true}];f.window.renderDevelopment();
+  const filter=f.document.getElementById('developmentTrainingMonthFilter');filter.value='2026-12';change(f.window,filter);
+  assert.equal(f.document.querySelectorAll('[data-training-id]').length,1);
+  const input=f.document.querySelector('[data-training-field="month"]');input.value='2027-02';change(f.window,input);
+  assert.equal(f.window.state.developmentItems[0].month,'2027-02');
+  click(f.window,f.document.getElementById('developmentTrainingShowAll'));assert.equal(f.document.querySelectorAll('[data-training-id]').length,2);
+  assert.equal(f.window.getDevelopmentSummary('2026-12').training.total,0);assert.equal(f.window.getDevelopmentSummary('2027-01','work').training.done,1);
+  f.dom.window.close();
+});
+
+test('a training draft and old inline controls cannot modify a replacement account state',()=>{
+  const f=fixture();let scope='alice';f.window.MagicPlannerPersistence={getScope:()=>scope};
+  f.window.state.developmentItems=[{id:'same',name:'Алиса',url:'',month:'2026-12',priceCents:0,context:'personal',done:false}];f.window.renderDevelopment();
+  const old=f.document.querySelector('[data-training-field="name"]');
+  click(f.window,f.document.getElementById('developmentTrainingAdd'));const form=f.document.getElementById('developmentTrainingForm');form.elements.name.value='Черновик Алисы';
+  scope='bob';f.window.state={monthlyPlans:{},body:{rows:{}},developmentItems:[{id:'same',name:'Боб',url:'',month:'2026-12',priceCents:0,context:'personal',done:false}]};
+  form.dispatchEvent(new f.window.Event('submit',{bubbles:true,cancelable:true}));assert.equal(f.window.state.developmentItems.length,1);
+  old.value='Из старого поля';f.window.developmentTrainingChanged({target:old});assert.equal(f.window.state.developmentItems[0].name,'Боб');
+  f.document.dispatchEvent(new f.window.CustomEvent('planner:scope-change'));assert.equal(f.document.getElementById('developmentTrainingDialog').open,false);assert.equal(f.saved(),0);
   f.dom.window.close();
 });
 

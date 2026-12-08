@@ -1,4 +1,4 @@
-/* Magic Planner build: 29 */
+/* Magic Planner build: 30 */
 (function(root){
   'use strict';
   const builtins=[
@@ -6,6 +6,8 @@
     ['treasury','Финансы','₽'],['projects','Проект','▤'],['personal','Личное','♡'],['misc','Дом','♧'],['other','Прочее','▧'],['settings','Настройки','⚙']
   ];
   const builtinIds=new Set(builtins.map(item=>item[0]));
+  // Cabinet keeps its shared block references, but opens from Overview as a window.
+  const floatingOnly=id=>id==='planning';
   const copy=value=>JSON.parse(JSON.stringify(value));
   const object=value=>!!value&&typeof value==='object'&&!Array.isArray(value);
   const safeId=value=>typeof value==='string'&&/^[A-Za-z0-9][A-Za-z0-9_.:-]{0,159}$/.test(value);
@@ -47,8 +49,10 @@
     }
   }
   function moveSection(config,id,delta){
-    const at=config.sections.findIndex(section=>section.id===id),to=at+delta;
-    if(at<0||to<0||to>=config.sections.length)return false;
+    const menu=config.sections.filter(section=>!floatingOnly(section.id));
+    const index=menu.findIndex(section=>section.id===id),target=menu[index+delta];
+    if(index<0||!target)return false;
+    const at=config.sections.findIndex(section=>section.id===id),to=config.sections.findIndex(section=>section.id===target.id);
     const [section]=config.sections.splice(at,1);config.sections.splice(to,0,section);return true;
   }
   function restoreSection(config,section,{before,after,index}={}){
@@ -131,7 +135,8 @@
     const list=document.getElementById('builderMenuList');if(!list||!document.getElementById('builderMenuDialog').open)return;
     const focused=document.activeElement,focusedId=focused?.closest('[data-menu-section]')?.dataset.menuSection,focusedAction=focused?.dataset.menuAction;
     list.replaceChildren();
-    config.sections.forEach((section,index)=>{
+    const menu=config.sections.filter(section=>!floatingOnly(section.id));
+    menu.forEach((section,index)=>{
       const row=document.createElement('div');row.className='builder-menu-row';row.dataset.menuSection=section.id;
       const visibility=document.createElement('label');visibility.className='builder-menu-visible';
       const check=document.createElement('input');check.type='checkbox';check.checked=!section.hidden;check.dataset.menuAction='visible';check.setAttribute('aria-label','Показать в меню: '+section.title);
@@ -139,7 +144,7 @@
       check.onchange=()=>guarded(()=>mutateBuilder(draft=>{const target=draft.sections.find(item=>item.id===section.id);if(target)target.hidden=!check.checked;}));
       const actions=document.createElement('div');actions.className='builder-menu-actions';
       for(const [delta,label]of [[-1,'Выше'],[1,'Ниже']]){
-        const button=document.createElement('button');button.type='button';button.className='btn ghost';button.textContent=delta<0?'↑':'↓';button.dataset.menuAction=delta<0?'up':'down';button.setAttribute('aria-label',label+': '+section.title);button.disabled=delta<0?index===0:index===config.sections.length-1;
+        const button=document.createElement('button');button.type='button';button.className='btn ghost';button.textContent=delta<0?'↑':'↓';button.dataset.menuAction=delta<0?'up':'down';button.setAttribute('aria-label',label+': '+section.title);button.disabled=delta<0?index===0:index===menu.length-1;
         button.onclick=()=>guarded(()=>mutateBuilder(draft=>moveSection(draft,section.id,delta)));actions.append(button);
       }
       const rename=document.createElement('button');rename.type='button';rename.className='btn secondary';rename.textContent='Переименовать';rename.dataset.menuAction='rename';rename.onclick=()=>openSectionEditor(section.id);actions.append(rename);
@@ -159,8 +164,10 @@
       if(nav){
         const known=new Map([...nav.querySelectorAll('.navbtn')].map(button=>[button.dataset.view,button]));
         const valid=new Set(config.sections.map(section=>section.id));
+        known.get('planning')?.remove();
         for(const [id,button]of known)if(!valid.has(id)&&!builtinIds.has(id))button.remove();
         for(const section of config.sections){
+          if(floatingOnly(section.id))continue;
           let button=nativeButtons.get(section.id)||known.get(section.id);
           if(!button){button=document.createElement('button');button.type='button';button.className='navbtn';button.dataset.view=section.id;const icon=document.createElement('span');icon.setAttribute('aria-hidden','true');icon.textContent='▤';button.append(icon,document.createElement('span'));button.onclick=()=>openPlannerView(section.id);}
           button.lastElementChild.textContent=section.title;button.hidden=section.hidden;button.setAttribute('aria-label',section.title);nav.append(button);
@@ -170,7 +177,7 @@
         nav.append(footer);
       }
       for(const section of config.sections){
-        const page=document.getElementById(section.id);if(!page?.classList.contains('view'))continue;
+        const page=document.getElementById(section.id);if(!page||!page.classList.contains('view')&&!floatingOnly(section.id))continue;
         const heading=page.querySelector('h1');if(heading)heading.textContent=section.title;
         const host=addTools(section,page);
         if(!host.contains(document.activeElement)||!document.activeElement?.matches('input,textarea,select,[contenteditable="true"]'))root.renderSectionBlocks?.(section,host);

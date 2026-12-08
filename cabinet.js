@@ -1,4 +1,4 @@
-/* Magic Planner build: 29 */
+/* Magic Planner build: 30 */
 /* Dashboard and the shared monthly plans table. */
 let cabinetPeriod;
 let cabinetDate;
@@ -1313,7 +1313,7 @@ function initializeCabinetLayout() {
   cabinetElement('cabinetLayoutOpen').onclick=()=>{draft=normalizedCabinetLayout();render();dialog.showModal();};
   cabinetElement('cabinetLayoutClose').onclick=()=>dialog.close();
   cabinetElement('cabinetLayoutReset').onclick=()=>{draft=normalizedCabinetLayout({});render();};
-  cabinetElement('cabinetLayoutSave').onclick=()=>{state.cabinetLayout=normalizedCabinetLayout(draft);state.cabinetLayout.version=26;save();renderCabinetLayout();dialog.close();};
+  cabinetElement('cabinetLayoutSave').onclick=()=>{state.cabinetLayout=normalizedCabinetLayout(draft);state.cabinetLayout.version=30;save();renderCabinetLayout();dialog.close();};
   list.onchange=event=>{
     if(!event.target.matches('[data-layout-visible]'))return;
     const key=event.target.closest('[data-layout-key]').dataset.layoutKey;

@@ -1,5 +1,6 @@
-/* Magic Planner build: 29 */
+/* Magic Planner build: 30 */
 let plannerCabinetMode='week';
+let plannerSectionsReady=false;
 const plannerSectionNames={overview:'Обзор',planning:'Кабинет',work:'Работа',development:'Моё развитие',treasury:'Финансы',projects:'Проект',personal:'Личное',misc:'Дом',other:'Прочее',settings:'Настройки'};
 function plannerSectionElement(id){return document.getElementById(id);}
 function plannerSectionConfig(){
@@ -49,7 +50,7 @@ function renderPlannerCabinet(){
   page.dataset.printPeriod=plannerCabinetMode==='week'?weekRangeLabel(state.weekStart):cabinetPeriod;
 }
 function renderPlannerSections(){
-  if(document.body.dataset.view==='planning')renderPlannerCabinet();
+  if(document.body.dataset.view==='planning'||window.OverviewFloatingWindows?.isOpen('cabinet'))renderPlannerCabinet();
   renderPlannerSectionSummaries();
   const work=plannerSectionElement('workSummary'),personal=plannerSectionElement('personalSummary');
   const plans=state.monthlyPlans?.[localPlannerDate().slice(0,7)]||[];
@@ -60,8 +61,9 @@ function renderPlannerSections(){
   const savingsLink=plannerSectionElement('overviewSavingsLink');if(savingsLink)savingsLink.textContent='Все накопления ›';
 }
 function initPlannerSections(){
+  if(plannerSectionsReady)return;plannerSectionsReady=true;
   const app=document.querySelector('.app');
-  const planning=document.createElement('section');planning.id='planning';planning.className='view';planning.setAttribute('aria-labelledby','planningTitle');
+  const planning=document.createElement('section');planning.id='planning';planning.className='overview-cabinet-source';planning.hidden=true;planning.setAttribute('aria-labelledby','planningTitle');
   planning.innerHTML='<div class="dashboard-heading"><div><h1 id="planningTitle">Кабинет</h1><p class="small">Ежедневные дела и планы на месяц</p></div></div><div class="planning-tabs" role="tablist" aria-label="Период планирования"><button class="btn secondary active" type="button" role="tab" aria-selected="true" data-planning-mode="week">Неделя</button><button class="btn secondary" type="button" role="tab" aria-selected="false" data-planning-mode="month">Месяц</button></div><div id="planningPanels"></div>';
   const slot=planning.querySelector('#planningPanels');
   for(const id of ['week','month']){const panel=plannerSectionElement(id);panel.classList.remove('view','active');panel.classList.add('planning-panel');panel.setAttribute('role','tabpanel');slot.append(panel);}
@@ -74,14 +76,15 @@ function initPlannerSections(){
   }
   plannerSectionElement('treasury').querySelector('.workspace-heading h1').textContent='Финансы';
   plannerSectionElement('projects').querySelector('h1').textContent='Проект';
-  const summary=document.createElement('article');summary.className='card cabinet-card';summary.dataset.cabinetBlock='sections';summary.innerHTML='<h2>Все разделы</h2><div id="allSectionsSummary" class="planner-section-summaries"></div>';
-  plannerSectionElement('cabinetBlocks').append(summary);
-  cabinetBlockLabels.sections='Сводка всех разделов';
   const previousOpen=openPlannerView;
   openPlannerView=function(view){
-    let target=view;
-    if(['week','month','goals','mandatory','habits','cabinet'].includes(view)){plannerCabinetMode=['month','habits'].includes(view)?'month':'week';target='planning';}
-    previousOpen(target);if(target==='planning')renderPlannerCabinet();
+    if(['planning','week','month','goals','mandatory','habits','cabinet'].includes(view)){
+      plannerCabinetMode=['month','habits'].includes(view)?'month':'week';
+      if(window.OverviewFloatingWindows?.isReady())openOverviewWindow(view==='goals'?'goals':'cabinet');
+      else previousOpen('overview');
+      renderPlannerCabinet();return;
+    }
+    previousOpen(view);
   };
   const previousRender=renderWorkspace;
   renderWorkspace=function(){previousRender();renderPlannerSections();};
