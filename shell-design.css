@@ -1,4 +1,4 @@
-/* Magic Planner build: 36 */
+/* Magic Planner build: 37 */
 body[data-shell-design] { --shell-sidebar-width:224px;--shell-sidebar-space:252px }
 body[data-shell-design] .planner-masthead #plannerNavSlot { width:var(--shell-sidebar-width);padding:12px;display:flex;flex-direction:column;gap:12px;border-radius:20px;box-shadow:0 6px 26px color-mix(in srgb,var(--text) 6%,transparent);scrollbar-width:thin }
 .shell-sidebar-header { display:flex;align-items:center;justify-content:space-between;gap:5px;flex-shrink:0;min-height:38px;padding:1px 1px 10px;border-bottom:1px solid var(--line) }
@@ -25,7 +25,8 @@ body[data-shell-design] #plannerShellThemeSlot #cabinetTheme { width:38px;height
 .shell-tooltip { position:fixed;z-index:90;max-width:210px;padding:8px 11px;background:var(--text);color:var(--panel-strong);box-shadow:0 4px 18px #0002;border-radius:9px;font-size:12px;line-height:1.35;overflow-wrap:anywhere;transform:translateY(-50%);pointer-events:none }
 .shell-tooltip[hidden] { display:none }
 @media(min-width:900px) {
-  body[data-shell-design]:not([data-device="phone"]) .app { width:min(calc(100% - var(--shell-sidebar-space) - 16px),var(--content-width));margin-left:max(var(--shell-sidebar-space),calc((100% - var(--content-width) + var(--shell-sidebar-space) - 16px)/2));margin-right:16px }
+  body[data-shell-design]:not([data-device="phone"]) .app { width:min(calc(100% - var(--shell-sidebar-space) - 16px),var(--content-width));margin-left:var(--shell-sidebar-space);margin-right:16px }
+  body[data-shell-design][data-device="auto"] .app { width:calc(100% - var(--shell-sidebar-space) - 16px) }
   body[data-shell-design][data-sidebar-collapsed="true"]:not([data-device="phone"]) { --shell-sidebar-width:76px;--shell-sidebar-space:104px }
   body[data-shell-design][data-sidebar-collapsed="true"]:not([data-device="phone"]) .shell-sidebar-brand { display:none }
   body[data-shell-design][data-sidebar-collapsed="true"]:not([data-device="phone"]) .shell-sidebar-header { justify-content:center }
