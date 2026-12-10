@@ -1,4 +1,4 @@
-/* Magic Planner build: 36 */
+/* Magic Planner build: 37 */
 /* Notes and readiness are views of shared blocks, never separate records. */
 (function(root){
   'use strict';

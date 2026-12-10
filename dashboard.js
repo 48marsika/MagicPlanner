@@ -1,4 +1,4 @@
-/* Magic Planner build: 36 */
+/* Magic Planner build: 37 */
 /* Account-owned dashboard preferences; all task/event views use existing records. */
 (function(root){
   'use strict';
@@ -46,10 +46,10 @@
     const entry=scheduleCurrentEntry(id);if(!entry){report('Событие уже удалено.');return;}
     openPlannerView('work');plannerScheduleDate=entry.date;renderPlannerSchedule();openPlannerScheduleEntry(id);
   }
-  function renderBanner(){
-    const hero=document.querySelector('.hero');if(!hero)return;hero.classList.add('planner-compact-banner');
-    const image=get('monthArtImage'),cozy=state.settings.appearance==='cozy';hero.toggleAttribute('data-cozy-banner',cozy);
-    if(cozy&&image){image.src='./assets/cozy-companions.webp';image.alt='';}
+  function hideLegacyBanner(){
+    const hero=get('plannerBanner')||document.querySelector('.hero');if(!hero)return;
+    hero.id='plannerBanner';hero.hidden=true;hero.setAttribute('aria-hidden','true');
+    hero.classList.remove('planner-compact-banner');hero.removeAttribute('data-cozy-banner');
   }
   function titles(){
     for(const [key,fallback]of Object.entries(defaults)){
@@ -113,7 +113,7 @@
   }
   function renderPlannerDashboard(){
     if(!initialized||rendering)return;rendering=true;
-    try{renderBanner();titles();renderClock();renderNext();renderCountdown();renderDay();renderHabits();renderCabinetLayout();}
+    try{hideLegacyBanner();titles();renderClock();renderNext();renderCountdown();renderDay();renderHabits();renderCabinetLayout();}
     finally{rendering=false;}
   }
   function initPlannerDashboard(){
@@ -131,7 +131,7 @@
     document.addEventListener('click',event=>{const target=event.target.closest('button');if(!target)return;if(target.hasAttribute('data-dashboard-settings'))showSettings();if(target.hasAttribute('data-dashboard-work'))openPlannerView('work');if(target.hasAttribute('data-dashboard-event'))openEvent(target.dataset.dashboardEvent);});
     const previousRender=renderAll,previousRefresh=refreshOpenCabinet,previousSave=save,previousSettings=applySettings;
     renderAll=function(){const result=previousRender.apply(this,arguments);renderPlannerDashboard();return result;};refreshOpenCabinet=function(){const result=previousRefresh.apply(this,arguments);renderPlannerDashboard();return result;};
-    save=function(){const result=previousSave.apply(this,arguments);queue();return result;};applySettings=function(){const result=previousSettings.apply(this,arguments);renderBanner();return result;};
+    save=function(){const result=previousSave.apply(this,arguments);queue();return result;};applySettings=function(){const result=previousSettings.apply(this,arguments);hideLegacyBanner();return result;};
     document.addEventListener('planner:scope-change',()=>{quick.reset();quickContext=null;if(dialog.open)dialog.close();settingsContext=null;queue();});
     root.addEventListener('focus',queue);setInterval(()=>{if(!document.hidden&&document.body.dataset.view==='overview')renderClock();},1000);renderPlannerDashboard();
   }

@@ -115,3 +115,38 @@ test('cozy semantic colors keep card, sidebar and primary controls readable',()=
   assert.ok(ratio(tokens['--on-accent'],tokens['--accent-dark'])>=4.5);
   assert.match(css,/body\[data-theme="cozy"\] \*\s*\{ scrollbar-color:/);
 });
+
+test('desktop CSS fills Auto beside either sidebar width while explicit laptop/tablet caps and phone breakpoints remain available',()=>{
+  const f=fixture();try{
+    const sheet=f.w.document.createElement('style');sheet.textContent=css;f.w.document.head.append(sheet);assert.ok(sheet.sheet);
+    function rules(list,viewport){return [...list].flatMap(rule=>{
+      if(rule.media){const query=rule.media.mediaText;if(/print|prefers-reduced-motion/.test(query))return [];
+        const min=query.match(/min-width:\s*(\d+)px/),max=query.match(/max-width:\s*(\d+)px/);
+        return (!min||viewport>=Number(min[1]))&&(!max||viewport<=Number(max[1]))?rules(rule.cssRules,viewport):[];}
+      return rule.selectorText?[rule]:[];
+    });}
+    function declarations(node,viewport){const result={};for(const rule of rules(sheet.sheet.cssRules,viewport))if(node.matches(rule.selectorText))for(const property of ['width','margin-left','margin-right','--shell-sidebar-space','--shell-sidebar-width']){
+      const value=rule.style.getPropertyValue(property);if(value)result[property]=value;
+    }return result;}
+    function pixels(expression,viewport,vars){
+      const value=expression.replace(/var\((--[\w-]+)\)/g,(_,name)=>{assert.ok(vars[name],name);return vars[name];}).trim();
+      if(value.startsWith('min(')){const parts=[];let depth=0,start=4;for(let i=4;i<value.length-1;i++){if(value[i]==='(')depth++;else if(value[i]===')')depth--;else if(value[i]===','&&depth===0){parts.push(value.slice(start,i));start=i+1;}}parts.push(value.slice(start,-1));return Math.min(...parts.map(part=>pixels(part,viewport,vars)));}
+      if(value.startsWith('calc('))return pixels(value.slice(5,-1),viewport,vars);
+      assert.match(value,/^\s*\d+(?:\.\d+)?(?:px|%)(?:\s*[-+]\s*\d+(?:\.\d+)?(?:px|%))*\s*$/);
+      return [...value.matchAll(/([+-]?)\s*(\d+(?:\.\d+)?)(px|%)/g)].reduce((sum,match)=>sum+(match[1]==='-'?-1:1)*Number(match[2])*(match[3]==='%'?viewport/100:1),0);
+    }
+    const body=f.w.document.body,app=f.get('.app');
+    for(const viewport of [899,900,1280,1920])for(const mode of ['auto','laptop','tablet','phone'])for(const compact of [false,true]){
+      body.dataset.device=mode;body.dataset.sidebarCollapsed=String(compact);const stateBefore=f.state(),selected=declarations(app,viewport);
+      if(viewport<900||mode==='phone'){assert.equal(selected.width,undefined);assert.equal(selected['margin-left'],undefined);continue;}
+      const vars={...declarations(body,viewport),'--content-width':mode==='tablet'?'820px':'1180px'},space=compact?104:252;
+      const left=pixels(selected['margin-left'],viewport,vars),width=pixels(selected.width,viewport,vars),right=pixels(selected['margin-right'],viewport,vars);
+      assert.equal(left,space,`${viewport}/${mode}/${compact}: aligned with sidebar`);
+      assert.equal(right,16);assert.equal(width,mode==='auto'?viewport-space-16:Math.min(viewport-space-16,mode==='tablet'?820:1180));
+      assert.ok(left+width+right<=viewport);if(mode==='auto')assert.equal(left+width+right,viewport);
+      if(mode==='laptop'){vars['--content-width']='960px';assert.equal(pixels(selected.width,viewport,vars),Math.min(viewport-space-16,960));}
+      assert.deepEqual(f.state(),stateBefore);
+    }
+    assert.equal(f.saved().length,0);
+  }finally{f.close();}
+});
