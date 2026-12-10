@@ -1,4 +1,4 @@
-/* Magic Planner build: 42 */
+/* Magic Planner build: 43 */
 /* Firebase is optional: the local application is initialized before this module. */
 const persistence=window.MagicPlannerPersistence;
 const core=window.PlannerPersistenceCore;

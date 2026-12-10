@@ -1,4 +1,4 @@
-/* Magic Planner build: 42 */
+/* Magic Planner build: 43 */
 :root { --content-width:1280px }
 body:is([data-theme=graphite],[data-theme=dark]) { --danger:#ffb4b4 }
 body .app { padding-top:16px }

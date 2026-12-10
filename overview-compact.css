@@ -1,4 +1,4 @@
-/* Magic Planner build: 42 */
+/* Magic Planner build: 43 */
 body #overview.overview-compact #cabinetBlocks { display:block }
 #plannerOverviewGrid { display:grid;grid-template-columns:minmax(0,2fr) minmax(280px,1fr);align-items:start;gap:12px;min-width:0 }
 .overview-exact-stack { display:flex;flex-direction:column;gap:10px;min-width:0 }
@@ -47,7 +47,9 @@ body #overview.overview-compact .overview-compact-clock h2 { font-size:12px;colo
 body #overview.overview-compact .dashboard-clock { display:inline;font-size:26px;font-weight:650;line-height:1.2;letter-spacing:0 }
 body #overview.overview-compact .dashboard-calendar-date { width:100%;text-align:center;margin:0;font-size:12px;line-height:1.4 }
 body #overview.overview-compact .overview-compact-clock > .small { margin:0;font-size:11px;color:var(--muted) }
-body #overview.overview-compact .dashboard-quick-task { margin:10px 0 12px }
+body #overview.overview-compact .dashboard-quick-task { margin:10px 0 6px }
+body #overview.overview-compact #plannerOverviewToday :is(.life-daily-pins,#plannerAttention,#cabinetToday,#plannerDayPending) { display:none!important }
+body #overview.overview-compact #plannerOverviewToday #plannerTodaySchedule { margin-top:6px }
 body #overview.overview-compact .dashboard-quick-task :is(input,select) { min-height:38px;padding:7px 9px;font-size:13px }
 body #overview.overview-compact .dashboard-quick-task .btn { font-size:20px }
 body #overview.overview-compact :is(.dashboard-pending-task,.cabinet-today-row) { padding-block:6px }
