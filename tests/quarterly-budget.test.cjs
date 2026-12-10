@@ -71,3 +71,11 @@ test('sequential Undo restores reset reconciliation after a plan Undo has remove
   C.undo(s,planAction);assert.equal(s.expenseBudgets['2026-10'].quarterlyBudget,undefined);C.undo(s,resetAction);
   assert.deepEqual(s,before);assert.equal(s.expenseBudgets['2026-10'].expenses,expenses);C.validateState(s);
 });
+
+test('one-month drafts ignore neighboring months and materialize only the selected month on an explicit edit',()=>{
+  const s=model(),before=copy(s),d=C.beginMonth(s,'2026-12');assert.deepEqual(d.months,['2026-12']);assert.deepEqual(Object.keys(d.expected.records),['2026-12']);assert.deepEqual(s,before);C.setField(d,'2026-12','food','plan','42');s.expenseBudgets['2026-10'].expenses[0].note='Поздняя правка другого месяца';const old=copy(s.expenseBudgets['2026-10']);C.commit(s,d);assert.equal(s.expenseBudgets['2026-12'].plans.food,4200);assert.equal(s.expenseBudgets['2026-11'],undefined);assert.deepEqual(s.expenseBudgets['2026-10'],old);
+});
+
+test('month navigation is monthly and the automatic month uses the Moscow calendar at year boundaries',()=>{
+  assert.equal(C.shiftMonth('2026-12',1),'2027-01');assert.equal(C.shiftMonth('2027-01',-1),'2026-12');assert.equal(C.shiftMonth('1900-01',-1),null);assert.equal(C.shiftMonth('9998-12',1),null);assert.equal(C.moscowMonth('2026-12-31T20:59:00Z'),'2026-12');assert.equal(C.moscowMonth('2026-12-31T21:00:00Z'),'2027-01');assert.throws(()=>C.beginMonth(model(),'2026-99'));
+});
