@@ -1,4 +1,4 @@
-/* Magic Planner build: 33 */
+/* Magic Planner build: 34 */
 /* Registry records are shared; a section stores only their stable IDs. */
 const BuilderBlocksCore = (() => {
   const fieldTypes = ['text','number','date','checkbox'];
