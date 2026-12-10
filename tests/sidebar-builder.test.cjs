@@ -29,7 +29,7 @@ function change(f,input){input.dispatchEvent(new f.w.Event('change',{bubbles:tru
 function submit(f,form){form.dispatchEvent(new f.w.Event('submit',{bubbles:true,cancelable:true}));}
 function add(f,name){click(f,'#builderAddSection');const form=f.document.getElementById('builderSectionForm');form.elements.title.value=name;submit(f,form);return f.config().sections.find(section=>section.title===name).id;}
 
-test('default configuration is the exact ten-section menu and normalization is pure',()=>{
+test('default configuration is the default sections including the personal workspace and normalization is pure',()=>{
   const config=Core.normalize(null);assert.deepEqual(config.sections.map(section=>[section.id,section.title]),Core.builtins.map(([id,title])=>[id,title]));
   const raw={version:1,extra:{preserved:true},sections:[{id:'week',title:'Неделя',builtin:true,blocks:['one']},{id:'month',title:'Месяц',builtin:true,blocks:['two']}],blocks:[{id:'one',type:'note',title:'A',body:'text'},{id:'two',type:'table',title:'B',table:{columns:[],rows:[]}}]};
   const original=clone(raw),normalized=Core.normalize(raw);assert.deepEqual(raw,original);assert.equal(normalized.sections.filter(section=>section.id==='planning').length,1);assert.deepEqual(normalized.sections.find(section=>section.id==='planning').blocks,['one','two']);assert.deepEqual(normalized.extra,{preserved:true});
@@ -39,16 +39,19 @@ test('adding a section creates one view, opens it and leaves reads and rendering
   const f=fixture();try{
     assert.equal(f.w.saved,0);f.run('builderConfig();builderConfig();renderSidebarBuilder()');assert.equal(f.w.saved,0);
     const id=add(f,'Мои идеи');assert.match(id,/^custom-/);assert.equal(f.document.body.dataset.view,id);assert.equal(f.document.getElementById(id).querySelector('h1').textContent,'Мои идеи');
-    assert.equal(f.document.querySelectorAll('.navbtn').length,10);assert.equal(f.document.querySelector('.navbtn[data-view="planning"]'),null);const ids=[...f.document.querySelectorAll('[id]')].map(element=>element.id);assert.equal(new Set(ids).size,ids.length);
+    assert.equal(f.document.querySelectorAll('.navbtn').length,11);assert.equal(f.document.querySelector('.navbtn[data-view="planning"]'),null);const ids=[...f.document.querySelectorAll('[id]')].map(element=>element.id);assert.equal(new Set(ids).size,ids.length);
     click(f,`#${id} [data-builder-add]`);assert.equal(f.w.pickerSection,id);click(f,`#${id} [data-builder-registry]`);assert.equal(f.w.registryOpened,true);
   }finally{f.close()}
 });
 test('menu arrows, rename and hide/restore retain native page nodes and data',()=>{
   const f=fixture();try{
-    const original=f.document.getElementById('nativeInput');click(f,'#builderConfigureMenu');row(f,'work').querySelector('[data-menu-action="up"]').click();
-    assert.equal(f.config().sections[0].id,'work');assert.equal(f.document.querySelectorAll('.navbtn')[0].dataset.view,'work');
-    assert.equal(row(f,'work').querySelector('[data-menu-action="up"]').disabled,true);assert.equal(row(f,'planning'),undefined);
-    const down=row(f,'work').querySelector('[data-menu-action="down"]');down.focus();down.click();assert.equal(f.document.querySelectorAll('.navbtn')[1].dataset.view,'work');assert.ok(row(f,'work').contains(f.document.activeElement));assert.equal(f.document.activeElement.disabled,false);
+    const original=f.document.getElementById('nativeInput');click(f,'#builderConfigureMenu');
+    const down=row(f,'work').querySelector('[data-menu-action="down"]');down.focus();down.click();
+    assert.equal(f.config().sections[0].id,'overview');assert.equal(f.document.querySelectorAll('.navbtn')[0].dataset.view,'overview');
+    assert.equal(f.document.querySelectorAll('.navbtn')[2].dataset.view,'work');assert.ok(row(f,'work').contains(f.document.activeElement));
+    row(f,'work').querySelector('[data-menu-action="up"]').click();
+    assert.equal(f.document.querySelectorAll('.navbtn')[1].dataset.view,'work');assert.equal(row(f,'work').querySelector('[data-menu-action="up"]').disabled,true);
+    assert.equal(row(f,'overview').querySelector('[data-menu-action="down"]').disabled,true);assert.equal(row(f,'planning'),undefined);
     row(f,'work').querySelector('[data-menu-action="rename"]').click();const form=f.document.getElementById('builderSectionForm');form.elements.title.value='Моя работа';submit(f,form);
     assert.equal(f.document.querySelector('.navbtn[data-view="work"]').textContent.includes('Моя работа'),true);assert.equal(f.document.querySelector('#work h1').textContent,'Моя работа');assert.equal(f.document.getElementById('nativeInput'),original);assert.equal(original.value,'Живое поле');
     click(f,'#builderConfigureMenu');const visible=row(f,'work').querySelector('[data-menu-action="visible"]');visible.checked=false;change(f,visible);assert.equal(f.document.querySelector('.navbtn[data-view="work"]').hidden,true);

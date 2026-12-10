@@ -34,14 +34,14 @@ test('real account switching restores local custom sections and keeps another ac
     const ids=[...f.document.querySelectorAll('[id]')].map(element=>element.id);assert.equal(new Set(ids).size,ids.length,'duplicate IDs: '+[...new Set(ids.filter((id,index)=>ids.indexOf(id)!==index))].join(', '));assert.deepEqual(f.errors,[]);
   }finally{f.close()}
 });
-test('nine sidebar routes and floating Cabinet aliases preserve the complete data snapshot across renders',async()=>{
+test('ten sidebar routes and floating Cabinet aliases preserve the complete data snapshot across renders',async()=>{
   const f=await app();try{
-    const before=f.state(),ids=['overview','work','development','treasury','projects','personal','misc','other','settings'];
+    const before=f.state(),ids=['overview','work','development','self','treasury','projects','personal','misc','other','settings'];
     for(const id of ids){f.run(`openPlannerView('${id}')`);assert.equal(f.document.querySelector('.view.active').id,id);}
     for(const [alias,mode]of [['week','week'],['month','month'],['goals','week'],['mandatory','week'],['habits','month'],['cabinet','week']]){
       f.run(`openPlannerView('${alias}')`);assert.equal(f.document.body.dataset.view,'settings');assert.ok(f.window.OverviewFloatingWindows.isOpen(alias==='goals'?'goals':'cabinet'));assert.equal(f.document.getElementById(mode).hidden,false);assert.equal(f.document.getElementById(mode==='week'?'month':'week').hidden,true);
     }
     f.run('renderAll();renderAll();openPlannerView("overview")');assert.deepEqual(f.state(),before);
-    assert.equal(f.document.querySelectorAll('#overview #allSectionsSummary').length,0);assert.equal(f.document.querySelectorAll('#cabinetBlocks>[data-cabinet-block]').length,8);assert.deepEqual(f.errors,[]);
+    assert.equal(f.document.querySelectorAll('#overview #allSectionsSummary').length,0);assert.equal(f.document.querySelectorAll('#cabinetBlocks>[data-cabinet-block]').length,11);assert.deepEqual(f.errors,[]);
   }finally{f.close()}
 });

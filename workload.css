@@ -1,0 +1,37 @@
+/* Magic Planner build: 36 */
+.planner-workload { min-width:0; }
+.planner-workload>header { gap:16px;align-items:end; }
+.planner-workload>header h2 { margin:0 0 8px; }
+.planner-workload>header label,.workload-limit-settings label,.workload-editor-fields>label { display:grid;gap:6px;font-size:12px;font-weight:600; }
+.planner-workload>header input { min-height:42px;width:180px; }
+.workload-kpis { display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px;margin:18px 0; }
+.workload-kpis>div { display:grid;align-content:start;gap:8px;padding:14px;border:1px solid var(--line);border-radius:14px;background:var(--panel-strong); }
+.workload-kpis span,.workload-kpis small { color:var(--muted);font-size:12px;line-height:1.5; }
+.workload-kpis strong { font-size:clamp(23px,3vw,34px); }
+.workload-warning { border-left:4px solid var(--danger,#b43232);padding:12px 16px;background:color-mix(in srgb,var(--danger,#b43232) 7%,var(--panel));border-radius:8px;line-height:1.6; }
+.workload-scroll { overflow:auto; }
+.workload-scroll table { width:100%;border-collapse:collapse;font-size:13px; }
+.workload-scroll th,.workload-scroll td { border-bottom:1px solid var(--line);padding:12px;text-align:left;white-space:nowrap; }
+.workload-scroll thead { background:var(--panel-strong); }
+.workload-limit-settings { margin:18px 0;padding:14px 0;border-top:1px solid var(--line);border-bottom:1px solid var(--line); }
+.workload-limit-settings summary { cursor:pointer;font-weight:600; }
+.workload-limit-settings form { display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;align-items:end;margin-top:16px; }
+.workload-limit-settings input { min-width:0;width:100%; }
+.workload-limit-settings p { margin:0;grid-column:1 / -1; }
+.workload-week-summary { display:grid;grid-template-columns:1fr 1fr;gap:22px;margin-top:24px; }
+.workload-week-summary>section { min-width:0; }
+.workload-week-summary h3 { font-size:18px;margin:0 0 12px; }
+.workload-week-summary p,.workload-week-summary li { line-height:1.6; }
+.workload-goals { list-style:none;padding:0;display:grid;gap:14px; }
+.workload-goals li { display:grid;gap:5px; }
+.workload-goals span,.workload-goals small { font-size:12px;color:var(--muted); }
+.workload-goals progress { width:100%;height:8px;accent-color:var(--accent); }
+.workload-editor-fields { display:grid;grid-template-columns:1fr 1fr;gap:12px;margin:14px 0; }
+.workload-editor-fields>p { grid-column:1 / -1;margin:0;line-height:1.5; }
+@media(max-width:700px) {
+  .planner-workload>header { align-items:stretch;flex-direction:column; }
+  .planner-workload>header input { width:100%;font-size:16px;min-height:44px; }
+  .workload-kpis { grid-template-columns:1fr; }
+  .workload-limit-settings form,.workload-week-summary,.workload-editor-fields { grid-template-columns:1fr; }
+  .workload-limit-settings input,.workload-editor-fields input,.workload-editor-fields select { font-size:16px;min-height:44px; }
+}

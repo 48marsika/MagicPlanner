@@ -1,9 +1,9 @@
-/* Magic Planner build: 34 */
+/* Magic Planner build: 36 */
 (function(root){
   'use strict';
   const builtins=[
     ['overview','Обзор','◈'],['planning','Кабинет','▦'],['work','Работа','◫'],['development','Моё развитие','✧'],
-    ['treasury','Финансы','₽'],['projects','Проект','▤'],['personal','Личное','♡'],['misc','Дом','♧'],['other','Прочее','▧'],['settings','Настройки','⚙']
+    ['self','Я','◉'],['treasury','Финансы','₽'],['projects','Проект','▤'],['personal','Личное','♡'],['misc','Дом','♧'],['other','Прочее','▧'],['settings','Настройки','⚙']
   ];
   const builtinIds=new Set(builtins.map(item=>item[0]));
   // Cabinet keeps its shared block references, but opens from Overview as a window.
@@ -37,7 +37,8 @@
         hidden:section.hidden===true,blocks:[...new Set((Array.isArray(section.blocks)?section.blocks:[]).filter(id=>typeof id==='string'&&seenBlocks.has(id)))]});
     }
     for(const [id,label]of builtins)if(!seen.has(id))sections.push({id,title:label,builtin:true,hidden:false,blocks:[]});
-    return {...copy(raw),version:1,sections,blocks};
+    const home=sections.find(section=>section.id==='overview');
+    return {...copy(raw),version:1,sections:home?[home,...sections.filter(section=>section!==home)]:sections,blocks};
   }
   function assertConfig(value){
     if(!object(value)||!Array.isArray(value.sections)||!Array.isArray(value.blocks))throw new Error('Не удалось прочитать структуру разделов.');
@@ -49,7 +50,8 @@
     }
   }
   function moveSection(config,id,delta){
-    const menu=config.sections.filter(section=>!floatingOnly(section.id));
+    if(id==='overview')return false;
+    const menu=config.sections.filter(section=>!floatingOnly(section.id)&&section.id!=='overview');
     const index=menu.findIndex(section=>section.id===id),target=menu[index+delta];
     if(index<0||!target)return false;
     const at=config.sections.findIndex(section=>section.id===id),to=config.sections.findIndex(section=>section.id===target.id);
@@ -105,7 +107,7 @@
       toolbar=document.createElement('div');toolbar.className='builder-section-toolbar';toolbar.dataset.printIgnore='';
       const label=document.createElement('span');label.className='builder-section-label';
       const add=document.createElement('button');add.type='button';add.className='btn secondary';add.textContent='+ Добавить';add.dataset.builderAdd='';
-      const registry=document.createElement('button');registry.type='button';registry.className='btn ghost';registry.textContent='Блоки и таблицы';registry.dataset.builderRegistry='';
+      const registry=document.createElement('button');registry.type='button';registry.className='btn ghost';registry.textContent='Блоки';registry.title='Общие блоки и таблицы';registry.dataset.builderRegistry='';
       toolbar.append(label,add,registry);page.prepend(toolbar);
       add.onclick=()=>typeof root.openBlockPicker==='function'?root.openBlockPicker(section.id):notifyError(new Error('Окно добавления ещё загружается.'));
       registry.onclick=()=>root.openBlockRegistry?.();
@@ -144,7 +146,7 @@
       check.onchange=()=>guarded(()=>mutateBuilder(draft=>{const target=draft.sections.find(item=>item.id===section.id);if(target)target.hidden=!check.checked;}));
       const actions=document.createElement('div');actions.className='builder-menu-actions';
       for(const [delta,label]of [[-1,'Выше'],[1,'Ниже']]){
-        const button=document.createElement('button');button.type='button';button.className='btn ghost';button.textContent=delta<0?'↑':'↓';button.dataset.menuAction=delta<0?'up':'down';button.setAttribute('aria-label',label+': '+section.title);button.disabled=delta<0?index===0:index===menu.length-1;
+        const button=document.createElement('button');button.type='button';button.className='btn ghost';button.textContent=delta<0?'↑':'↓';button.dataset.menuAction=delta<0?'up':'down';button.setAttribute('aria-label',label+': '+section.title);button.disabled=section.id==='overview'||(delta<0?index<=1:index===menu.length-1);
         button.onclick=()=>guarded(()=>mutateBuilder(draft=>moveSection(draft,section.id,delta)));actions.append(button);
       }
       const rename=document.createElement('button');rename.type='button';rename.className='btn secondary';rename.textContent='Переименовать';rename.dataset.menuAction='rename';rename.onclick=()=>openSectionEditor(section.id);actions.append(rename);
@@ -169,7 +171,7 @@
         for(const section of config.sections){
           if(floatingOnly(section.id))continue;
           let button=nativeButtons.get(section.id)||known.get(section.id);
-          if(!button){button=document.createElement('button');button.type='button';button.className='navbtn';button.dataset.view=section.id;const icon=document.createElement('span');icon.setAttribute('aria-hidden','true');icon.textContent='▤';button.append(icon,document.createElement('span'));button.onclick=()=>openPlannerView(section.id);}
+          if(!button){button=document.createElement('button');button.type='button';button.className='navbtn';button.dataset.view=section.id;const icon=document.createElement('span');icon.setAttribute('aria-hidden','true');icon.textContent=builtins.find(item=>item[0]===section.id)?.[2]||'▤';button.append(icon,document.createElement('span'));button.onclick=()=>openPlannerView(section.id);}
           button.lastElementChild.textContent=section.title;button.hidden=section.hidden;button.setAttribute('aria-label',section.title);nav.append(button);
         }
         let footer=document.getElementById('builderSidebarFooter');

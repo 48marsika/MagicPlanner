@@ -1,0 +1,59 @@
+/* Magic Planner build: 36 */
+body[data-shell-design] { --shell-sidebar-width:224px;--shell-sidebar-space:252px }
+body[data-shell-design] .planner-masthead #plannerNavSlot { width:var(--shell-sidebar-width);padding:12px;display:flex;flex-direction:column;gap:12px;border-radius:20px;box-shadow:0 6px 26px color-mix(in srgb,var(--text) 6%,transparent);scrollbar-width:thin }
+.shell-sidebar-header { display:flex;align-items:center;justify-content:space-between;gap:5px;flex-shrink:0;min-height:38px;padding:1px 1px 10px;border-bottom:1px solid var(--line) }
+.shell-sidebar-brand { display:flex;align-items:center;gap:9px;min-width:0;background:none;color:var(--text);border:0;padding:4px 2px;text-align:left;font-size:14px;font-weight:750 }
+.shell-sidebar-brand-icon { display:grid;place-items:center;flex:none;width:29px;height:29px;border-radius:10px;background:var(--theme-soft);color:var(--accent);font-size:19px }
+.shell-sidebar-brand-label { overflow-wrap:anywhere;line-height:1.2 }
+.shell-collapse { display:grid;place-items:center;width:30px;height:32px;flex:none;background:var(--panel-strong);color:var(--muted);border:1px solid var(--line);border-radius:9px;font-size:25px;line-height:1 }
+.shell-collapse:hover { color:var(--text);background:var(--theme-soft) }
+body[data-shell-design] .planner-masthead #plannerNavSlot .tabbar { gap:4px;flex:1;justify-content:flex-start }
+body[data-shell-design] .planner-masthead #plannerNavSlot .tabbar .navbtn { gap:10px;padding:10px 11px;min-height:42px;border-radius:11px;font-size:13px;font-weight:550;position:relative;min-width:0 }
+body[data-shell-design] .planner-masthead #plannerNavSlot .tabbar .navbtn[hidden] { display:none }
+body[data-shell-design] .planner-masthead #plannerNavSlot .tabbar .navbtn span:first-child { width:23px;flex:none;font-size:19px }
+body[data-shell-design] .planner-masthead #plannerNavSlot .tabbar .navbtn span:last-child { min-width:0;overflow-wrap:anywhere;line-height:1.3 }
+body[data-shell-design] .planner-masthead #plannerNavSlot .tabbar .navbtn:hover:not(.active) { background:var(--theme-soft);color:var(--text) }
+body[data-shell-design] .planner-masthead #plannerNavSlot .tabbar .navbtn.active { background:var(--accent-dark);color:var(--on-accent);font-weight:750;box-shadow:0 3px 10px color-mix(in srgb,var(--accent-dark) 15%,transparent) }
+body[data-shell-design] .builder-sidebar-footer { margin-top:auto;padding-top:12px;gap:4px }
+body[data-shell-design] .builder-sidebar-footer .btn { display:flex;align-items:center;gap:10px;min-height:38px;padding:8px 11px;border:0;background:none;color:var(--muted);box-shadow:none;font-size:12px;border-radius:10px }
+body[data-shell-design] .builder-sidebar-footer .btn:hover { color:var(--text);background:var(--theme-soft) }
+.shell-builder-icon { width:23px;text-align:center;flex:none;font-size:20px;line-height:1 }
+.shell-action-label { min-width:0;overflow-wrap:anywhere }
+.shell-theme-slot { display:flex;align-items:center;gap:10px;padding:10px 2px 0;border-top:1px solid var(--line);flex-shrink:0 }
+.shell-theme-label { color:var(--muted);font-size:12px }
+body[data-shell-design] #plannerShellThemeSlot #cabinetTheme { width:38px;height:36px;padding:4px;border-radius:10px;background:var(--theme-soft);color:var(--text);border:1px solid var(--line);font-size:19px;box-shadow:none }
+.shell-tooltip { position:fixed;z-index:90;max-width:210px;padding:8px 11px;background:var(--text);color:var(--panel-strong);box-shadow:0 4px 18px #0002;border-radius:9px;font-size:12px;line-height:1.35;overflow-wrap:anywhere;transform:translateY(-50%);pointer-events:none }
+.shell-tooltip[hidden] { display:none }
+@media(min-width:900px) {
+  body[data-shell-design]:not([data-device="phone"]) .app { width:min(calc(100% - var(--shell-sidebar-space) - 16px),var(--content-width));margin-left:max(var(--shell-sidebar-space),calc((100% - var(--content-width) + var(--shell-sidebar-space) - 16px)/2));margin-right:16px }
+  body[data-shell-design][data-sidebar-collapsed="true"]:not([data-device="phone"]) { --shell-sidebar-width:76px;--shell-sidebar-space:104px }
+  body[data-shell-design][data-sidebar-collapsed="true"]:not([data-device="phone"]) .shell-sidebar-brand { display:none }
+  body[data-shell-design][data-sidebar-collapsed="true"]:not([data-device="phone"]) .shell-sidebar-header { justify-content:center }
+  body[data-shell-design][data-sidebar-collapsed="true"]:not([data-device="phone"]) .shell-collapse { width:40px }
+  body[data-shell-design][data-sidebar-collapsed="true"]:not([data-device="phone"]) .planner-masthead #plannerNavSlot .navbtn { justify-content:center;padding:10px 7px }
+  body[data-shell-design][data-sidebar-collapsed="true"]:not([data-device="phone"]) .planner-masthead #plannerNavSlot .navbtn span:last-child,
+  body[data-shell-design][data-sidebar-collapsed="true"]:not([data-device="phone"]) :is(.shell-action-label,.shell-theme-label) { position:absolute;width:1px;height:1px;padding:0;overflow:hidden;clip-path:inset(50%);white-space:nowrap }
+  body[data-shell-design][data-sidebar-collapsed="true"]:not([data-device="phone"]) .builder-sidebar-footer .btn { justify-content:center;padding:8px 5px }
+  body[data-shell-design][data-sidebar-collapsed="true"]:not([data-device="phone"]) .shell-theme-slot { justify-content:center }
+}
+/* The existing drawer control stays the only mobile menu button. */
+@media(max-width:899px) {
+  body[data-shell-design] .planner-masthead #plannerNavSlot { display:none;bottom:calc(86px + env(safe-area-inset-bottom,0px));max-width:calc(100vw - 28px) }
+  body[data-shell-design].sidebar-open .planner-masthead #plannerNavSlot { display:flex }
+  body[data-shell-design] #sidebarToggle { display:inline-flex;position:fixed;left:calc(16px + env(safe-area-inset-left,0px));bottom:calc(16px + env(safe-area-inset-bottom,0px));z-index:31;align-items:center;justify-content:center;width:54px;height:54px;padding:0;border:1px solid var(--line);border-radius:18px;background:var(--accent-dark);color:var(--on-accent);box-shadow:0 5px 20px color-mix(in srgb,var(--text) 20%,transparent);font-size:24px }
+  body[data-shell-design] .shell-collapse { display:none }
+}
+body[data-shell-design][data-device="phone"] .planner-masthead #plannerNavSlot { display:none;bottom:calc(86px + env(safe-area-inset-bottom,0px));max-width:calc(100vw - 28px) }
+body[data-shell-design][data-device="phone"].sidebar-open .planner-masthead #plannerNavSlot { display:flex }
+body[data-shell-design][data-device="phone"] #sidebarToggle { display:inline-flex;position:fixed;left:calc(16px + env(safe-area-inset-left,0px));bottom:calc(16px + env(safe-area-inset-bottom,0px));z-index:31;align-items:center;justify-content:center;width:54px;height:54px;padding:0;border:1px solid var(--line);border-radius:18px;background:var(--accent-dark);color:var(--on-accent);box-shadow:0 5px 20px color-mix(in srgb,var(--text) 20%,transparent);font-size:24px }
+body[data-shell-design][data-device="phone"] .shell-collapse { display:none }
+/* Optional warm palette. Custom colors remain inline overrides of these tokens. */
+body[data-theme="cozy"] { color-scheme:light;--text:#2F3A32;--muted:#566257;--panel:#FFFCF5;--panel-strong:#FFFEF9;--line:#C9D0C2;--accent:#8A4F32;--accent-dark:#8A4F32;--on-accent:#FFFFFF;--nav:#FFFEF9;--navText:#2F3A32;--theme-soft:#E3E9DC;--month-soft:#E3E9DC;--theme-hero:#F3EEE3;--theme-hero-fg:#2F3A32;--month-hero:#E6EBDF;--month-hero-fg:#2F3A32;--theme-background:#F3EEE3;--cozy-companions-art:url("./assets/cozy-companions.webp");background-color:var(--theme-background) }
+body[data-theme="cozy"] :is(dialog,.auth-card,.undo-bar) { background:var(--panel-strong);color:var(--text);border-color:var(--line) }
+body[data-theme="cozy"] { scrollbar-color:var(--accent) var(--theme-soft) }
+body[data-theme="cozy"] * { scrollbar-color:var(--accent) var(--theme-soft) }
+body[data-theme="cozy"] ::-webkit-scrollbar { width:10px;height:10px }
+body[data-theme="cozy"] ::-webkit-scrollbar-track { background:var(--theme-soft) }
+body[data-theme="cozy"] ::-webkit-scrollbar-thumb { background:var(--accent);border:2px solid var(--theme-soft);border-radius:8px }
+@media(prefers-reduced-motion:reduce) { .shell-tooltip { transition:none } }
+@media print { .shell-sidebar-header,.shell-theme-slot,.shell-tooltip,#plannerSidebarCollapse,#sidebarToggle { display:none!important } }

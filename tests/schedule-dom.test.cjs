@@ -14,11 +14,11 @@ function gridGeometry(f){
   grid.querySelectorAll('[data-schedule-column]').forEach(column=>{column.getBoundingClientRect=()=>({left:48+Number(column.dataset.scheduleDayIndex)*100,top:152,width:100,height:672});});
   return grid;
 }
-test('schedule mounts once as the last Overview card and rendering does not materialize weekly tasks or new entries',async()=>{
+test('schedule mounts once in its supplied host and rendering does not materialize weekly tasks or new entries',async()=>{
   const f=await createApp();try{
     const snapshot=f.state();f.run('initPlannerSchedule();renderPlannerSchedule();renderPlannerSchedule()');
     assert.equal(f.document.querySelectorAll('#plannerScheduleHost').length,1);assert.equal(f.document.querySelectorAll('#plannerScheduleEditorDialog').length,1);
-    assert.equal(f.document.getElementById('cabinetBlocks').lastElementChild.dataset.cabinetBlock,'schedule');
+    assert.equal(f.document.getElementById('plannerScheduleHost').querySelectorAll('#plannerScheduleGrid').length,1);assert.equal(f.document.querySelectorAll('[data-schedule-column]').length,7);
     assert.deepEqual(f.state().week,snapshot.week);assert.deepEqual(f.state().weekHistory,snapshot.weekHistory);
     assert.equal(f.state().scheduleEntries,undefined);assert.deepEqual(f.errors,[]);
   }finally{f.close();}

@@ -1,7 +1,7 @@
-/* Magic Planner build: 34 */
+/* Magic Planner build: 36 */
 let plannerCabinetMode='week';
 let plannerSectionsReady=false;
-const plannerSectionNames={overview:'Обзор',planning:'Кабинет',work:'Работа',development:'Моё развитие',treasury:'Финансы',projects:'Проект',personal:'Личное',misc:'Дом',other:'Прочее',settings:'Настройки'};
+const plannerSectionNames={overview:'Обзор',planning:'Кабинет',work:'Работа',self:'Я',development:'Моё развитие',treasury:'Финансы',projects:'Проект',personal:'Личное',misc:'Дом',other:'Прочее',settings:'Настройки'};
 function plannerSectionElement(id){return document.getElementById(id);}
 function plannerSectionConfig(){
   return typeof builderConfig==='function'?builderConfig().sections:Object.entries(plannerSectionNames).map(([id,title])=>({id,title,builtin:true,blocks:[]}));
@@ -68,10 +68,10 @@ function initPlannerSections(){
   const slot=planning.querySelector('#planningPanels');
   for(const id of ['week','month']){const panel=plannerSectionElement(id);panel.classList.remove('view','active');panel.classList.add('planning-panel');panel.setAttribute('role','tabpanel');slot.append(panel);}
   app.append(planning);
-  for(const [id,title,subtitle]of [['work','Работа','Рабочие задачи, материалы и планы'],['personal','Личное','Личные планы, заметки и идеи'],['other','Прочее','Свободное место для всего, что хочется сохранить']]){
+  for(const [id,title,subtitle]of [['work','Работа','Рабочие задачи, материалы и планы'],['self','Я','Мои мысли, связи и личные карты'],['personal','Личное','Личные планы, заметки и идеи'],['other','Прочее','Свободное место для всего, что хочется сохранить']]){
     const page=document.createElement('section');page.id=id;page.className='view';
     page.append(workspaceHeading(title,subtitle));
-    if(id!=='other'){const card=document.createElement('article');card.className='card';card.innerHTML='<h2>'+(id==='work'?'По работе':'Личные занятия')+'</h2><div id="'+(id==='work'?'workSummary':'personalSummary')+'"></div>';page.append(card);}
+    if(id==='work'||id==='personal'){const card=document.createElement('article');card.className='card';card.innerHTML='<h2>'+(id==='work'?'По работе':'Личные занятия')+'</h2><div id="'+(id==='work'?'workSummary':'personalSummary')+'"></div>';page.append(card);}
     app.append(page);
   }
   plannerSectionElement('treasury').querySelector('.workspace-heading h1').textContent='Финансы';

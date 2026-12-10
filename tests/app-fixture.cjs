@@ -22,10 +22,10 @@ async function createApp(seed) {
   if(seed)w.localStorage.setItem('yuliaPlannerV3',JSON.stringify(seed));
   const context=dom.getInternalVMContext();
   const run=source=>vm.runInContext(source,context);
-  for(const name of ['cabinet.js','persistence.js','planner.js','appearance.js','treasury-table.js','development.js','workspace.js','planner-sections.js','overview-floating.js','schedule.js','schedule-lesson-students.js','schedule-students.js','schedule-import.js','builder-blocks.js','sidebar-builder.js','print.js']) {
+  for(const name of ['cabinet.js','mindmap.js','goal-links.js','persistence.js','planner.js','appearance.js','treasury-table.js','development.js','workspace.js','planner-sections.js','overview-floating.js','schedule.js','schedule-categories.js','schedule-lesson-students.js','schedule-students.js','schedule-import.js','builder-blocks.js','sidebar-builder.js','print.js','shell-design.js','work-panels.js','dashboard.js','workload.js']) {
     new vm.Script(fs.readFileSync(path.join(repo,name),'utf8'),{filename:name}).runInContext(context);
   }
-  run('initializeCabinet();initializeBudgetDashboard();initializeWorkspace();initTreasuryTable();initDevelopment();initPlannerSections();initOverviewFloatingWindows();initPlannerSchedule();initScheduleLessonStudents();initScheduleStudents();initPlannerScheduleImport();initBuilderBlocks();initSidebarBuilder();initPlannerPrint();initPlannerAppearance();renderAll();openPlannerView("overview");');
+  run('initializeCabinet();initializeBudgetDashboard();initializeWorkspace();initTreasuryTable();initDevelopment();initPlannerSections();initOverviewFloatingWindows();initPlannerSchedule();initPlannerScheduleCategories();initScheduleLessonStudents();initScheduleStudents();initPlannerScheduleImport();initBuilderBlocks();initSidebarBuilder();initPlannerPrint();initPlannerAppearance();initPlannerShellDesign();initPlannerMindmap();initPlannerGoalLinks();initPlannerWorkPanels();initPlannerDashboard();initPlannerWorkload();renderAll();openPlannerView("overview");');
   await w.MagicPlannerPersistence.ready;
   await new Promise(resolve=>setTimeout(resolve,0));
   return {dom,window:w,document:w.document,run,errors,state:()=>JSON.parse(JSON.stringify(w.MagicPlannerBridge.getState())),close:()=>dom.window.close()};
