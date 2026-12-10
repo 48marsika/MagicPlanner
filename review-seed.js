@@ -1,4 +1,4 @@
-/* Magic Planner build: 38 */
+/* Magic Planner build: 39 */
 /* Review-only storage: native localStorage and account databases are never used. */
 (function(root){
   'use strict';
@@ -16,7 +16,8 @@
       settings:{appearance:'cozy',theme:'emerald',monthlyTheme:false,device:'auto',title:'MagicPlanner · Режим примеров',quote:'Синтетические данные для проверки интерфейса',opacity:93,customBg:'',sidebarCollapsed:false,overviewWidgets:{titles:{moment:'Время и календарь',countdown:'До маленькой цели'},countdown:{title:'Завершить пробный план',date:add(today,14)}}},
       week:Object.fromEntries(['Понедельник','Вторник','Среда','Четверг','Пятница','Суббота','Воскресенье'].map((day,index)=>[day,[{text:index===0?'Попробовать новую доску':'',done:false},{text:'',done:false}]])),
       weekStart:monday,yearGoals:[{text:'Прочитать 12 книг',done:false}],weeklyFocus:{[monday]:'Сделать важное и оставить время для отдыха'},habits:[{name:'Прогулка',checks:{[today]:true}},{name:'Чтение',checks:{}}],
-      scheduleEntries:[event('review-event-work','Пробный урок',0,600,'work','blue'),event('review-event-study','Время для чтения',2,840,'personal','green'),event('review-event-rest','Прогулка и отдых',4,1020,'personal','pink')],
+      scheduleStudents:[{id:'review-student',name:'Пробный ученик'}],developmentItems:[{id:'review-course',name:'Пробный курс',url:'https://example.com/course',month:today.slice(0,7),priceCents:0,context:'personal',done:false}],molvaCards:[{id:'review-project-card',title:'Проверить удобство проекта',note:'Пример задачи',stage:'doing'}],
+      scheduleEntries:[{...event('review-event-work','Пробный урок',0,600,'work','blue'),studentSource:'planner',studentId:'review-student',studentName:'Пробный ученик'},event('review-event-study','Время для чтения',2,840,'personal','green'),event('review-event-rest','Прогулка и отдых',4,1020,'personal','pink')],
       schedulePreferences:{start:480,end:1260,step:15,confirm:true,view:'week'},
       mindmaps:{version:1,activeId:'review-map',maps:[{id:'review-map',title:'Идеи на неделю',nodes:[{id:'review-map-root',text:'Моя неделя',x:0,y:0,parentId:null},{id:'review-map-work',text:'Работа и идеи',x:260,y:-100,parentId:'review-map-root'},{id:'review-map-personal',text:'Отдых и развитие',x:260,y:110,parentId:'review-map-root'}],links:[]}]},
       workspaceBuilder:{version:1,sections:[{id:'overview',title:'Обзор',builtin:true,hidden:false,blocks:[]},{id:'work',title:'Работа',builtin:true,hidden:false,blocks:['review-note','review-readiness']},{id:'personal',title:'Личное',builtin:true,hidden:false,blocks:['review-note']}],blocks:[

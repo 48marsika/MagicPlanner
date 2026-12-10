@@ -1,4 +1,4 @@
-/* Magic Planner build: 38 */
+/* Magic Planner build: 39 */
 /* Profile pages share their original editors and records; no migration on read. */
 (function(root){
   'use strict';
@@ -178,6 +178,7 @@
       try{
         if(!current(observed))throw new Error('Аккаунт изменился. Открой проект заново.');const list=source(board),at=locate(board,card,index);if(at<0||!same(list[at],snapshot))throw new Error('Карточка изменилась. Открой проект заново.');
         if(type==='delete'){
+          if(root.PlannerTrash){root.PlannerTrash.removeRecord(list,at,{label:'Карточка удалена',render:()=>{renderMolvaBoard();draw();}});return;}
           list.splice(at,1);remember('Карточка удалена',()=>{if(snapshot.id!=null&&source(board).some(x=>x.id===snapshot.id))throw new Error('Карточка уже восстановлена.');source(board).splice(Math.min(at,source(board).length),0,clone(snapshot));},observed);
         }else{
           if(type==='archive'&&card.stage!=='done')throw new Error('В архив можно убрать готовую карточку.');

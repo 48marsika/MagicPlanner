@@ -1,4 +1,4 @@
-const BUILD='38';
+const BUILD='39';
 const CACHE='magic-planner-v'+BUILD;
 const scope=new URL(self.registration.scope);
 const shell=new URL('index.html?planner-build='+BUILD,scope);
@@ -9,6 +9,7 @@ const releaseAssets=[
 ];
 releaseAssets.push(...['planner-spaces.js','planner-spaces.css','workspace-tools.js','workspace-tools.css','finance-workspace.js','finance-workspace.css','overview-compact.js','overview-compact.css','focus-habits.js','focus-habits.css','personal-canvas.js','personal-canvas.css'].map(path=>[new URL(path+'?planner-build='+BUILD,scope),'/* Magic Planner build: '+BUILD+' */']));
 const assets=['assets/cozy-companions.webp','manifest.webmanifest?v=15','planner-icon.svg','planner-icon-192.png','planner-icon-512.png'].map(path=>new URL(path,scope));
+releaseAssets.push(...['record-links.js', 'planner-safety.js', 'planner-life.js', 'planner-ux.js', 'work-coach.js', 'project-planning.js', 'learning-workspace.js', 'finance-planning.js', 'home-routines.js', 'planner-safety.css', 'planner-life.css', 'planner-ux.css', 'work-coach.css', 'project-planning.css', 'learning-workspace.css', 'finance-planning.css', 'home-routines.css'].map(path=>[new URL(path+'?planner-build='+BUILD,scope),'/* Magic Planner build: '+BUILD+' */']));
 const releaseUrls=new Set(releaseAssets.map(([url])=>url.href));
 
 self.addEventListener('install', event=>{

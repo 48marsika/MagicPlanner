@@ -1,4 +1,4 @@
-/* Magic Planner build: 38 */
+/* Magic Planner build: 39 */
 /* Registry records are shared; a section stores only their stable IDs. */
 const BuilderBlocksCore = (() => {
   const fieldTypes = ['text','number','date','checkbox'];
@@ -629,6 +629,7 @@ function builderBlockClicked(event) {
       if (!BuilderBlocksCore.equal(block,expected)) throw new Error('Блок изменился. Открой список заново.');
       if (!confirm(block.type === 'table' ? 'Удалить таблицу «' + block.title + '» вместе со всеми строками из общей таблицы блоков и всех разделов? Действие можно отменить.' : 'Удалить «' + block.title + '» из общей таблицы и всех разделов? Удаление можно отменить.')) return;
       let snapshot;const scope = edit?.scope || builderRenderScopes.get(button) || builderBlocksScope();
+      if(window.PlannerTrash?.removeSharedBlock){window.PlannerTrash.removeSharedBlock(id,{scope,expected:block});if(edit)builderElement('builderBlockEditor').close();builderBlocksRefresh();return;}
       builderBlocksMutate(current => {if (!BuilderBlocksCore.equal(BuilderBlocksCore.find(current,id),block)) throw new Error('Блок изменился. Открой список заново.');snapshot = BuilderBlocksCore.remove(current,id);},scope);
       builderBlocksUndo(block.type === 'table' ? 'Таблица удалена из всех разделов' : 'Общий блок удалён',current => BuilderBlocksCore.restore(current,snapshot),scope);
       if (edit) builderElement('builderBlockEditor').close();
