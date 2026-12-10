@@ -23,7 +23,7 @@ test('editor creates one weekly record with independent category and palette, an
     const form=editor(f,{title:'Повторяемое занятие',duration:'50',kind:'personal',color:'blue',recurrence:'weekly'});submit(f,form);
     const stored=copy(f.state().scheduleEntries);assert.equal(stored.length,1);assert.equal(stored[0].recurrence,'weekly');assert.equal(stored[0].kind,'personal');assert.equal(stored[0].color,'blue');assert.equal(stored[0].durationMinutes,50);assert.doesNotMatch(stored[0].id,/@/);
     assert.equal(form.elements.color.options.length,9);assert.equal(f.document.querySelectorAll('[data-schedule-entry]').length,1);assert.equal(f.document.querySelector('[data-schedule-entry]').dataset.scheduleColor,'blue');
-    f.window.scheduleNavigate('2027-01-04');assert.equal(f.document.querySelectorAll('[data-schedule-entry]').length,1);assert.match(f.document.querySelector('[data-schedule-gesture="move"]').getAttribute('aria-label'),/Личное, каждую неделю/);
+    f.window.scheduleNavigate('2027-01-04');assert.equal(f.document.querySelectorAll('[data-schedule-entry]').length,1);assert.match(f.document.querySelector('[data-schedule-gesture="move"]').getAttribute('aria-label'),/Личное событие, каждую неделю/);
     click(f,'#plannerScheduleViewAgenda');assert.equal(f.document.querySelector('.planner-schedule-agenda-entry').dataset.scheduleColor,'blue');assert.match(f.document.getElementById('plannerScheduleAgendaRows').textContent,/Каждую неделю/);
     f.window.scheduleNavigate('2026-11-30');assert.equal(f.document.querySelectorAll('[data-schedule-entry]').length,0);
     assert.deepEqual(f.state().scheduleEntries,stored);assert.deepEqual(f.state().week,beforeWeek);assert.deepEqual(f.errors,[]);

@@ -1,4 +1,4 @@
-/* Magic Planner build: 31 */
+/* Magic Planner build: 32 */
 /* One home dashboard, shared records and dedicated working pages. */
 var PlannerWorkspaceCore = {
   percent(value, target) { return target > 0 ? Math.max(0, Math.min(100, value / target * 100)) : 0; },
