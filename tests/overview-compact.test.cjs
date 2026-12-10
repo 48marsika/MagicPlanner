@@ -30,9 +30,11 @@ test('exact overview regions keep the same native cards and preserve saved layou
     assert.match(get(f,'monthPriorityGrid').textContent,/Сохранённый приоритет/);assert.match(css,/month-priority-placeholder\s*\{ display:none!important/);
     for(const [key,parent]of [['priorities','plannerOverviewPriorities'],['moment','plannerOverviewTime'],['today','plannerOverviewToday'],['yearGoals','plannerOverviewGoals'],['savings','plannerOverviewSavings'],['helper','plannerOverviewHelper']])assert.equal(sources.get(key).parentElement.id,parent);
     for(const [id,parent]of [['plannerFocusTimer','plannerOverviewTimer'],['plannerWeekFocus','plannerOverviewWeekFocus'],['plannerHabitsMonth','plannerOverviewHabits']])assert.equal(get(f,id).parentElement.id,parent);
-    assert.deepEqual([...get(f,'plannerOverviewTop').children].map(node=>node.id),['plannerOverviewPriorities','plannerOverviewCalendarSlot']);assert.deepEqual([...get(f,'plannerOverviewTools').children].map(node=>node.id),['plannerOverviewFocusPair','plannerOverviewTime']);
-    assert.deepEqual([...get(f,'plannerOverviewFocusPair').children].map(node=>node.id),['plannerOverviewTimer','plannerOverviewWeekFocus']);assert.deepEqual([...get(f,'plannerOverviewLeft').children].map(node=>node.id),['plannerOverviewToday']);assert.deepEqual([...get(f,'plannerOverviewRight').children].map(node=>node.id),['plannerOverviewGoals','plannerOverviewSavings','plannerOverviewHelper']);
-    assert.match(css,/overview-exact-pair\s*\{ display:grid;grid-template-columns:minmax\(0,2fr\) minmax\(250px,1fr\)/);assert.match(css,/@media\(max-width:850px\)/);
+    assert.deepEqual([...get(f,'plannerOverviewGrid').children].map(node=>node.id),['plannerOverviewMain','plannerOverviewSide','plannerOverviewHabits']);
+    assert.deepEqual([...get(f,'plannerOverviewMain').children].map(node=>node.id),['plannerOverviewPriorities','plannerOverviewWorkspace']);assert.deepEqual([...get(f,'plannerOverviewWorkspace').children].map(node=>node.id),['plannerOverviewToday','plannerOverviewFocusPair']);
+    assert.deepEqual([...get(f,'plannerOverviewFocusPair').children].map(node=>node.id),['plannerOverviewWeekFocus','plannerOverviewTimer']);assert.deepEqual([...get(f,'plannerOverviewSide').children].map(node=>node.id),['plannerOverviewCalendarSlot','plannerOverviewTools','plannerOverviewGoals','plannerOverviewSavings']);
+    assert.deepEqual([...get(f,'plannerOverviewTools').children].map(node=>node.id),['plannerOverviewHelper','plannerOverviewTime']);
+    assert.match(css,/#plannerOverviewGrid\s*\{ display:grid;grid-template-columns:minmax\(0,2fr\) minmax\(280px,1fr\);align-items:start/);assert.match(css,/@media\(max-width:1100px\)/);
     assert.equal(sources.get('nextEvent').hidden,true);assert.equal(sources.get('habits').hidden,true);for(const key of ['nextEvent','countdown','monthlyGoals','development','habits'])assert.ok(sources.get(key).closest('#plannerOverviewSecondarySources'));
     assert.ok(f.document.querySelector('[data-cabinet-block="today"]').classList.contains('overview-compact-main'));
     assert.equal(f.document.querySelectorAll('#plannerClock').length,1);assert.deepEqual(f.errors,[]);
@@ -50,14 +52,14 @@ test('overview previews are read-only while explicit quick-task and priority edi
   }finally{f.close();}
 });
 
-test('goal, development, task, habit and finance links navigate to their canonical sections instead of floating editors',async()=>{
+test('helper stays in a floating window while other overview links navigate to their canonical sections',async()=>{
   const f=await app();try{
-    const calls=[];f.window.PlannerSpaces={open:(section,target)=>calls.push({section,target})};f.window.PlannerFinanceWorkspace={open:target=>calls.push({finance:target})};
+    const calls=[];f.window.PlannerSpaces={open:(section,target)=>calls.push({section,target})};f.window.PlannerFinanceWorkspace={open:target=>calls.push({finance:target})};f.window.OverviewFloatingWindows.open=key=>calls.push({floating:key});
     seed(f);await pause();const before=f.state();
     for(const selector of ['[data-overview-window="goals"]','[data-overview-window="development"]','#overviewSavingsLink','[data-overview-window="helper"]','#cabinetDebtOpen','[data-cabinet-target="month-goals"]','[data-cabinet-target="week"]','#plannerDashboardHabits button']){
       const target=get(f,'overview').querySelector(selector);assert.ok(target,selector);target.click();
     }
-    assert.deepEqual(calls,[{section:'self',target:'goals'},{section:'development',target:undefined},{finance:'savings'},{finance:'helper'},{finance:'credit'},{section:'self',target:'monthlyGoalBox'},{section:'personal',target:'planning'},{section:'development',target:'habits'}]);
+    assert.deepEqual(calls,[{section:'self',target:'goals'},{section:'development',target:undefined},{finance:'savings'},{floating:'helper'},{finance:'credit'},{section:'self',target:'monthlyGoalBox'},{section:'personal',target:'planning'},{section:'development',target:'habits'}]);
     for(const key of ['goals','development','savings','helper','cabinet'])assert.equal(f.window.OverviewFloatingWindows.isOpen(key),false);
     assert.deepEqual(f.state(),before);assert.deepEqual(f.errors,[]);
   }finally{f.close();}

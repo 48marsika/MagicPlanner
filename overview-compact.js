@@ -1,4 +1,4 @@
-/* Magic Planner build: 40 */
+/* Magic Planner build: 41 */
 /* Compact overview decorates source previews without changing records or preferences. */
 (function(root){
   'use strict';
@@ -22,6 +22,7 @@
     if(button.dataset.dashboardEvent)return {section:'work',target:'plannerScheduleHost',event:button.dataset.dashboardEvent};
     if(button.hasAttribute('data-dashboard-work'))return {section:'work',target:'plannerScheduleHost'};
     const window=button.dataset.overviewWindow,source=button.dataset.cabinetTarget;
+    if((window==='helper'||source==='helper')&&(button.closest('#overview')||button.closest('#overviewLegacySources')))return {floating:'helper'};
     if(window==='goals'||source==='goals')return {section:'self',target:'goals'};
     if(source==='month-goals')return {section:'self',target:'monthlyGoalBox'};
     if(window==='development'||source==='body')return {section:'development'};
@@ -35,7 +36,8 @@
     const action=actionFor(button);if(!action)return false;
     const context=gestures.get(button)||contexts.get(button);gestures.delete(button);
     if(!current(context)){if(typeof toast==='function')toast('Аккаунт изменился. Открой раздел заново.');return true;}
-    if(action.finance)finance(action.finance);
+    if(action.floating){button.setAttribute('aria-haspopup','dialog');button.setAttribute('aria-controls','overviewWindow-'+action.floating);root.OverviewFloatingWindows?.open(action.floating);}
+    else if(action.finance)finance(action.finance);
     else {
       navigate(action.section,action.target);
       if(action.event&&typeof scheduleCurrentEntry==='function'&&typeof scheduleNavigate==='function'){
@@ -68,11 +70,11 @@
     let layout=get('plannerOverviewGrid');if(layout)return layout;
     layout=document.createElement('div');layout.id='plannerOverviewGrid';layout.className='overview-exact-grid';
     const region=(id,className='')=>{const node=document.createElement('div');node.id=id;node.className='overview-region '+className;return node;};
-    const top=region('plannerOverviewTop','overview-exact-pair');top.append(region('plannerOverviewPriorities'),region('plannerOverviewCalendarSlot'));
-    const tools=region('plannerOverviewTools','overview-exact-pair'),focus=region('plannerOverviewFocusPair','overview-focus-pair');focus.append(region('plannerOverviewTimer'),region('plannerOverviewWeekFocus'));tools.append(focus,region('plannerOverviewTime'));
-    const columns=region('plannerOverviewColumns','overview-exact-pair'),left=region('plannerOverviewLeft','overview-exact-stack'),right=region('plannerOverviewRight','overview-exact-stack');
-    left.append(region('plannerOverviewToday'));right.append(region('plannerOverviewGoals'),region('plannerOverviewSavings'),region('plannerOverviewHelper'));columns.append(left,right);
-    layout.append(top,tools,columns,region('plannerOverviewHabits'));host.append(layout);
+    const main=region('plannerOverviewMain','overview-exact-stack'),workspace=region('plannerOverviewWorkspace'),focus=region('plannerOverviewFocusPair','overview-exact-stack');
+    focus.append(region('plannerOverviewWeekFocus'),region('plannerOverviewTimer'));workspace.append(region('plannerOverviewToday'),focus);main.append(region('plannerOverviewPriorities'),workspace);
+    const side=region('plannerOverviewSide','overview-exact-stack'),tools=region('plannerOverviewTools');tools.append(region('plannerOverviewHelper'),region('plannerOverviewTime'));
+    side.append(region('plannerOverviewCalendarSlot'),tools,region('plannerOverviewGoals'),region('plannerOverviewSavings'));
+    layout.append(main,side,region('plannerOverviewHabits'));host.append(layout);
     const secondary=document.createElement('div');secondary.id='plannerOverviewSecondarySources';secondary.hidden=true;host.append(secondary);
     const calendar=document.createElement('article');calendar.id='plannerOverviewCalendar';calendar.className='card overview-calendar-card';get('plannerOverviewCalendarSlot').append(calendar);
     return layout;
@@ -93,6 +95,7 @@
     }
     for(const [id,target]of [['plannerFocusTimer','plannerOverviewTimer'],['plannerWeekFocus','plannerOverviewWeekFocus'],['plannerHabitsMonth','plannerOverviewHabits']]){const card=sourceCard(id);if(card){card.hidden=false;move(card,target);}}
     for(const id of Object.values(nativeRegions)){const region=get(id);region.hidden=![...region.children].some(child=>!child.hidden);}
+    get('plannerOverviewTools').hidden=![...get('plannerOverviewTools').children].some(child=>!child.hidden);
     renderCalendar();
   }
   function readonlyPreview(input){return [...nativeCards.values()].some(card=>card.contains(input));}
@@ -128,7 +131,7 @@
         if(button.hasAttribute('data-cabinet-move')){if(button.textContent!=='К задачам ›')button.textContent='К задачам ›';button.setAttribute('aria-label','Открыть задачи');}
         if(button.hasAttribute('data-workspace-today')){if(button.textContent!=='Все задачи ›')button.textContent='Все задачи ›';}
         if(button.hasAttribute('data-workspace-rollover')){if(button.textContent!=='Открыть планы ›')button.textContent='Открыть планы ›';}
-        if(actionFor(button)){contexts.set(button,owner());button.removeAttribute('aria-haspopup');}
+        const action=actionFor(button);if(action){contexts.set(button,owner());if(action.floating){button.setAttribute('aria-haspopup','dialog');button.setAttribute('aria-controls','overviewWindow-'+action.floating);}else button.removeAttribute('aria-haspopup');}
       }
       const priority=get('monthPriorityGrid');if(priority)for(const card of priority.children){
         const edit=card.querySelector('[data-priority-edit]');if(!edit)continue;
@@ -146,6 +149,15 @@
     overview.addEventListener('keydown',event=>{if(!['Enter',' '].includes(event.key))return;const button=event.target.closest('button');if(button&&actionFor(button))gestures.set(button,contexts.get(button)||owner());},true);
     overview.addEventListener('click',event=>{const button=event.target.closest('button');if(!button||!actionFor(button))return;event.preventDefault();event.stopImmediatePropagation();route(button);},true);
     overview.addEventListener('change',event=>{if(event.target.matches('input[type="checkbox"]')&&readonlyPreview(event.target)){event.preventDefault();event.stopImmediatePropagation();render();}},true);
+    const legacy=get('overviewLegacySources');
+    if(legacy){
+      const helperAlias=target=>target.closest('button[data-cabinet-target="helper"]');
+      const bindLegacyHelpers=()=>{for(const button of legacy.querySelectorAll('button[data-cabinet-target="helper"]')){contexts.set(button,owner());button.setAttribute('aria-haspopup','dialog');button.setAttribute('aria-controls','overviewWindow-helper');}};
+      legacy.addEventListener('pointerdown',event=>{const button=helperAlias(event.target);if(button)gestures.set(button,contexts.get(button)||owner());},true);
+      legacy.addEventListener('keydown',event=>{if(!['Enter',' '].includes(event.key))return;const button=helperAlias(event.target);if(button)gestures.set(button,contexts.get(button)||owner());},true);
+      legacy.addEventListener('click',event=>{const button=helperAlias(event.target);if(!button)return;event.preventDefault();event.stopImmediatePropagation();if(!contexts.has(button))contexts.set(button,owner());route(button);},true);
+      bindLegacyHelpers();document.addEventListener('planner:scope-change',bindLegacyHelpers);
+    }
     observer=new MutationObserver(records=>{
       const independent='#plannerFocusTimer,#plannerWeekFocus,#plannerHabitsMonth,#plannerOverviewCalendar,#plannerClock,#plannerCalendarDate,#plannerTodaySchedule,#plannerAttention';
       if(records.length&&records.every(record=>(record.target.nodeType===1?record.target:record.target.parentElement)?.closest(independent)))return;

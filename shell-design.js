@@ -1,4 +1,4 @@
-/* Magic Planner build: 40 */
+/* Magic Planner build: 41 */
 /* The shell reuses the planner's navigation, theme button and account settings. */
 (function(root){
   'use strict';
