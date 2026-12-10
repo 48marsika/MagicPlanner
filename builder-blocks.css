@@ -1,4 +1,4 @@
-/* Magic Planner build: 32 */
+/* Magic Planner build: 33 */
 .builder-section-blocks { display:grid;gap:16px;min-width:0;margin:20px 0; }
 .builder-block { margin:0;min-width:0; }
 .builder-block-heading { display:flex;align-items:flex-start;justify-content:space-between;gap:16px;margin-bottom:14px; }
@@ -51,8 +51,13 @@
 .builder-column-editor label,.builder-column-add label { display:grid;gap:6px;font-size:12px;font-weight:600; }
 .builder-column-editor .btn,.builder-column-add .btn { min-height:42px;padding:8px 10px;font-size:12px; }
 .builder-column-add { margin-top:10px; }
+.builder-column-editor.builder-column-draft { grid-template-columns:2fr 1fr auto; }
+.builder-initial-rows { max-width:360px; }
+.builder-initial-rows small { font-weight:400;color:var(--muted);line-height:1.5; }
+.builder-table-picker-hint { line-height:1.5; }
 .builder-danger { color:var(--danger,#a52b2b)!important; }
 .builder-editor-footer { display:flex;gap:12px;justify-content:flex-end;margin-top:18px;padding-top:16px;border-top:1px solid var(--line); }
+#builderEditorDeleteTable { margin-right:auto; }
 @media(max-width:700px) {
   .builder-block-heading { flex-direction:column;gap:12px; }
   .builder-block-actions { justify-content:flex-start;max-width:100%; }
@@ -61,6 +66,10 @@
   .builder-widget-list strong { white-space:normal; }
   .builder-data-table input:not([type=checkbox]),.builder-dialog input:not([type=checkbox]),.builder-dialog textarea,.builder-dialog select { font-size:16px;min-height:44px; }
   .builder-column-editor,.builder-column-add { grid-template-columns:1fr 1fr; }
+  .builder-column-editor.builder-column-draft { grid-template-columns:1fr 1fr; }
+  .builder-column-draft>.builder-danger { grid-column:1 / -1;justify-self:start; }
+  .builder-editor-footer { flex-wrap:wrap; }
+  #builderEditorDeleteTable { flex-basis:100%;margin-right:0;text-align:left; }
   .builder-column-editor .btn,.builder-column-add .btn { min-height:44px; }
   .builder-existing-row { align-items:flex-start;flex-direction:column;gap:10px; }
   .builder-existing-row .btn { width:100%; }

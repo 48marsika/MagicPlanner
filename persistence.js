@@ -1,4 +1,4 @@
-/* Magic Planner build: 32 */
+/* Magic Planner build: 33 */
 (function (root) {
   'use strict';
   const VERSION=5, PREFIX='magic-planner:v5:', LOCAL='local';
@@ -11,6 +11,11 @@
   }
   const equal=(a,b)=>canonical(a)===canonical(b);
   function validatePlannerExtensions(value){
+    if(value.settings?.customColors!==undefined){
+      const colors=value.settings.customColors;
+      if(!plain(colors))throw new Error('Некорректные цвета оформления.');
+      for(const key of ['background','accent'])if(colors[key]!=null&&(typeof colors[key]!=='string'||!/^#[0-9a-f]{6}$/i.test(colors[key])))throw new Error('Цвет должен быть записан в формате #RRGGBB.');
+    }
     const text=(item,max)=>typeof item==='string'&&item.length<=max;
     const id=item=>text(item,160)&&/^[A-Za-z0-9][A-Za-z0-9_.:-]*$/.test(item)&&!['__proto__','prototype','constructor'].includes(item);
     const month=item=>typeof item==='string'&&/^\d{4}-(?:0[1-9]|1[0-2])$/.test(item)&&item>='1900-01'&&item<='9998-12';
