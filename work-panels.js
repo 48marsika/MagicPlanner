@@ -1,4 +1,4 @@
-/* Magic Planner build: 37 */
+/* Magic Planner build: 38 */
 /* Notes and readiness are views of shared blocks, never separate records. */
 (function(root){
   'use strict';
@@ -81,7 +81,7 @@
     if(!destination){if(typeof openBlockRegistry==='function')openBlockRegistry();message('Размести таблицу в разделе, чтобы редактировать её строки.');return;}
     const rowIndex=value.blocks.find(block=>block.id===id)?.table?.rows.findIndex(row=>row.id===rowId);
     if(rowId&&rowIndex>=0&&typeof builderTablePages!=='undefined')builderTablePages.set(destination.id+':'+id,Math.floor(rowIndex/50));
-    root.OverviewFloatingWindows.close(keys.board);openPlannerView(destination.id);
+    root.OverviewFloatingWindows.close(keys.board);if(root.PlannerSpaces?.open)root.PlannerSpaces.open(destination.id,id);else openPlannerView(destination.id);
     const find=()=>[...get(destination.id).querySelectorAll('[data-builder-instance]')].find(node=>node.dataset.builderInstance===id);
     let article=find();if(!article)return;
     if(addRow){const add=article.querySelector('[data-builder-add-row]');add?.focus({preventScroll:true});add?.click();article=find();}

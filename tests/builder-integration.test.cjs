@@ -41,7 +41,7 @@ test('linked widgets refresh existing sources across placements without cloning 
   }finally{f.close();}
 });
 
-test('legacy development direction retains one monthly source and floating Cabinet reuses the same panels',async()=>{
+test('legacy development direction retains one monthly source and Personal planning reuses the same panels',async()=>{
   const f=await createApp();
   try{
     f.run(`developmentSetPeriod('2026-12');state.monthlyPlans['2026-12']=[{id:'qa-legacy',name:'Личное чтение',area:'mind',goal:8,days:[]},{id:'qa-work',name:'Профессиональный навык',context:'work',area:'mind',goal:4,days:[]}];openPlannerView('development');renderDevelopment();`);
@@ -51,11 +51,13 @@ test('legacy development direction retains one monthly source and floating Cabin
     assert.equal(f.state().monthlyPlans['2026-12'][0].context,undefined);
     assert.equal(f.state().monthlyPlans['2026-12'][1].days.length,1);
     assert.equal(f.run(`getDevelopmentSummary('2026-12').total`),2);
-    const week=f.document.getElementById('week'),month=f.document.getElementById('month');
-    f.run(`cabinetPeriod='2026-12';openPlannerView('month')`);assert.equal(f.document.body.dataset.view,'development');assert.ok(f.window.OverviewFloatingWindows.isOpen('cabinet'));
+    const week=f.document.getElementById('week'),month=f.document.getElementById('month'),plans=f.state().monthlyPlans;
+    f.run(`cabinetPeriod='2026-12';openPlannerView('month')`);assert.equal(f.document.body.dataset.view,'personal');assert.equal(f.window.PlannerSpaces.currentArea('personal'),'events');assert.equal(f.window.OverviewFloatingWindows.isOpen('cabinet'),false);
     assert.equal(f.document.getElementById('month'),month);assert.equal(month.hidden,false);
+    assert.equal(month.closest('.view').id,'personal');assert.equal(month.closest('.planner-space-pane').dataset.spaceArea,'events');
     assert.match(f.document.getElementById('monthPlansTable').textContent,/Личное чтение|Профессиональный навык/);
-    f.run(`openPlannerView('week')`);assert.equal(f.document.body.dataset.view,'development');assert.equal(f.document.getElementById('week'),week);assert.equal(week.hidden,false);
+    f.run(`openPlannerView('week')`);assert.equal(f.document.body.dataset.view,'personal');assert.equal(f.window.PlannerSpaces.currentArea('personal'),'plans');assert.equal(f.document.getElementById('week'),week);assert.equal(week.hidden,false);
+    assert.equal(week.closest('.view').id,'personal');assert.equal(week.closest('.planner-space-pane').dataset.spaceArea,'plans');assert.equal(month.hidden,true);assert.deepEqual(f.state().monthlyPlans,plans,'navigation preserves the one shared monthly source');
     const ids=[...f.document.querySelectorAll('[id]')].map(element=>element.id);assert.equal(new Set(ids).size,ids.length);
     assert.equal(f.document.querySelector('.navbtn[data-view="week"]'),null);assert.equal(f.document.querySelector('.navbtn[data-view="month"]'),null);
     assert.deepEqual(f.errors,[]);

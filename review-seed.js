@@ -1,4 +1,4 @@
-/* Magic Planner build: 37 */
+/* Magic Planner build: 38 */
 /* Review-only storage: native localStorage and account databases are never used. */
 (function(root){
   'use strict';
@@ -15,7 +15,7 @@
     return {
       settings:{appearance:'cozy',theme:'emerald',monthlyTheme:false,device:'auto',title:'MagicPlanner · Режим примеров',quote:'Синтетические данные для проверки интерфейса',opacity:93,customBg:'',sidebarCollapsed:false,overviewWidgets:{titles:{moment:'Время и календарь',countdown:'До маленькой цели'},countdown:{title:'Завершить пробный план',date:add(today,14)}}},
       week:Object.fromEntries(['Понедельник','Вторник','Среда','Четверг','Пятница','Суббота','Воскресенье'].map((day,index)=>[day,[{text:index===0?'Попробовать новую доску':'',done:false},{text:'',done:false}]])),
-      weekStart:monday,yearGoals:[],habits:[{name:'Прогулка',checks:{}},{name:'Чтение',checks:{}}],
+      weekStart:monday,yearGoals:[{text:'Прочитать 12 книг',done:false}],weeklyFocus:{[monday]:'Сделать важное и оставить время для отдыха'},habits:[{name:'Прогулка',checks:{[today]:true}},{name:'Чтение',checks:{}}],
       scheduleEntries:[event('review-event-work','Пробный урок',0,600,'work','blue'),event('review-event-study','Время для чтения',2,840,'personal','green'),event('review-event-rest','Прогулка и отдых',4,1020,'personal','pink')],
       schedulePreferences:{start:480,end:1260,step:15,confirm:true,view:'week'},
       mindmaps:{version:1,activeId:'review-map',maps:[{id:'review-map',title:'Идеи на неделю',nodes:[{id:'review-map-root',text:'Моя неделя',x:0,y:0,parentId:null},{id:'review-map-work',text:'Работа и идеи',x:260,y:-100,parentId:'review-map-root'},{id:'review-map-personal',text:'Отдых и развитие',x:260,y:110,parentId:'review-map-root'}],links:[]}]},
@@ -23,7 +23,7 @@
         {id:'review-note',type:'note',title:'Заметка для примера',body:'Одна общая заметка видна в нескольких разделах. Попробуй изменить текст, добавить картинку или создать свою заметку.'},
         {id:'review-readiness',type:'table',title:'Пробная доска готовности',purpose:'readiness',readinessColumns:{task:'review-col-task',done:'review-col-done',due:'review-col-due',note:'review-col-note'},table:{columns:[{id:'review-col-task',label:'Задача',type:'text'},{id:'review-col-done',label:'Готово',type:'checkbox'},{id:'review-col-due',label:'Срок',type:'date'},{id:'review-col-note',label:'Заметка',type:'text'}],rows:[{id:'review-row-one',cells:{'review-col-task':'Попробовать перенос карточки','review-col-done':false,'review-col-due':add(today,2),'review-col-note':'Можно перетащить в «Готово» или поставить отметку.'}},{id:'review-row-two',cells:{'review-col-task':'Открыть режим примеров','review-col-done':true,'review-col-due':today,'review-col-note':'Готовая задача тоже остаётся в общей таблице.'}}]}}
       ]},
-      cabinetLayout:{version:30,order:['moment','today','nextEvent','countdown','monthlyGoals','priorities','habits','yearGoals','development','savings','helper'],hidden:['yearGoals','development','savings','helper']},
+      cabinetLayout:{version:30,order:['moment','today','nextEvent','countdown','monthlyGoals','priorities','habits','yearGoals','development','savings','helper'],hidden:[]},
       treasury:{funds:[],payments:[],transactions:[]}
     };
   }

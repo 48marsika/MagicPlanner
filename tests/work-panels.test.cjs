@@ -71,12 +71,26 @@ test('board status and move buttons edit only the shared checkbox and support sc
 test('row creation, field editing and Delete/Undo reuse the canonical table controls',async()=>{
   const f=await fixture();try{
     const b=createBoard(f);addTask(f,'Первая задача');const row=addTask(f,'Вторая задача');
-    assert.equal(f.document.body.dataset.view,'work');assert.equal(f.document.activeElement.dataset.builderRow,row.id);
+    assert.equal(f.document.body.dataset.view,'work');assert.equal(f.window.PlannerSpaces.currentArea('work'),'materials');assert.equal(f.document.activeElement.dataset.builderRow,row.id);
+    assert.equal(f.document.activeElement.closest('[data-builder-instance]').dataset.spaceAreaExcluded,'false','the canonical table is revealed before its new row receives focus');assert.equal(f.document.activeElement.closest('.builder-section-blocks').hidden,false);
     assert.equal(board(f).table.rows.length,2);
     const note=f.document.querySelector(`#work [data-builder-row="${row.id}"][data-builder-cell="${b.readinessColumns.note}"]`);note.value='Важная деталь';change(f,note);
     const remove=f.document.querySelector(`#work [data-builder-delete-row="${row.id}"]`);remove.click();assert.equal(board(f).table.rows.length,1);
     click(f,'#undoDelete');assert.equal(board(f).table.rows.length,2);assert.equal(board(f).table.rows.find(item=>item.id===row.id).cells[b.readinessColumns.note],'Важная деталь');
     f.run('PlannerWorkPanels.open("board","work")');assert.match(f.document.getElementById('plannerReadinessBoardSource').textContent,/Важная деталь/);validate(f);
+  }finally{f.close();}
+});
+
+test('opening a readiness table reveals its assigned profile area without changing saved records or preferences',async()=>{
+  const f=await fixture();try{
+    const b=createBoard(f);
+    f.run(`mutateBuilder(cfg=>{BuilderBlocksCore.find(cfg,'${b.id}').workspaceAreas={work:'load'};});PlannerSpaces.open('work','plannerScheduleHost');PlannerWorkPanels.open('board','work');`);
+    const before=f.state(),record=f.window.MagicPlannerPersistence.getRecord().revision,table=f.document.querySelector(`#work [data-builder-instance="${b.id}"]`);
+    assert.equal(f.window.PlannerSpaces.currentArea('work'),'schedule');assert.equal(table.dataset.spaceAreaExcluded,'true');assert.equal(table.closest('.builder-section-blocks').hidden,true);
+    click(f,'#workReadinessOpenTable');
+    assert.equal(f.document.body.dataset.view,'work');assert.equal(f.window.PlannerSpaces.currentArea('work'),'load');
+    const revealed=f.document.querySelector(`#work [data-builder-instance="${b.id}"]`);assert.equal(f.document.querySelectorAll(`#work [data-builder-instance="${b.id}"]`).length,1);assert.equal(revealed.dataset.spaceAreaExcluded,'false');assert.equal(revealed.closest('.builder-section-blocks').hidden,false);assert.equal(revealed.closest('[hidden]'),null);
+    assert.equal(f.window.OverviewFloatingWindows.isOpen('readinessBoard'),false);assert.deepEqual(f.state(),before);assert.equal(f.window.MagicPlannerPersistence.getRecord().revision,record);validate(f);
   }finally{f.close();}
 });
 

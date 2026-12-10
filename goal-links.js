@@ -1,4 +1,4 @@
-/* Magic Planner build: 37 */
+/* Magic Planner build: 38 */
 /* Optional joins reference existing goals, project boards and task records. */
 (function(root){
   'use strict';

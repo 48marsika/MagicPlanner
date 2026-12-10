@@ -1,4 +1,4 @@
-/* Magic Planner build: 37 */
+/* Magic Planner build: 38 */
 (function (root) {
   'use strict';
   const VERSION=5, PREFIX='magic-planner:v5:', LOCAL='local';
@@ -34,6 +34,11 @@
       if(!plain(config)||['regularHours','summerHours'].some(key=>config[key]!==undefined&&!hours(config[key])))throw new Error('Проверь недельный лимит часов.');
       if(config.overrides!==undefined){if(!plain(config.overrides)||Object.keys(config.overrides).length>6000)throw new Error('Некорректные лимиты недель.');for(const [week,limit]of Object.entries(config.overrides))if(!date(week)||new Date(week+'T12:00:00Z').getUTCDay()!==1||limit!==null&&!hours(limit))throw new Error('Проверь неделю и лимит часов.');}
     }
+    if(value.settings?.workspaceViews!==undefined){const validate=root.PlannerWorkspaceToolsCore?.validateViews||(typeof module!=='undefined'&&typeof require==='function'?require('./workspace-tools.js').validateViews:null);if(!validate)throw new Error('Не загружены сохранённые виды.');validate(value.settings.workspaceViews);}
+    if(value.settings?.workspacePanels!==undefined){const validate=root.PlannerSpacesCore?.validatePanels||(typeof module!=='undefined'&&typeof require==='function'?require('./planner-spaces.js').validatePanels:null);if(!validate)throw new Error('Не загружены секции разделов.');validate(value.settings.workspacePanels);}
+    if(value.settings?.focusTimer!==undefined||value.weeklyFocus!==undefined){const core=root.PlannerFocusHabitsCore||(typeof module!=='undefined'&&typeof require==='function'?require('./focus-habits.js'):null);if(!core)throw new Error('Не загружен фокус и привычки.');core.validateSettings(value.settings?.focusTimer);core.validateFocus(value.weeklyFocus);}
+    if(value.personalCanvases!==undefined){const validate=root.PersonalCanvasCore?.validate||(typeof module!=='undefined'&&typeof require==='function'?require('./personal-canvas.js').validate:null);if(!validate)throw new Error('Не загружена свободная доска.');validate(value.personalCanvases);}
+    for(const key of ['molvaCards','lipchankaCards','peresvetCards'])for(const card of value[key]||[])if(card.archived!==undefined&&typeof card.archived!=='boolean')throw new Error('Некорректная отметка архива проекта.');
     if(value.goalLinks!==undefined){const validate=root.GoalLinksCore?.validate||(typeof module!=='undefined'&&typeof require==='function'?require('./goal-links.js').validate:null);if(!validate)throw new Error('Не загружен модуль связей целей.');validate(value.goalLinks);}
     if(value.settings?.sidebarCollapsed!==undefined&&typeof value.settings.sidebarCollapsed!=='boolean')throw new Error('Некорректное состояние меню.');
     if(value.settings?.scheduleCategoryFilter!==undefined){const filter=value.settings.scheduleCategoryFilter;if(!plain(filter)||!['all','work','personal'].includes(filter.kind)||!['all','none'].includes(filter.category)&&!id(filter.category))throw new Error('Некорректный фильтр расписания.');}
@@ -124,6 +129,8 @@
     }
     for(const block of blocks){
       if(!['note','table','widget'].includes(block.type)||!text(block.title,240))fail('неизвестный тип блока или некорректное название.');
+      if(block.workspaceAreas!==undefined&&(!plain(block.workspaceAreas)||Object.keys(block.workspaceAreas).length>20||Object.entries(block.workspaceAreas).some(([key,value])=>!safeId(key)||!safeId(value))))fail('проверь секции блока.');
+      if(block.templateKey!==undefined&&!safeId(block.templateKey))fail('проверь шаблон блока.');
       if(block.body!=null&&!text(block.body,100000))fail('текст заметки слишком большой или имеет неверный тип.');
       if(block.image!=null&&(!text(block.image,1400000)||block.image&&!/^data:image\/(?:jpeg|png|webp);base64,[A-Za-z0-9+/=\r\n]+$/.test(block.image)))fail('картинка должна быть JPEG, PNG или WebP.');
       if(block.source!=null&&block.source!==''&&!sources.has(block.source)||block.type==='widget'&&!sources.has(block.source))fail('неизвестный источник виджета.');
