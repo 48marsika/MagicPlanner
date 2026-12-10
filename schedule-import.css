@@ -1,0 +1,20 @@
+/* Magic Planner build: 31 */
+.planner-schedule-settings>.planner-schedule-import { display:block;flex:none;margin:14px 0 0;padding:14px 0 0;border-top:1px solid var(--line);width:100% }
+.planner-schedule-import label { display:grid;gap:8px;font-size:13px;font-weight:600;max-width:100% }
+.planner-schedule-import input { max-width:100%;font-size:13px }
+.planner-schedule-import p { margin:8px 0 0 }
+.planner-schedule-import-dialog { width:min(820px,calc(100vw - 24px));max-height:calc(100dvh - 24px);overflow:auto }
+.planner-schedule-import-dialog h2 { margin:0 }
+.planner-schedule-import-dialog h3 { margin:16px 0 6px }
+.planner-schedule-import-errors { padding-left:20px;color:var(--danger,#a52b2b);font-size:13px;line-height:1.5 }
+.planner-schedule-import-errors:empty { display:none }
+#plannerScheduleImportWarningPanel { padding:12px;border:1px solid var(--line);border-radius:12px;margin:12px 0 }
+#plannerScheduleImportWarningPanel summary { cursor:pointer;font-weight:600;font-size:13px }
+#plannerScheduleImportWarnings { max-height:160px;overflow:auto;padding-left:20px;font-size:12px;line-height:1.5 }
+.planner-schedule-import-preview { overflow:auto;max-height:340px;max-width:100%;margin:16px 0 }
+.planner-schedule-import-preview table { width:100%;border-collapse:collapse;font-size:13px }
+.planner-schedule-import-preview th { position:sticky;top:0;z-index:1;background:var(--panel-strong);text-align:left }
+.planner-schedule-import-preview th,.planner-schedule-import-preview td { padding:9px;border-bottom:1px solid var(--line);vertical-align:top;overflow-wrap:anywhere }
+.planner-schedule-import-preview th:nth-child(2),.planner-schedule-import-preview td:nth-child(2) { white-space:nowrap }
+#plannerScheduleImportPreviewStatus { min-height:1.4em }
+@media(max-width:520px){.planner-schedule-import-preview table{font-size:11px}.planner-schedule-import-preview th,.planner-schedule-import-preview td{padding:7px 5px}.planner-schedule-import-dialog .week-transfer-actions{display:flex;flex-wrap:wrap;gap:8px}.planner-schedule-import-dialog .week-transfer-actions .btn{flex:1;min-width:100px}}
