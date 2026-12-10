@@ -1,4 +1,4 @@
-/* Magic Planner build: 40 */
+/* Magic Planner build: 41 */
 body[data-compact-chrome] #cabinetHome { display:none!important }
 body[data-compact-chrome] .app { padding-top:10px }
 body[data-compact-chrome] .app>.planner-masthead { min-height:38px;margin-bottom:8px;padding:0 0 8px;gap:8px;flex-wrap:wrap }

@@ -1,4 +1,4 @@
-/* Magic Planner build: 40 */
+/* Magic Planner build: 41 */
 /* Read-only finance dashboards lease the existing editors; the native budget stays in place. */
 (function(root){
   'use strict';
