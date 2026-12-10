@@ -1,4 +1,4 @@
-/* Magic Planner build: 38 */
+/* Magic Planner build: 39 */
 (function (root) {
   'use strict';
   const VERSION=5, PREFIX='magic-planner:v5:', LOCAL='local';
@@ -11,6 +11,10 @@
   }
   const equal=(a,b)=>canonical(a)===canonical(b);
   function validatePlannerExtensions(value){
+    const taskExtras=[...Object.values(value.week||{}).flat(),...(value.inbox||[]),...(value.scheduledWeekTasks||[]).map(x=>x.task)],cardExtras=['molvaCards','lipchankaCards','peresvetCards'].flatMap(k=>value[k]||[]),expenseExtras=Object.values(value.expenseBudgets||{}).flatMap(x=>x.expenses||[]);
+    const extensionChecks=[['PlannerSafetyCore','planner-safety',value.recoveryBin!==undefined],['PlannerLifeCore','planner-life',value.lifePlan!==undefined||taskExtras.some(x=>x&&(x.plannerSection!==undefined||x.returnOn!==undefined))],['PlannerUxCore','planner-ux',value.settings?.uiDensity!==undefined],['WorkCoachCore','work-coach',value.workCoach!==undefined||(value.scheduleEntries||[]).some(e=>e.lessonReview!==undefined||Object.values(e.exceptions||{}).some(x=>x.lessonReview!==undefined))],['ProjectPlanningCore','project-planning',value.projectPlanning!==undefined||cardExtras.some(c=>c.planning!==undefined)],['LearningWorkspaceCore','learning-workspace',value.learningWorkspace!==undefined],['FinancePlanningCore','finance-planning',value.financePlanning!==undefined||(value.treasury?.payments||[]).some(x=>x.planning!==undefined)||expenseExtras.some(x=>x.review!==undefined)||(value.treasury?.funds||[]).some(x=>x.planning!==undefined)||value.savings52?.active?.planning!==undefined||[...(value.savings52?.pots||[]),...(value.savings52?.history||[])].some(x=>x.planning!==undefined)],['HomeRoutinesCore','home-routines',value.homeRoutines!==undefined],['PlannerFocusHabitsCore','focus-habits',(value.habits||[]).some(x=>x.frequency!==undefined||x.skips!==undefined)]];
+    for(const [name,file,needed]of extensionChecks){if(!needed)continue;const core=root[name]||(typeof module!=='undefined'&&typeof require==='function'?require('./'+file+'.js'):null);if(!core?.validateState)throw new Error('Не загружена проверка новых разделов: '+file);core.validateState(value);}
+
     if(value.settings?.customColors!==undefined){
       const colors=value.settings.customColors;
       if(!plain(colors))throw new Error('Некорректные цвета оформления.');
@@ -373,7 +377,7 @@
   async function receive(remote,token){
     if(remote)validateState(remote,template);
     const observed=scope,action=decision(record,remote,token);
-    if(action==='same'){record={...record,dirty:false,baseToken:token,conflict:null};remoteCandidate=null;writeRecord();refreshInfo();return action;}
+    if(action==='same'){record={...record,dirty:false,baseToken:token,conflict:null,lastSyncedAt:new Date().toISOString()};remoteCandidate=null;writeRecord();refreshInfo();return action;}
     if(action==='remote'){
       await checkpoint('Перед обновлением из облака');if(observed!==scope)return 'obsolete';replace(remote,{token});return action;
     }
@@ -387,7 +391,7 @@
     return action;
   }
   function acknowledge(snapshot,token,revision){
-    if(record.revision===revision&&equal(record.state,snapshot))record={...record,dirty:false,baseToken:token,conflict:null};
+    if(record.revision===revision&&equal(record.state,snapshot))record={...record,dirty:false,baseToken:token,conflict:null,lastSyncedAt:new Date().toISOString()};
     else record={...record,baseToken:token};
     writeRecord();refreshInfo();
   }
@@ -419,7 +423,7 @@
     const observed=scope,parsed=parseBackup(text,template),next=bridge.normalize(parsed);
     // Render validation is pure: do not touch the live state before approval and backup.
     validateState(next,template);
-    if(!confirm('Заменить текущий планер данными из копии?\n\n'+summary(next)+'\n\nТекущая версия останется в истории восстановления.'))return false;
+    if(!confirm('Заменить текущий планер данными из копии?\n\n'+summary(next)+(root.PlannerSafety?'\n\nСейчас → в копии:\n'+root.PlannerSafety.previewText(next):'')+'\n\nТекущая версия останется в истории восстановления.'))return false;
     await checkpoint('Перед импортом',bridge.getState(),observed);
     if(observed!==scope)throw new Error('Аккаунт изменился. Открой импорт заново.');
     replace(next,{dirty:true});root.MagicPlannerCloud?.queueSave();return true;
@@ -457,10 +461,10 @@
         button.onclick=async()=>{
           const observed=scope;
           if(entry.scope!==observed){alert('Аккаунт изменился. Открой историю заново.');return;}
-          if(!confirm('Восстановить эту версию?\n'+summary(entry.state)))return;
+          if(!confirm('Восстановить эту версию?\n'+summary(entry.state)+(root.PlannerSafety?'\n\nСейчас → в копии:\n'+root.PlannerSafety.previewText(entry.state):'')))return;
           try{await checkpoint('Перед восстановлением',bridge.getState(),observed);if(observed!==scope)throw new Error('Аккаунт изменился. Открой восстановление заново.');replace(bridge.normalize(validateState(entry.state,template)),{dirty:true});root.MagicPlannerCloud?.queueSave();toast('Версия восстановлена');}
           catch(error){alert(error.message);}
-        };row.append(label,button);list.append(row);
+        };if(root.PlannerSafety){const preview=document.createElement('button');preview.type='button';preview.className='btn ghost';preview.textContent='Посмотреть';preview.onclick=()=>{if(entry.scope===scope)root.PlannerSafety.showPreview(entry.state);};row.append(label,preview,button);}else row.append(label,button);list.append(row);
       });
     };
     const dialog=document.createElement('dialog');dialog.id='plannerConflictDialog';dialog.className='week-dialog';dialog.innerHTML='<h2>Выбери версию планера</h2><p id="plannerConflictMessage"></p><div class="week-transfer-actions"><button type="button" class="btn" id="keepLocalPlanner">Сохранить мою версию</button><button type="button" class="btn secondary" id="takeRemotePlanner">Принять другую версию</button><button type="button" class="btn ghost" id="laterPlannerConflict">Решить позже</button></div>';

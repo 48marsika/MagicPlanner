@@ -1,4 +1,4 @@
-/* Magic Planner build: 38 */
+/* Magic Planner build: 39 */
 /* Account-owned dashboard preferences; all task/event views use existing records. */
 (function(root){
   'use strict';
@@ -84,8 +84,8 @@
   function renderHabits(){
     const host=get('plannerDashboardHabits'),today=dateParts().date,parts=today.split('-').map(Number),key=habitKey(parts[0],parts[1]-1,parts[2]);host.replaceChildren();
     for(const habit of state.habits||[]){
-      const label=document.createElement('label');label.className='dashboard-habit';const input=document.createElement('input');input.type='checkbox';input.checked=!!habit.checks?.[key];input.setAttribute('aria-label','Выполнено сегодня: '+habit.name);const context=owner(),before=!!habit.checks?.[key];
-      input.onchange=()=>{if(!current(context)||!state.habits.includes(habit)||!!habit.checks?.[key]!==before){queue();return;}habit.checks||={};habit.checks[key]=input.checked;save();renderHabits();};label.append(input,document.createTextNode(habit.name));host.append(label);
+      const label=document.createElement('label');label.className='dashboard-habit';const input=document.createElement('input');input.type='checkbox';input.checked=!!habit.checks?.[key];input.disabled=!!root.PlannerFocusHabitsCore&&!root.PlannerFocusHabitsCore.planned(habit,key)&&!input.checked;input.setAttribute('aria-label','Выполнено сегодня: '+habit.name);const context=owner(),before=!!habit.checks?.[key];
+      input.onchange=()=>{if(input.disabled||!current(context)||!state.habits.includes(habit)||!!habit.checks?.[key]!==before){queue();return;}habit.checks||={};habit.checks[key]=input.checked;if(input.checked&&habit.skips)delete habit.skips[key];save();renderHabits();};label.append(input,document.createTextNode(habit.name));host.append(label);
     }
     const button=document.createElement('button');button.type='button';button.className='cabinet-link';button.textContent='Изменить привычки ›';button.onclick=()=>openCabinetShortcut('habits');host.append(button);
   }
