@@ -89,6 +89,22 @@ test('one move step reorders visible blocks inside their area without moving hid
   }finally{f.close();}
 });
 
+test('a reconnected old-account move button is refused while the current account button still reorders its own blocks',async()=>{
+  const f=await createApp();try{
+    const persistence=f.window.MagicPlannerPersistence;
+    const seed=`PlannerBuilder.mutate(c=>{for(const id of ['move-alpha','move-beta']){const b=BuilderBlocksCore.make('note',{title:id});b.id=id;b.workspaceAreas={personal:'plans'};c.blocks.push(b);BuilderBlocksCore.attach(c,'personal',id);}});PlannerSpaces.open('personal','move-beta')`;
+    await persistence.switchAccount('move-guard-a');f.run(seed);
+    const old=f.document.querySelector('#personal [data-builder-instance="move-beta"] [data-builder-block-move="-1"]');assert.ok(old);
+    await persistence.switchAccount('move-guard-b');f.run(seed);
+    const article=f.document.querySelector('#personal [data-builder-instance="move-beta"]'),current=article.querySelector('[data-builder-block-move="-1"]');
+    const before=f.state(),revision=persistence.getRecord().revision;
+    article.querySelector('.builder-block-actions').append(old);old.click();
+    assert.deepEqual(f.state(),before,'old account controls cannot mutate the new account even with matching block IDs');assert.equal(persistence.getRecord().revision,revision,'rejected stale clicks do not save');
+    current.click();assert.deepEqual(f.state().workspaceBuilder.sections.find(section=>section.id==='personal').blocks,['move-beta','move-alpha']);
+    assert.ok(persistence.getRecord().revision>revision);f.run('PlannerPersistenceCore.validateState(state,defaults)');assert.deepEqual(f.errors,[]);
+  }finally{f.close();}
+});
+
 test('backup validation retains optional sections, placements and saved views, rejecting malformed metadata before restore',async()=>{
   const f=await createApp();try{
     f.run(`state.settings.workspacePanels={misc:'shopping'};state.settings.workspaceViews={version:1,views:[{id:'spaces-view',name:'My notes',sectionId:'personal',query:'test',type:'note'}]};PlannerBuilder.mutate(c=>{const b=BuilderBlocksCore.make('note',{title:'Backup proof'});b.workspaceAreas={personal:'trips',work:'materials'};b.templateKey='trip-note';c.blocks.push(b);BuilderBlocksCore.attach(c,'personal',b.id);});PlannerPersistenceCore.validateState(state,defaults);`);
