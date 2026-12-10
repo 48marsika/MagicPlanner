@@ -1,4 +1,4 @@
-/* Magic Planner build: 43 */
+/* Magic Planner build: 44 */
 /* Compact overview decorates source previews without changing records or preferences. */
 (function(root){
   'use strict';

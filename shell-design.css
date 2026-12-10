@@ -1,4 +1,4 @@
-/* Magic Planner build: 43 */
+/* Magic Planner build: 44 */
 body[data-shell-design] { --shell-sidebar-width:224px;--shell-sidebar-space:252px }
 body[data-shell-design] .planner-masthead #plannerNavSlot { width:var(--shell-sidebar-width);padding:12px;display:flex;flex-direction:column;gap:12px;border-radius:20px;box-shadow:0 6px 26px color-mix(in srgb,var(--text) 6%,transparent);scrollbar-width:thin }
 .shell-sidebar-header { display:flex;align-items:center;justify-content:space-between;gap:5px;flex-shrink:0;min-height:38px;padding:1px 1px 10px;border-bottom:1px solid var(--line) }
