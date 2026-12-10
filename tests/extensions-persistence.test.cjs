@@ -40,3 +40,19 @@ test('weekly validation rejects invalid repeats, unsafe colors and malformed exc
   for(const [key,value]of [['recurrence','daily'],['color','red;background:url(test)'],['kind','anything'],['importSource','only-one-label']]){const saved=weekly();saved.scheduleEntries[0][key]=value;assert.throws(()=>core.validateState(saved,defaults));}
   for(const [anchor,override]of [['2026-12-08',{revision:0}],['2026-11-30',{revision:0}],['2026-12-14',{revision:-1}],['2026-12-14',{revision:0,startMinute:1400,durationMinutes:60}],['2026-12-14',{revision:0,deleted:'yes'}]]){const saved=weekly();saved.scheduleEntries[0].exceptions={[anchor]:override};assert.throws(()=>core.validateState(saved,defaults));}
 });
+test('lesson student IDs and local catalog roundtrip while a personal occurrence can explicitly clear a series student',()=>{
+  const saved=populated();saved.scheduleStudents=[{id:'pupil-1',name:'Ученик А'}];
+  Object.assign(saved.scheduleEntries[0],{date:'2026-12-07',kind:'work',recurrence:'weekly',studentSource:'planner',studentId:'pupil-1',studentName:'Ученик А',exceptions:{'2026-12-14':{revision:0,kind:'personal',studentSource:null,studentId:null,studentName:null}}});
+  assert.deepEqual(core.validateState(saved,defaults),saved);
+  assert.deepEqual(core.parseBackup(JSON.stringify(saved),defaults),saved);
+  const journal=clone(saved);Object.assign(journal.scheduleEntries[0],{studentSource:'journal',studentId:'journal-pupil'});assert.deepEqual(core.validateState(journal,defaults),journal);
+  const legacy=clone(journal);legacy.scheduleEntries[0].kind='personal';assert.deepEqual(core.validateState(legacy,defaults),legacy);
+});
+test('malformed catalogs and mismatched student references are rejected',()=>{
+  for(const students of [[{id:'same',name:'А'},{id:'same',name:'Б'}],[{id:'bad id',name:'А'}],[{id:'p1',name:' '}]] ){
+    const saved=populated();saved.scheduleStudents=students;assert.throws(()=>core.validateState(saved,defaults));
+  }
+  for(const patch of [{studentId:'p1'},{studentSource:'journal'},{studentSource:'secret-key',studentId:'p1'},{studentName:'Без ссылки'}]){
+    const saved=populated();Object.assign(saved.scheduleEntries[0],patch);assert.throws(()=>core.validateState(saved,defaults));
+  }
+});

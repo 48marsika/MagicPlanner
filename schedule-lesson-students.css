@@ -1,0 +1,7 @@
+/* Magic Planner build: 32 */
+.schedule-lesson-students { grid-column:1/-1;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;padding:14px;border:1px solid var(--line);border-radius:14px;background:var(--panel) }
+.schedule-lesson-students[hidden],.schedule-lesson-students label[hidden] { display:none!important }
+.schedule-lesson-students label { display:grid;gap:6px;min-width:0;font-size:13px;font-weight:600 }
+.schedule-lesson-students select,.schedule-lesson-students input { width:100%;min-width:0 }
+.schedule-lesson-students .small { grid-column:1/-1;margin:0;font-weight:400 }
+@media(max-width:520px){.schedule-lesson-students{grid-template-columns:1fr;padding:12px}.schedule-lesson-students input,.schedule-lesson-students select{font-size:16px}}

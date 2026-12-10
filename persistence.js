@@ -1,4 +1,4 @@
-/* Magic Planner build: 31 */
+/* Magic Planner build: 32 */
 (function (root) {
   'use strict';
   const VERSION=5, PREFIX='magic-planner:v5:', LOCAL='local';
@@ -27,6 +27,15 @@
     function scheduleValues(item){
       if(!text(item.title,240)||!item.title.trim()||!date(item.date)||!Number.isInteger(item.startMinute)||item.startMinute<0||item.startMinute>1435||!Number.isInteger(item.durationMinutes)||item.durationMinutes<5||item.startMinute+item.durationMinutes>1440||!text(item.notes,5000)||!['scheduled','done','cancelled'].includes(item.status))throw new Error('Проверь дату, время и длительность записи расписания.');
       if(item.kind!==undefined&&!['work','personal'].includes(item.kind)||item.color!==undefined&&!scheduleColors.has(item.color)||item.recurrence!==undefined&&!['none','weekly'].includes(item.recurrence))throw new Error('Проверь тип, повторение и цвет события.');
+      const studentId=item.studentId!=null,studentSource=item.studentSource!=null;
+      if(studentId!==studentSource||studentId&&(!id(item.studentId)||!['journal','planner'].includes(item.studentSource)))throw new Error('Некорректная ссылка на ученика урока.');
+      if(item.studentName!=null&&(!text(item.studentName,200)||!studentId&&item.studentName!==''))throw new Error('Некорректное имя ученика урока.');
+      // Older open clients preserve these bounded fields when changing kind.
+      // Accept their snapshots; the current schedule editor clears personal refs.
+    }
+    if(value.scheduleStudents!==undefined){
+      records(value.scheduleStudents,'Ученики планнера');
+      for(const student of value.scheduleStudents)if(!text(student.name,200)||!student.name.trim())throw new Error('Укажи имя ученика до 200 символов.');
     }
     if(value.developmentItems!==undefined){
       records(value.developmentItems,'Моё развитие');
