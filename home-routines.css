@@ -1,4 +1,4 @@
-/* Magic Planner build: 43 */
+/* Magic Planner build: 44 */
 .home-tools { display:flex;gap:12px;align-items:end;flex-wrap:wrap;margin:14px 0 }
 .home-tools label,#homeRoutineForm label { display:grid;gap:5px;font-size:13px }
 .home-tools input,.home-tools select,#homeRoutineForm input,#homeRoutineForm select,.home-shopping-row input,.home-shopping-add input { min-width:0;padding:9px;border:1px solid var(--line);border-radius:8px;background:var(--panel);color:var(--text);font:inherit }
