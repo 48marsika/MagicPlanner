@@ -1,4 +1,4 @@
-/* Magic Planner build: 32 */
+/* Magic Planner build: 33 */
 .schedule-students-actions {display:flex;align-items:center;justify-content:flex-end;gap:8px;flex-wrap:wrap;flex:none}
 .schedule-students-actions .btn {min-height:42px;white-space:normal}
 @media(max-width:600px){.schedule-students-actions{width:100%;justify-content:stretch}.schedule-students-actions .btn{flex:1;min-width:130px}}

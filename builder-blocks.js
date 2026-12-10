@@ -1,4 +1,4 @@
-/* Magic Planner build: 32 */
+/* Magic Planner build: 33 */
 /* Registry records are shared; a section stores only their stable IDs. */
 const BuilderBlocksCore = (() => {
   const fieldTypes = ['text','number','date','checkbox'];
@@ -221,6 +221,7 @@ let builderImageGeneration = 0;
 const builderTablePages = new Map();
 const builderRowVersions = new WeakMap();
 const builderRenderScopes = new WeakMap();
+const builderRegistryVersions = new WeakMap();
 const builderCellTimers = new Map();
 const builderElement = id => document.getElementById(id);
 function builderEscape(value) {return String(value ?? '').replace(/[&<>"']/g,char => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[char]));}
@@ -353,6 +354,10 @@ function renderBuilderBlockRegistry() {
   builderElement('builderRegistryEmpty').hidden = !!config.blocks.length;
   builderElement('builderRegistryError').textContent = '';
   builderElement('builderRegistryUndo').disabled = typeof undoStack === 'undefined' || !undoStack.length;
+  host.querySelectorAll('button').forEach(button => {
+    builderRenderScopes.set(button,builderBlocksScope());
+    if (button.dataset.builderDeleteBlock) builderRegistryVersions.set(button,BuilderBlocksCore.clone(BuilderBlocksCore.find(config,button.dataset.builderDeleteBlock)));
+  });
 }
 function builderOpenEditor(id,type = 'note',sectionId = null,source) {
   const config = builderBlocksAPI().config(),block = id ? BuilderBlocksCore.find(config,id) : BuilderBlocksCore.make(type,{source,title:source ? builderWidgetLabels[source] : undefined});
@@ -361,12 +366,17 @@ function builderOpenEditor(id,type = 'note',sectionId = null,source) {
   const form = builderElement('builderBlockForm');form.reset();
   form.querySelector('[type=submit]').disabled = false;
   form.elements.title.value = block.title;form.elements.body.value = block.body || '';form.elements.source.value = block.source || 'today';
-  builderElement('builderEditorTitle').textContent = id ? 'Изменить общий блок' : 'Новый блок';
+  builderElement('builderEditorTitle').textContent = block.type === 'table' ? id ? 'Изменить таблицу' : 'Новая таблица' : id ? 'Изменить общий блок' : 'Новый блок';
   builderElement('builderNoteFields').hidden = block.type !== 'note';
   builderElement('builderWidgetFields').hidden = block.type !== 'widget';
   builderElement('builderTableFields').hidden = block.type !== 'table';
   builderElement('builderBlockError').textContent = '';
-  builderElement('builderEditorSharedInfo').textContent = id ? 'Изменения появятся во всех разделах, где размещён этот блок.' : sectionId ? 'Блок будет добавлен в раздел и общую таблицу.' : 'Блок сохранится в общей таблице. Его можно разместить позже.';
+  builderElement('builderEditorSharedInfo').textContent = block.type === 'table' ? id ? 'Это одна общая таблица. Изменения видны во всех её размещениях. «Убрать отсюда» скрывает только текущее размещение; «Удалить таблицу везде» удаляет данные.' : 'Задай название и столбцы. Таблица появится только после создания; отмена не сохранит черновик.' : id ? 'Изменения появятся во всех разделах, где размещён этот блок.' : sectionId ? 'Блок будет добавлен в раздел и общую таблицу.' : 'Блок сохранится в общей таблице. Его можно разместить позже.';
+  builderElement('builderInitialRowsField').hidden = block.type !== 'table' || !!id;
+  builderElement('builderEditorDeleteTable').hidden = block.type !== 'table' || !id;
+  builderElement('builderEditorDeleteTable').dataset.builderDeleteBlock = id || '';
+  builderElement('builderEditorCancel').textContent = id ? 'Закрыть' : 'Отмена';
+  form.querySelector('[type=submit]').textContent = block.type === 'table' ? id ? 'Сохранить таблицу' : 'Создать таблицу' : 'Сохранить блок';
   builderRenderImage();renderBuilderEditorColumns();builderShowDialog(builderElement('builderBlockEditor'));form.elements.title.focus();
 }
 function builderRenderImage() {
@@ -397,13 +407,27 @@ function builderEditorCheck(block) {
   if (!edit || builderBlocksScope() !== edit.scope) throw new Error('Аккаунт сменился. Открой блок заново.');
   if (edit.id && !BuilderBlocksCore.equal(block,edit.original)) throw new Error('Блок изменился в другом окне. Закрой редактор и открой его заново.');
 }
-function renderBuilderEditorColumns() {
+function builderColumnInputs() {
+  return new Map([...builderElement('builderColumnRows').querySelectorAll('[data-builder-column]')].map(line => [line.dataset.builderColumn,{label:line.querySelector('[data-column-label]').value,type:line.querySelector('[data-column-type]').value}]));
+}
+function builderApplyColumnInputs(block,inputs) {
+  const config = {blocks:[block],sections:[]};
+  for (const column of block.table.columns) {
+    const input = inputs.get(column.id);
+    if (input) BuilderBlocksCore.editColumn(config,block.id,column.id,input.label,input.type);
+  }
+}
+function renderBuilderEditorColumns(retainedInputs) {
   const edit = builderEditorContext,host = builderElement('builderColumnRows');
   if (!host || !edit || edit.type !== 'table') return;
   const block = edit.id ? builderBlocksAPI().config().blocks.find(block => block.id === edit.id) : edit.draft;
   if (!block) {builderBlocksError(new Error('Таблица уже удалена.'));return;}
-  host.innerHTML = block.table.columns.map(column => '<div class="builder-column-editor" data-builder-column="' + builderEscape(column.id) + '"><label>Название столбца<input data-column-label maxlength="240" value="' + builderEscape(column.label) + '"></label><label>Тип<select data-column-type>' + builderFieldOptions(column.type) + '</select></label><button class="btn secondary" type="button" data-builder-save-column="' + builderEscape(column.id) + '">Сохранить</button><button class="btn ghost builder-danger" type="button" data-builder-delete-column="' + builderEscape(column.id) + '"' + (block.table.columns.length <= 1 ? ' disabled' : '') + '>Удалить</button></div>').join('');
-  builderElement('builderColumnSaveInfo').textContent = edit.id ? 'Изменения столбцов сохраняются сразу во всех размещениях таблицы. Удаление можно отменить.' : 'Столбцы новой таблицы сохранятся вместе с блоком.';
+  host.innerHTML = block.table.columns.map(column => '<div class="builder-column-editor' + (edit.id ? '' : ' builder-column-draft') + '" data-builder-column="' + builderEscape(column.id) + '"><label>Название столбца<input data-column-label maxlength="240" value="' + builderEscape(column.label) + '"></label><label>Тип<select data-column-type>' + builderFieldOptions(column.type) + '</select></label>' + (edit.id ? '<button class="btn secondary" type="button" data-builder-save-column="' + builderEscape(column.id) + '">Применить</button>' : '') + '<button class="btn ghost builder-danger" type="button" data-builder-delete-column="' + builderEscape(column.id) + '"' + (block.table.columns.length <= 1 ? ' disabled' : '') + '>Удалить</button></div>').join('');
+  if (retainedInputs) host.querySelectorAll('[data-builder-column]').forEach(line => {
+    const input = retainedInputs.get(line.dataset.builderColumn);
+    if (input) {line.querySelector('[data-column-label]').value = input.label;line.querySelector('[data-column-type]').value = input.type;}
+  });
+  builderElement('builderColumnSaveInfo').textContent = edit.id ? '«Применить» сохраняет столбец сразу. «Сохранить таблицу» применит все введённые названия и типы. Удаление можно отменить.' : 'Настрой столбцы и нажми «Создать таблицу». Промежуточное сохранение не нужно. Строки можно добавить сейчас или после создания.';
   builderElement('builderLocalColumnUndo').hidden = !!edit.id || !edit.localUndo.length;
   builderElement('builderEditorUndo').hidden = !edit.id || typeof undoStack === 'undefined' || !undoStack.length;
 }
@@ -411,6 +435,7 @@ function builderEditorTableMutation(callback,undoFactory) {
   const edit = builderEditorContext;
   let undoData;
   if (!edit) return;
+  const retainedInputs = builderColumnInputs();
   if (edit.id) {
     builderBlocksMutate(config => {
       builderEditorCheck(BuilderBlocksCore.find(config,edit.id));
@@ -423,10 +448,11 @@ function builderEditorTableMutation(callback,undoFactory) {
     },edit.scope);
   } else {
     builderEditorCheck(edit.draft);
+    for (const column of edit.draft.table.columns) if (retainedInputs.has(column.id)) Object.assign(column,retainedInputs.get(column.id));
     undoData = callback({blocks:[edit.draft],sections:[]},edit.draft.id);
     if (undoFactory) edit.localUndo.push(() => undoFactory({blocks:[edit.draft],sections:[]},edit.draft.id,undoData));
   }
-  renderBuilderEditorColumns();builderBlocksRefresh();
+  renderBuilderEditorColumns(retainedInputs);builderBlocksRefresh();
 }
 function builderSaveEditor(event) {
   event.preventDefault();
@@ -438,14 +464,28 @@ function builderSaveEditor(event) {
     if (body.length > 100000) throw new Error('Заметка не должна превышать 100 000 символов.');
     if (!BuilderBlocksCore.safeImage(builderEditorImage,builderEditorImage === edit.original.image ? 1400000 : 150000)) throw new Error('Картинка слишком большая или имеет неподдерживаемый формат.');
     if (edit.type === 'widget' && !BuilderBlocksCore.widgetSources.includes(form.elements.source.value)) throw new Error('Выбери готовый виджет.');
+    let preparedTable;
+    if (edit.type === 'table') {
+      preparedTable = BuilderBlocksCore.clone(edit.id ? edit.original : edit.draft);
+      builderApplyColumnInputs(preparedTable,builderColumnInputs());
+      const config = {blocks:[preparedTable],sections:[]},label = builderElement('builderNewColumnLabel').value.trim();
+      if (label) BuilderBlocksCore.addColumn(config,preparedTable.id,label,builderElement('builderNewColumnType').value);
+      if (!edit.id) {
+        const count = Number(form.elements.initialRows.value);
+        if (!/^\d+$/.test(form.elements.initialRows.value) || !Number.isSafeInteger(count) || count > 10000) throw new Error('Число начальных строк — целое от 0 до 10 000.');
+        for (let index = 0;index < count;index++) BuilderBlocksCore.addRow(config,preparedTable.id);
+      }
+    }
     builderBlocksMutate(config => {
       if (edit.id) {
         const block = BuilderBlocksCore.find(config,edit.id);builderEditorCheck(block);block.title = title;
+        if (preparedTable) block.table = BuilderBlocksCore.clone(preparedTable.table);
         if (block.type === 'note') {block.body = body;if (builderEditorImage) block.image = builderEditorImage;else delete block.image;}
         if (block.type === 'widget') block.source = form.elements.source.value;
       } else {
         builderEditorCheck(edit.draft);
         const block = BuilderBlocksCore.clone(edit.draft);block.title = title;
+        if (preparedTable) block.table = BuilderBlocksCore.clone(preparedTable.table);
         if (block.type === 'note') {block.body = body;if (builderEditorImage) block.image = builderEditorImage;else delete block.image;}
         if (block.type === 'widget') block.source = form.elements.source.value;
         config.blocks.push(block);if (edit.sectionId) BuilderBlocksCore.attach(config,edit.sectionId,block.id);
@@ -457,9 +497,9 @@ function builderSaveEditor(event) {
 function initBuilderBlocks() {
   if (builderBlocksReady) return;
   const wrapper = document.createElement('div');wrapper.id = 'builderBlockDialogs';wrapper.dataset.printIgnore = '';
-  wrapper.innerHTML = '<dialog id="builderBlockPicker" class="week-dialog builder-dialog"><div class="row-between"><h2 id="builderPickerTitle">Добавить блок</h2><button class="btn ghost" type="button" data-builder-close aria-label="Закрыть">×</button></div><p class="small">Создай блок или добавь существующий. Изменения общего блока видны во всех его размещениях.</p><div class="builder-new-types"><button class="btn" type="button" data-builder-new-type="note">+ Заметка</button><button class="btn secondary" type="button" data-builder-new-type="table">+ Своя таблица</button></div><h3>Готовые виджеты</h3><div id="builderReadyWidgets" class="builder-widget-picker"></div><h3>Из общей таблицы</h3><div id="builderExistingBlocks"></div><p id="builderPickerError" class="small" role="status"></p><button class="cabinet-link" type="button" data-builder-open-registry>Общая таблица блоков ›</button></dialog>' +
+  wrapper.innerHTML = '<dialog id="builderBlockPicker" class="week-dialog builder-dialog"><div class="row-between"><h2 id="builderPickerTitle">Добавить блок</h2><button class="btn ghost" type="button" data-builder-close aria-label="Закрыть">×</button></div><p class="small">Создай блок или добавь существующий. Изменения общего блока видны во всех его размещениях.</p><div class="builder-new-types"><button class="btn" type="button" data-builder-new-type="table">+ Таблица</button><button class="btn secondary" type="button" data-builder-new-type="note">+ Заметка</button></div><p class="small builder-table-picker-hint">Таблица: своё название и столбцы, затем строки и ячейки. Её можно разместить сразу в нескольких разделах.</p><h3>Готовые виджеты</h3><div id="builderReadyWidgets" class="builder-widget-picker"></div><h3>Из общей таблицы</h3><div id="builderExistingBlocks"></div><p id="builderPickerError" class="small" role="status"></p><button class="cabinet-link" type="button" data-builder-open-registry>Общая таблица блоков ›</button></dialog>' +
     '<dialog id="builderBlockRegistry" class="week-dialog builder-dialog builder-registry"><div class="row-between"><h2>Общая таблица блоков</h2><button class="btn ghost" type="button" data-builder-close aria-label="Закрыть">×</button></div><p class="small">Здесь хранятся все блоки, включая ещё не размещённые. Удаление убирает блок из всех разделов; его можно отменить.</p><div class="builder-new-types"><button class="btn secondary" type="button" data-builder-registry-create="note">+ Заметка</button><button class="btn secondary" type="button" data-builder-registry-create="table">+ Таблица</button><button class="btn ghost" id="builderRegistryUndo" type="button" data-builder-undo>Отменить удаление</button></div><div class="builder-table-scroll"><table class="builder-registry-table"><thead><tr><th>Название</th><th>Тип</th><th>Разделы</th><th>Действия</th></tr></thead><tbody id="builderRegistryRows"></tbody></table></div><p id="builderRegistryEmpty" class="small">Пока нет блоков. Создай первый блок здесь или в нужном разделе.</p><p id="builderRegistryError" class="small" role="status"></p></dialog>' +
-    '<dialog id="builderBlockEditor" class="week-dialog builder-dialog"><form id="builderBlockForm"><div class="row-between"><h2 id="builderEditorTitle">Блок</h2><button class="btn ghost" type="button" data-builder-close aria-label="Закрыть">×</button></div><p class="small" id="builderEditorSharedInfo"></p><label>Название<input name="title" maxlength="240" required></label><div id="builderNoteFields"><label>Текст<textarea name="body" rows="8" maxlength="100000"></textarea></label><label>Картинка (необязательно)<input name="picture" type="file" accept="image/jpeg,image/png,image/webp"></label><img id="builderBlockImagePreview" class="builder-image-preview" alt="Картинка заметки" hidden><button class="btn ghost" id="builderRemoveImage" type="button">Убрать картинку</button></div><div id="builderWidgetFields"><label>Источник<select name="source">' + BuilderBlocksCore.widgetSources.map(source => '<option value="' + source + '">' + builderWidgetLabels[source] + '</option>').join('') + '</select></label><p class="small">Виджет показывает актуальные исходные записи. Для редактирования используй «Открыть источник».</p></div><div id="builderTableFields"><h3>Столбцы</h3><p class="small" id="builderColumnSaveInfo"></p><div id="builderColumnRows"></div><div class="builder-column-add"><label>Новый столбец<input id="builderNewColumnLabel" maxlength="240" placeholder="Название"></label><label>Тип<select id="builderNewColumnType">' + builderFieldOptions() + '</select></label><button class="btn secondary" type="button" data-builder-add-column>+ Столбец</button><button class="btn ghost" id="builderLocalColumnUndo" type="button" hidden>Отменить удаление столбца</button><button class="btn ghost" id="builderEditorUndo" type="button" data-builder-undo hidden>Отменить удаление</button></div></div><p id="builderBlockError" class="small" role="status" aria-live="polite"></p><div class="builder-editor-footer"><button class="btn ghost" type="button" data-builder-close>Закрыть</button><button class="btn" type="submit">Сохранить блок</button></div></form></dialog>';
+    '<dialog id="builderBlockEditor" class="week-dialog builder-dialog"><form id="builderBlockForm"><div class="row-between"><h2 id="builderEditorTitle">Блок</h2><button class="btn ghost" type="button" data-builder-close aria-label="Закрыть">×</button></div><p class="small" id="builderEditorSharedInfo"></p><label>Название<input name="title" maxlength="240" required></label><div id="builderNoteFields"><label>Текст<textarea name="body" rows="8" maxlength="100000"></textarea></label><label>Картинка (необязательно)<input name="picture" type="file" accept="image/jpeg,image/png,image/webp"></label><img id="builderBlockImagePreview" class="builder-image-preview" alt="Картинка заметки" hidden><button class="btn ghost" id="builderRemoveImage" type="button">Убрать картинку</button></div><div id="builderWidgetFields"><label>Источник<select name="source">' + BuilderBlocksCore.widgetSources.map(source => '<option value="' + source + '">' + builderWidgetLabels[source] + '</option>').join('') + '</select></label><p class="small">Виджет показывает актуальные исходные записи. Для редактирования используй «Открыть источник».</p></div><div id="builderTableFields"><label id="builderInitialRowsField" class="builder-initial-rows">Строк при создании<input name="initialRows" type="number" min="0" max="10000" step="1" value="0"><small>Можно оставить 0 и добавлять строки по мере заполнения.</small></label><h3>Столбцы</h3><p class="small" id="builderColumnSaveInfo"></p><div id="builderColumnRows"></div><div class="builder-column-add"><label>Новый столбец<input id="builderNewColumnLabel" maxlength="240" placeholder="Название"></label><label>Тип<select id="builderNewColumnType">' + builderFieldOptions() + '</select></label><button class="btn secondary" type="button" data-builder-add-column>+ Столбец</button><button class="btn ghost" id="builderLocalColumnUndo" type="button" hidden>Отменить удаление столбца</button><button class="btn ghost" id="builderEditorUndo" type="button" data-builder-undo hidden>Отменить удаление</button></div></div><p id="builderBlockError" class="small" role="status" aria-live="polite"></p><div class="builder-editor-footer"><button class="btn ghost builder-danger" type="button" id="builderEditorDeleteTable" data-builder-delete-block hidden>Удалить таблицу везде</button><button class="btn ghost" type="button" id="builderEditorCancel" data-builder-close>Закрыть</button><button class="btn" type="submit">Сохранить блок</button></div></form></dialog>';
   document.body.append(wrapper);
   builderElement('builderBlockForm').onsubmit = builderSaveEditor;
   builderElement('builderBlockEditor').addEventListener('close',() => {builderEditorContext = null;builderEditorImage = '';builderImagePending = false;builderImageGeneration++;});
@@ -474,7 +514,11 @@ function initBuilderBlocks() {
     catch(error) {if (builderEditorContext === edit && builderImageGeneration === generation) builderBlocksError(error);}
     finally {if (builderEditorContext === edit && builderImageGeneration === generation) {builderImagePending = false;builderElement('builderBlockForm').querySelector('[type=submit]').disabled = false;}}
   };
-  builderElement('builderLocalColumnUndo').onclick = () => {builderEditorContext?.localUndo.pop()?.();renderBuilderEditorColumns();};
+  builderElement('builderLocalColumnUndo').onclick = () => {
+    const edit = builderEditorContext,inputs = builderColumnInputs();
+    if (edit?.type === 'table' && !edit.id) for (const column of edit.draft.table.columns) if (inputs.has(column.id)) Object.assign(column,inputs.get(column.id));
+    edit?.localUndo.pop()?.();renderBuilderEditorColumns(inputs);
+  };
   document.addEventListener('change',builderBlockCellChanged);
   document.addEventListener('input',event => {
     const input = event.target.closest?.('[data-builder-cell]');if (!input || input.type === 'checkbox') return;
@@ -534,6 +578,7 @@ function builderBlockClicked(event) {
   const button = event.target.closest?.('button');if (!button) return;
   const article = button.closest('[data-builder-instance]'),message = article?.querySelector('.builder-block-message');
   try {
+    if (builderRenderScopes.has(button) && builderRenderScopes.get(button) !== builderBlocksScope()) throw new Error('Аккаунт сменился. Открой блок заново.');
     if (button.hasAttribute('data-builder-close')) {button.closest('dialog').close();return;}
     if (button.hasAttribute('data-builder-open-registry')) {openBlockRegistry();return;}
     if (button.hasAttribute('data-builder-edit')) {builderOpenEditor(button.dataset.builderEdit);return;}
@@ -557,11 +602,17 @@ function builderBlockClicked(event) {
       builderBlocksUndo('Блок убран из раздела',config => BuilderBlocksCore.attach(config,snapshot.sectionId,blockId,snapshot.index),scope);builderBlocksRefresh();return;
     }
     if (button.hasAttribute('data-builder-delete-block')) {
+      if (button.closest('#builderBlockEditor') && !builderEditorContext?.id) throw new Error('Открой таблицу заново перед удалением.');
       const id = button.dataset.builderDeleteBlock,config = builderBlocksAPI().config(),block = BuilderBlocksCore.find(config,id);
-      if (!confirm('Удалить «' + block.title + '» из общей таблицы и всех разделов? Удаление можно отменить.')) return;
-      let snapshot;const scope = builderBlocksScope();
+      const edit = button.closest('#builderBlockEditor') ? builderEditorContext : null,expected = edit?.original || builderRegistryVersions.get(button) || block;
+      if (edit) builderEditorCheck(block);
+      if (!BuilderBlocksCore.equal(block,expected)) throw new Error('Блок изменился. Открой список заново.');
+      if (!confirm(block.type === 'table' ? 'Удалить таблицу «' + block.title + '» вместе со всеми строками из общей таблицы блоков и всех разделов? Действие можно отменить.' : 'Удалить «' + block.title + '» из общей таблицы и всех разделов? Удаление можно отменить.')) return;
+      let snapshot;const scope = edit?.scope || builderRenderScopes.get(button) || builderBlocksScope();
       builderBlocksMutate(current => {if (!BuilderBlocksCore.equal(BuilderBlocksCore.find(current,id),block)) throw new Error('Блок изменился. Открой список заново.');snapshot = BuilderBlocksCore.remove(current,id);},scope);
-      builderBlocksUndo('Общий блок удалён',current => BuilderBlocksCore.restore(current,snapshot),scope);builderBlocksRefresh();return;
+      builderBlocksUndo(block.type === 'table' ? 'Таблица удалена из всех разделов' : 'Общий блок удалён',current => BuilderBlocksCore.restore(current,snapshot),scope);
+      if (edit) builderElement('builderBlockEditor').close();
+      builderBlocksRefresh();return;
     }
     if (button.hasAttribute('data-builder-block-move')) {
       builderBlocksMutate(config => BuilderBlocksCore.move(config,article.dataset.builderSectionId,article.dataset.builderInstance,Number(button.dataset.builderBlockMove)),builderRenderScopes.get(button));builderBlocksRefresh();return;
@@ -589,6 +640,9 @@ function builderBlockClicked(event) {
     if (button.hasAttribute('data-builder-delete-column')) {
       builderEditorTableMutation((config,id) => BuilderBlocksCore.removeColumn(config,id,button.dataset.builderDeleteColumn),(config,id,snapshot) => BuilderBlocksCore.restoreColumn(config,id,snapshot));return;
     }
-    if (button.hasAttribute('data-builder-undo')) {builderElement('undoDelete')?.click();builderBlocksRefresh();if (builderEditorContext?.type === 'table') renderBuilderEditorColumns();}
+    if (button.hasAttribute('data-builder-undo')) {
+      const inputs = builderEditorContext?.type === 'table' ? builderColumnInputs() : null;
+      builderElement('undoDelete')?.click();builderBlocksRefresh();if (builderEditorContext?.type === 'table') renderBuilderEditorColumns(inputs);
+    }
   } catch(error) {builderBlocksError(error,message || (button.closest('#builderBlockPicker') ? 'builderPickerError' : button.closest('#builderBlockRegistry') ? 'builderRegistryError' : 'builderBlockError'));}
 }
