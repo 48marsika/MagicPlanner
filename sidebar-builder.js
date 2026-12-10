@@ -1,4 +1,4 @@
-/* Magic Planner build: 37 */
+/* Magic Planner build: 38 */
 (function(root){
   'use strict';
   const builtins=[
@@ -43,7 +43,7 @@
   function assertConfig(value){
     if(!object(value)||!Array.isArray(value.sections)||!Array.isArray(value.blocks))throw new Error('Не удалось прочитать структуру разделов.');
     const sections=new Set(),blocks=new Set();
-    for(const block of value.blocks){if(!object(block)||!safeId(block.id)||blocks.has(block.id)||!['note','table','widget'].includes(block.type))throw new Error('У блока некорректный или повторяющийся идентификатор.');blocks.add(block.id);}
+    for(const block of value.blocks){if(!object(block)||!safeId(block.id)||blocks.has(block.id)||!['note','table','widget'].includes(block.type))throw new Error('У блока некорректный или повторяющийся идентификатор.');if(block.workspaceAreas!==undefined&&(!object(block.workspaceAreas)||Object.getPrototypeOf(block.workspaceAreas)!==Object.prototype||Object.keys(block.workspaceAreas).length>20||Object.entries(block.workspaceAreas).some(([k,v])=>!safeId(k)||!safeId(v)||['__proto__','prototype','constructor'].includes(k)||['__proto__','prototype','constructor'].includes(v))))throw new Error('Некорректная секция блока.');blocks.add(block.id);}
     for(const section of value.sections){
       if(!object(section)||!sectionId(section.id)||sections.has(section.id)||!title(section.title)||!Array.isArray(section.blocks)||section.blocks.some(id=>!blocks.has(id)))throw new Error('Проверь название раздела и его блоки.');
       sections.add(section.id);
@@ -113,7 +113,7 @@
       registry.onclick=()=>root.openBlockRegistry?.();
     }
     toolbar.querySelector('.builder-section-label').textContent=section.title;
-    let host=[...page.children].find(child=>child.classList.contains('builder-section-blocks'));
+    let host=[...page.querySelectorAll('.builder-section-blocks')].find(child=>child.dataset.builderSection===section.id);
     if(!host){host=document.createElement('div');host.className='builder-section-blocks';host.dataset.builderSection=section.id;page.append(host);}
     return host;
   }

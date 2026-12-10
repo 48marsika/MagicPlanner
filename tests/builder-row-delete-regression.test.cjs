@@ -4,7 +4,7 @@ const {createApp,click,change}=require('./app-fixture.cjs');
 
 test('focused cell commit rebases its Delete snapshot, while an unseen change to another cell still blocks row deletion',async()=>{
   const f=await createApp();try{
-    f.run('mutateBuilder(config=>{config.blocks.push({id:"row-cas-table",type:"table",title:"Проверочная таблица",table:{columns:[{id:"name",label:"Название",type:"text"},{id:"sum",label:"Сумма",type:"number"}],rows:[{id:"row-one",cells:{name:"Исходное",sum:""},extension:{kept:true}}]}});for(const section of config.sections)if(["work","personal"].includes(section.id))section.blocks.push("row-cas-table")});openPlannerView("work")');
+    f.run('mutateBuilder(config=>{config.blocks.push({id:"row-cas-table",type:"table",title:"Проверочная таблица",table:{columns:[{id:"name",label:"Название",type:"text"},{id:"sum",label:"Сумма",type:"number"}],rows:[{id:"row-one",cells:{name:"Исходное",sum:""},extension:{kept:true}}]}});for(const section of config.sections)if(["work","personal"].includes(section.id))section.blocks.push("row-cas-table")});PlannerSpaces.open("work","row-cas-table")');
     const host=()=>f.document.querySelector('.builder-section-blocks[data-builder-section="work"]'),rows=()=>f.state().workspaceBuilder.blocks.find(block=>block.id==='row-cas-table').table.rows;
     let input=host().querySelector('[data-builder-cell="sum"]'),button=host().querySelector('[data-builder-delete-row]');input.focus();input.value='12,50';change(f,input);
     assert.equal(f.document.activeElement,input);assert.equal(host().querySelector('[data-builder-delete-row]'),button);assert.equal(rows()[0].cells.sum,12.5);

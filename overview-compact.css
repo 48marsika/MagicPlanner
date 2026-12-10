@@ -1,0 +1,59 @@
+/* Magic Planner build: 38 */
+body #overview.overview-compact #cabinetBlocks { display:block }
+#plannerOverviewGrid { display:flex;flex-direction:column;gap:12px;min-width:0 }
+.overview-exact-pair { display:grid;grid-template-columns:minmax(0,2fr) minmax(250px,1fr);align-items:start;gap:12px;min-width:0 }
+.overview-exact-stack { display:flex;flex-direction:column;gap:12px;min-width:0 }
+.overview-region { min-width:0 }
+.overview-region[hidden],#plannerOverviewSecondarySources[hidden],body #overview.overview-compact [data-cabinet-block][hidden] { display:none!important }
+body #overview.overview-compact .overview-region > .card { width:100%;max-width:100%;min-width:0;margin:0;padding:14px;border-radius:16px }
+#plannerOverviewTools { align-items:stretch }
+body #overview.overview-compact #plannerOverviewTime > .card { height:100% }
+body #overview.overview-compact .cabinet-card-heading { margin-bottom:8px;gap:8px }
+body #overview.overview-compact h2 { font-size:16px;line-height:1.35 }
+body #overview.overview-compact .overview-compact-main h2 { font-size:20px }
+body #overview.overview-compact .cabinet-link { min-height:30px;font-size:12px;line-height:1.3 }
+body #overview.overview-compact .cabinet-empty { min-height:0;padding:8px 0;justify-items:start;text-align:left }
+body #overview.overview-compact .cabinet-empty p { margin:0 }
+body #overview.overview-compact .overview-compact-clock { display:flex;align-items:center;justify-content:center;align-content:center;gap:7px 12px;flex-wrap:wrap;background:var(--theme-soft) }
+body #overview.overview-compact .overview-compact-clock .cabinet-card-heading { margin:0;width:100%;justify-content:center }
+body #overview.overview-compact .overview-compact-clock h2 { font-size:12px;color:var(--muted) }
+body #overview.overview-compact .dashboard-clock { display:inline;font-size:26px;font-weight:650;line-height:1.2;letter-spacing:0 }
+body #overview.overview-compact .dashboard-calendar-date { width:100%;text-align:center;margin:0;font-size:12px;line-height:1.4 }
+body #overview.overview-compact .overview-compact-clock > .small { margin:0;font-size:11px;color:var(--muted) }
+body #overview.overview-compact .dashboard-quick-task { margin:10px 0 12px }
+body #overview.overview-compact .dashboard-quick-task :is(input,select) { min-height:38px;padding:7px 9px;font-size:13px }
+body #overview.overview-compact .dashboard-quick-task .btn { font-size:20px }
+body #overview.overview-compact :is(.dashboard-pending-task,.cabinet-today-row) { padding-block:6px }
+.overview-readonly-check { display:inline-flex;align-items:center;justify-content:center;flex:none;width:18px;min-height:18px;color:var(--accent);font-size:16px;font-weight:700;line-height:1 }
+body #overview.overview-compact .cabinet-today-task { gap:8px }
+body #overview.overview-compact .dashboard-day-event { padding:7px 0;font-size:13px }
+body #overview.overview-compact .dashboard-day-events { gap:0 }
+body #overview.overview-compact .workspace-today-footer { margin-top:10px }
+body #overview.overview-compact #plannerDayEvents h3 { margin:12px 0 6px;font-size:14px }
+body #overview.overview-compact #plannerDayEvents > p { margin:6px 0;font-size:13px }
+body #overview.overview-compact .workspace-goal { margin:9px 0;font-size:13px;gap:4px 8px }
+body #overview.overview-compact .workspace-goal-list { margin:8px 0 0 }
+body #overview.overview-compact .workspace-goal-list li { margin:6px 0;font-size:12px }
+body #overview.overview-compact .workspace-savings-progress { padding:7px 0 }
+body #overview.overview-compact .workspace-savings-progress .row-between { font-size:12px }
+body #overview.overview-compact .workspace-savings-progress p { font-size:11px }
+body #overview.overview-compact .month-priority-grid { grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;align-items:start }
+body #overview.overview-compact .month-priority { border-radius:12px }
+body #overview.overview-compact .month-priority-top { padding:7px 8px;min-height:40px;flex-wrap:wrap }
+body #overview.overview-compact .month-priority-placeholder { display:none!important }
+body #overview.overview-compact .month-priority-image { height:96px }
+body #overview.overview-compact .month-priority-text { padding:8px;font-size:12px;line-height:1.4 }
+body #overview.overview-compact .month-priority.is-empty .month-priority-text { display:none }
+body #overview.overview-compact .month-priority.is-empty .cabinet-link { font-weight:650 }
+body #overview.overview-compact .overview-calendar-card > h2 { margin:0 0 7px;text-transform:capitalize;font-size:15px }
+.overview-month-calendar { width:100%;table-layout:fixed;border-collapse:collapse;font-size:12px;text-align:center }
+.overview-month-calendar th { padding:3px 0 5px;color:var(--muted);font-size:10px;font-weight:650 }
+.overview-month-calendar td { padding:1px 0;height:25px;border:0 }
+.overview-month-calendar time { display:inline-flex;align-items:center;justify-content:center;width:25px;height:25px;border-radius:50%;font-variant-numeric:tabular-nums }
+.overview-month-calendar .is-today time { background:var(--accent-dark);color:var(--on-accent);font-weight:750 }
+@media(max-width:850px) { .overview-exact-pair { grid-template-columns:minmax(0,1fr) }body #overview.overview-compact .month-priority-grid { grid-template-columns:repeat(2,minmax(0,1fr)) } }
+body[data-device="phone"] .overview-exact-pair { grid-template-columns:minmax(0,1fr) }
+body[data-device="phone"] #overview.overview-compact .month-priority-grid { grid-template-columns:repeat(2,minmax(0,1fr)) }
+body[data-overview-presentation="exact"] #cabinetLayoutDialog :is(.cabinet-layout-handle,[data-layout-move]) { display:none }
+body[data-overview-presentation="exact"] #cabinetLayoutDialog :is([data-layout-key="nextEvent"],[data-layout-key="countdown"],[data-layout-key="monthlyGoals"],[data-layout-key="development"],[data-layout-key="habits"]) { display:none }
+@media print { .overview-exact-pair { display:block }.overview-region { margin-bottom:10px }.overview-readonly-check { color:#111 } }

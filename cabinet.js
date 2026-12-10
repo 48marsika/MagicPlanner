@@ -1,4 +1,4 @@
-/* Magic Planner build: 37 */
+/* Magic Planner build: 38 */
 /* Dashboard and the shared monthly plans table. */
 let cabinetPeriod;
 let cabinetDate;
@@ -560,13 +560,13 @@ function renderMolvaBoard() {
   if (boardName) boardName.textContent = projectBoardName('peresvet');
   for (const board of Object.values(projectBoards)) {
     const preview = cabinetElement(board.preview);
-    const active = state[board.cards].find(card => card.stage === 'doing');
+    const active = state[board.cards].find(card => card.stage === 'doing' && !card.archived);
     if (preview) preview.textContent = active ? 'В работе: ' + active.title : 'Пока нет задач в работе.';
   }
   if (cabinetElement('molvaBoard').hidden) return;
   const host = cabinetElement('molvaColumns');
   host.innerHTML = molvaStages.map(([stage,label]) => {
-    const cards = projectCards().map((card,index) => ({card,index})).filter(({card}) => card.stage === stage);
+    const cards = projectCards().map((card,index) => ({card,index})).filter(({card}) => card.stage === stage && !card.archived);
     return `<section class="molva-column" data-molva-stage="${stage}">
       <h3>${label} <span>${cards.length}</span></h3>
       ${cards.length ? cards.map(({card,index}) => `<article class="molva-card" draggable="true" data-molva-card="${index}">
@@ -632,7 +632,7 @@ function initializeMolvaBoard() {
       return;
     }
     const existing = projectCards()[index];
-    const card = {id:existing?.id || crypto.randomUUID(), title:name, note:note.value.trim(), stage:stage.value};
+    const card = {...existing,id:existing?.id ?? crypto.randomUUID(), title:name, note:note.value.trim(), stage:stage.value};
     if (existing?.stage === card.stage) projectCards()[index] = card;
     else {
       if (existing) projectCards().splice(index,1);
@@ -1071,12 +1071,15 @@ function utilityObjectMonths() {
   return object.months;
 }
 const defaultUtilities = ['Электричество','Холодная вода','Горячая вода','Отопление','Газ','Содержание жилья','Капремонт','Вывоз мусора'];
-function utilityMonthRows(period) {
+function utilityMonthRows(period,create=true) {
   const months = utilityObjectMonths();
   if (!months[period]) {
     const previous = Object.keys(months).filter(key=>key<period).sort().at(-1);
     const names = previous ? months[previous].map(row=>row.name) : defaultUtilities;
-    months[period] = names.map(name=>({name,amount:null,due:'',paidDate:''}));
+    const rows=names.map(name=>({name,amount:null,due:'',paidDate:''}));
+    // A month preview is not a recorded bill. Materialize only on an explicit edit.
+    if(!create)return rows;
+    months[period]=rows;
   }
   return months[period];
 }
@@ -1087,9 +1090,9 @@ function renderUtilityTotals(rows) {
 }
 function renderUtilities() {
   if (!utilityPeriod) return;
-  const rows = utilityMonthRows(utilityPeriod);
+  const rows = utilityMonthRows(utilityPeriod,false);
   const select=cabinetElement('utilityObjectSelect');
-  select.innerHTML='<option value=>Основной объект</option>'+state.utilityObjects.map(object=>'<option value=+esc(object.id)+>'+esc(object.name)+'</option>').join('');
+  select.innerHTML='<option value="">Основной объект</option>'+state.utilityObjects.map(object=>'<option value="'+esc(object.id)+'">'+esc(object.name)+'</option>').join('');
   select.value=utilityObjectId;
   cabinetElement('utilityTitle').textContent = mandatoryMonthTitle(utilityPeriod);
   cabinetElement('utilityMonth').value = utilityPeriod;
@@ -1106,6 +1109,7 @@ function renderUtilities() {
   renderUtilityTotals(rows);
 }
 function initializeUtilities() {
+  utilityPeriod=cabinetPeriod||localPlannerDate().slice(0,7);
   const host = cabinetElement('utilityRows');
   const objectForm=cabinetElement('utilityObjectForm');
   const objectName=objectForm.elements.namedItem('name');
@@ -1154,16 +1158,16 @@ function initializeUtilities() {
     const input=event.target;
     const field=input.dataset.utilityField;
     if (!field) return;
-    const rows=utilityMonthRows(utilityPeriod);
-    const row=rows[Number(input.closest('[data-utility-row]').dataset.utilityRow)];
-    if (!row) return;
+    const index=Number(input.closest('[data-utility-row]').dataset.utilityRow);
+    const preview=utilityMonthRows(utilityPeriod,false)[index];
+    if(!preview)return;
+    const amount=field==='amount'&&input.value.trim()?budgetParseCents(input.value):null;
+    if(field==='amount'&&input.value.trim()&&amount===null){
+      input.value=preview.amount==null?'':preview.amount/100;
+      toast('Проверь сумму');return;
+    }
+    const rows=utilityMonthRows(utilityPeriod),row=rows[index];
     if (field==='amount') {
-      const amount=input.value.trim()?budgetParseCents(input.value):null;
-      if (input.value.trim() && amount===null) {
-        input.value=row.amount==null?'':row.amount/100;
-        toast('Проверь сумму');
-        return;
-      }
       row.amount=amount;
     } else if (field==='paid') {
       row.paidDate=input.checked?(row.paidDate||localPlannerDate()):'';
@@ -1179,6 +1183,7 @@ function initializeUtilities() {
     if (!button) return;
     deleteWithUndo(utilityMonthRows(utilityPeriod),Number(button.closest('[data-utility-row]').dataset.utilityRow),renderUtilities,'Услуга удалена');
   };
+  renderUtilities();
 }
 
 function initializePlannerCalendar() {

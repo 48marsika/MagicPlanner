@@ -7,19 +7,26 @@ function kpi(document,label) {
   return [...document.querySelectorAll('#dashKpis .budget-kpi')].find(card=>card.querySelector('span').textContent===label)?.querySelector('strong').textContent;
 }
 function input(f,element,value) {element.value=value;element.dispatchEvent(new f.window.Event('input',{bubbles:true}));}
-test('one visible Treasury retains salary, expense, payments, utilities, helper and OFZ forms',async()=>{
+test('one Finance dashboard retains the static budget and every original popup editor',async()=>{
   const f=await createApp();
   try{
-    f.run(`openPlannerView('treasury')`);
-    for(const id of ['unifiedSavingsHost','financeDashboard','treasury-salary','treasury-expenses','treasury-payments','utilitiesPanel','salaryPaymentHelper','savingsOfzPanel']) {
+    const snapshot=f.state();
+    for(const [id,target]of [['unifiedSavingsHost','savings'],['financeDashboard','budget'],['treasury-salary','salary'],['treasury-expenses','expenses'],['treasury-payments','payments'],['utilitiesPanel','utilities'],['salaryPaymentHelper','helper'],['savingsOfzPanel','ofz']]) {
+      const original=f.document.getElementById(id);
+      f.window.PlannerFinanceWorkspace.open(target);
+      assert.equal(f.window.PlannerFinanceWorkspace.active(),target,id+' selects its Finance action');assert.equal(f.document.body.dataset.view,'treasury');
       const element=f.document.getElementById(id);assert.ok(element,id);
-      assert.equal(element.closest('.view').id,'treasury',id+' belongs to Treasury');
+      assert.equal(element,original,id+' reuses its canonical editor');
+      if(target==='budget')assert.equal(element.closest('.view').id,'treasury');else assert.equal(element.closest('dialog')?.open,true,id+' is in its open editor window');
       assert.equal(element.hidden,false,id+' is not hidden');
       let ancestor=element;while(ancestor&&ancestor.id!=='treasury') {assert.notEqual(ancestor.style.display,'none',id+' has no display:none ancestor');assert.equal(ancestor.hidden,false,id+' has no hidden ancestor');ancestor=ancestor.parentElement;}
+      const definition=f.window.PlannerFinanceWorkspaceCore.resolve(target);if(definition.window){f.window.OverviewFloatingWindows.close(definition.window);assert.equal(f.document.getElementById(definition.source).parentElement.id,'financeWorkspaceSources');assert.equal(f.document.getElementById(id),original);}
     }
+    assert.equal(f.document.querySelectorAll('[data-finance-pane]').length,0,'Finance uses dashboards and popups rather than tabs');
     for(const id of ['salaryAddForm','budgetExpenseForm','utilityAddForm','ofzGoalForm']) assert.equal(f.document.getElementById(id).closest('.view').id,'treasury',id);
     assert.ok(f.document.getElementById('fundsGrid').closest('[hidden]'),'old individual cards stay out of visible UI');
     assert.equal(f.document.getElementById('savings52').hidden,true);
+    assert.deepEqual(f.state(),snapshot,'opening Finance sources never changes stored records');
     assert.deepEqual(f.errors,[]);
   }finally{f.close();}
 });
@@ -28,9 +35,11 @@ test('salary and expense edits refresh the budget dashboard immediately inside T
   const f=await createApp();
   try{
     f.run(`dashboardPeriod='2026-12';salaryPeriod='2026-12';budgetPeriod='2026-12';cabinetPeriod='2026-12';openPlannerView('treasury');renderSalaryMonth();renderExpenseBudget();`);
+    f.window.PlannerFinanceWorkspace.open('salary');
     const salary=f.document.querySelector('#salaryRows input[aria-label^="Доход от"]');assert.ok(salary);
     input(f,salary,'1234.56');
     assert.equal(money(kpi(f.document,'Доход')),1234.56,'visible dashboard follows edited income');
+    f.window.PlannerFinanceWorkspace.open('expenses');
     f.document.getElementById('budgetExpenseDate').value='2026-12-08';
     f.document.getElementById('budgetExpenseAmount').value='100';
     submit(f,f.document.getElementById('budgetExpenseForm'));
@@ -65,14 +74,14 @@ test('credit card reflects initial amount and payments after closing its dialog 
   const f=await createApp();
   try{
     f.run(`openPlannerView('treasury')`);
-    click(f,'#treasury-credit [data-workspace-credit]');
+    click(f,'#financeDashboard-credit');
     f.document.getElementById('cabinetDebtAmount').value='1000';submit(f,f.document.getElementById('cabinetDebtAmountForm'));
     click(f,'#cabinetDebtClose');
-    assert.match(f.document.getElementById('treasury-credit').textContent,/1\s?000/,'initial credit visible after close');
-    click(f,'#treasury-credit [data-workspace-credit]');
+    assert.match(f.document.getElementById('financeDashboard-credit').textContent,/1\s?000/,'initial credit visible after close');
+    click(f,'#financeDashboard-credit');
     const form=f.document.getElementById('cabinetDebtPaymentForm');form.elements.amount.value='100';form.elements.date.value='2026-12-08';submit(f,form);
     click(f,'#cabinetDebtClose');
-    assert.match(f.document.getElementById('treasury-credit').textContent,/900/,'remaining balance visible after payment');
+    assert.match(f.document.getElementById('financeDashboard-credit').textContent,/900/,'remaining balance visible after payment');
     assert.equal(f.state().creditTracker.payments[0].amountCents,10000);
     assert.deepEqual(f.errors,[]);
   }finally{f.close();}
@@ -82,7 +91,7 @@ test('OFZ creation, editing and delete Undo continue working from the moved Trea
   const f=await createApp();
   try{
     f.run(`ofzYear=2026;openPlannerView('treasury');renderOfzYear()`);
-    const link=[...f.document.querySelectorAll('.workspace-section-links button')].find(button=>button.textContent==='ОФЗ');link.click();
+    click(f,'#financeDashboard-ofz');
     assert.equal(f.document.getElementById('treasury-ofz').open,true);
     click(f,'#addOfz');
     const dialog=f.document.getElementById('ofzDialog');assert.equal(dialog.open,true);
@@ -105,6 +114,7 @@ test('unified savings summary and Overview count active records once and preserv
       const pot={id:'pot',name:'Обучение',targetCents:10000,cells:[{number:1,amountCents:2500,done:true,paidDate:'2026-12-01'}],order:[0],marks:[0],cursor:1,pending:null};
       state.savings52={pots:[pot],active:clone(pot),activeId:'pot',history:[clone(pot),{...clone(pot),id:'old',name:'Архив'}]};
       cabinetPeriod='2026-12';openPlannerView('treasury');renderAll();`);
+    f.window.PlannerFinanceWorkspace.open('savings');
     assert.equal(f.document.querySelectorAll('#unifiedSavingsRows tr').length,2);
     assert.equal(f.document.querySelectorAll('#unifiedSavingsArchiveRows tr').length,1);
     assert.equal(f.run('getUnifiedSavingsSummary().activeTotal'),12500);
@@ -117,12 +127,14 @@ test('unified savings summary and Overview count active records once and preserv
     assert.deepEqual(f.errors,[]);
   }finally{f.close();}
 });
-test('Treasury print retains the latest saved deposit outside the unsaved contribution form',async()=>{
+test('Finance prints its dashboard while the native savings print transform retains saved deposits without drafts',async()=>{
   const f=await createApp();
   try{
     f.run(`state.treasury.funds=[{id:'printed',name:'Резерв для печати',current:100,target:200,ledger:[{id:'deposit',type:'deposit',amountCents:5000,date:'2026-12-08'},{id:'correction',type:'adjustment',amountCents:5000,date:'2026-12-09'}]}];state.savings52={pots:[],history:[],active:null,activeId:null};openPlannerView('treasury');renderAll();`);
+    f.window.PlannerFinanceWorkspace.open('savings');
     const draft=f.document.querySelector('[data-savings-deposit]');input(f,draft,'87654321');
-    const report=f.window.preparePlannerPrint('treasury');
+    const page=f.window.preparePlannerPrint('treasury');assert.equal(page.querySelector('.unified-savings-table'),null,'Finance report does not include leased popup editors');f.window.cleanupPlannerPrint();
+    const source=f.document.getElementById('unifiedSavingsHost'),report=f.window.plannerPrintTransform(source,source.cloneNode(true));
     const cell=report.querySelector('.unified-savings-table tbody td[data-label="Сумма внесения"]');
     assert.ok(cell);
     assert.match(cell.textContent,/Последний взнос: 50\s?₽ · 08\.12\.2026/);

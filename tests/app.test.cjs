@@ -26,7 +26,8 @@ test('overview uses current unified savings and explains an old weekly plan with
     assert.match(f.document.getElementById('cabinetToday').textContent,/Открыта неделя/);
     assert.match(f.document.getElementById('cabinetSavingsChart').textContent,/Отпуск/);
     assert.match(f.document.getElementById('cabinetMetrics').textContent,/1\s?234,56/);
-    assert.equal(f.document.getElementById('monthPlansCard').closest('#planning').id,'planning');
+    assert.equal(f.document.getElementById('monthPlansCard').closest('.view').id,'personal');
+    assert.equal(f.document.getElementById('monthPlansCard').closest('.planner-space-pane').dataset.spaceArea,'events');
     assert.equal(f.state().weekStart,'2026-01-05');
     assert.equal(f.state().week['Понедельник'][0].text,'Сохранить старую задачу');
     assert.deepEqual(f.errors,[]);

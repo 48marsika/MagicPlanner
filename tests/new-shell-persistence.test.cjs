@@ -53,7 +53,9 @@ test('final boot, renders, focus and floating source leases preserve imported re
     assert.deepEqual(f.state().cabinetLayout,{version:30,order:['schedule','today','monthlyGoals','priorities','yearGoals','development','savings','helper'],hidden:['helper']});
     assert.equal(f.document.querySelectorAll('#plannerMindmapHost').length,1);const ids=[...f.document.querySelectorAll('[id]')].map(node=>node.id);assert.equal(new Set(ids).size,ids.length);
     assert.equal(f.document.querySelectorAll('#work #plannerScheduleHost').length,1);assert.equal(f.document.querySelectorAll('#overview #plannerScheduleHost').length,0);
-    assert.equal(f.document.querySelectorAll('#cabinetBlocks>[data-cabinet-block]').length,11);
+    const cards=[...f.document.querySelectorAll('#cabinetBlocks [data-cabinet-block]')];
+    assert.equal(cards.length,11);assert.equal(new Set(cards.map(card=>card.dataset.cabinetBlock)).size,11,'each original card remains a single canonical source inside the exact overview regions');
+    assert.equal(f.document.querySelector('#plannerOverviewHelper [data-cabinet-block="helper"]').hidden,true,'saved native visibility is retained in the fixed region');
     assert.deepEqual(f.errors,[]);
   }finally{f.close();}
 });

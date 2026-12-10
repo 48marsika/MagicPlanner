@@ -40,7 +40,7 @@ test('detach preserves the shared registry; global deletion and Undo restore eve
 });
 test('shared table typed edits update both placements, preserve an active draft and reject stale/invalid input',async()=>{
   const f=await createApp();try{
-    seedTable(f);f.run('openPlannerView("work")');
+    seedTable(f);f.run('PlannerSpaces.open("work","shared-table")');
     let input=host(f,'work').querySelector('[data-builder-cell="sum"]');input.focus();input.value='12,50';change(f,input);
     assert.equal(builder(f).blocks[0].table.rows[0].cells.sum,12.5);
     assert.equal(host(f,'personal').querySelector('[data-builder-cell="sum"]').value,'12.5');
@@ -130,7 +130,7 @@ test('switching accounts discards builder dialogs/pages and rejects a queued old
 });
 test('input plus Tab/focusout commits valid cells even without native change, while debounce preserves focus and incomplete numeric drafts',async()=>{
   const f=await createApp();try{
-    seedTable(f);f.run('openPlannerView("work")');
+    seedTable(f);f.run('PlannerSpaces.open("work","shared-table")');
     let text=host(f,'work').querySelector('[data-builder-cell="name"]');text.focus();text.value='Сохранено по Tab';text.dispatchEvent(new f.window.Event('input',{bubbles:true}));
     text.dispatchEvent(new f.window.KeyboardEvent('keydown',{key:'Tab',bubbles:true}));
     assert.equal(builder(f).blocks[0].table.rows[0].cells.name,'Сохранено по Tab');assert.equal(f.document.activeElement,text);

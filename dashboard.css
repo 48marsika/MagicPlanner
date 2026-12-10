@@ -1,4 +1,4 @@
-/* Magic Planner build: 37 */
+/* Magic Planner build: 38 */
 /* Keep legacy settings DOM outside layout, including monthly and mobile themes. */
 body #plannerBanner { display:none!important;height:0;min-height:0;max-height:0;margin:0;padding:0 }
 body #overview #cabinetBlocks { gap:16px;align-items:start }
