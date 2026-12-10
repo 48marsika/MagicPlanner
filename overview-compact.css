@@ -1,4 +1,4 @@
-/* Magic Planner build: 41 */
+/* Magic Planner build: 42 */
 body #overview.overview-compact #cabinetBlocks { display:block }
 #plannerOverviewGrid { display:grid;grid-template-columns:minmax(0,2fr) minmax(280px,1fr);align-items:start;gap:12px;min-width:0 }
 .overview-exact-stack { display:flex;flex-direction:column;gap:10px;min-width:0 }
