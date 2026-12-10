@@ -1,4 +1,4 @@
-/* Magic Planner build: 30 */
+/* Magic Planner build: 31 */
 (function (root) {
   'use strict';
   const VERSION=5, PREFIX='magic-planner:v5:', LOCAL='local';
@@ -23,6 +23,11 @@
       const ids=new Set();
       for(const item of items){if(!plain(item)||!id(item.id)||ids.has(item.id))throw new Error('Некорректный или повторяющийся ID: '+label);ids.add(item.id);}
     }
+    const scheduleColors=new Set(['accent','blue','green','purple','orange','pink','red','teal','slate']);
+    function scheduleValues(item){
+      if(!text(item.title,240)||!item.title.trim()||!date(item.date)||!Number.isInteger(item.startMinute)||item.startMinute<0||item.startMinute>1435||!Number.isInteger(item.durationMinutes)||item.durationMinutes<5||item.startMinute+item.durationMinutes>1440||!text(item.notes,5000)||!['scheduled','done','cancelled'].includes(item.status))throw new Error('Проверь дату, время и длительность записи расписания.');
+      if(item.kind!==undefined&&!['work','personal'].includes(item.kind)||item.color!==undefined&&!scheduleColors.has(item.color)||item.recurrence!==undefined&&!['none','weekly'].includes(item.recurrence))throw new Error('Проверь тип, повторение и цвет события.');
+    }
     if(value.developmentItems!==undefined){
       records(value.developmentItems,'Моё развитие');
       for(const item of value.developmentItems){
@@ -34,8 +39,20 @@
     if(value.scheduleEntries!==undefined){
       records(value.scheduleEntries,'Расписание');
       for(const item of value.scheduleEntries){
-        if(!text(item.title,240)||!item.title.trim()||!date(item.date)||!Number.isInteger(item.startMinute)||item.startMinute<0||item.startMinute>1435||!Number.isInteger(item.durationMinutes)||item.durationMinutes<5||item.startMinute+item.durationMinutes>1440||!text(item.notes,5000)||!['scheduled','done','cancelled'].includes(item.status)||!Number.isSafeInteger(item.revision)||item.revision<0)throw new Error('Проверь дату, время и длительность записи расписания.');
+        scheduleValues(item);
+        if(!Number.isSafeInteger(item.revision)||item.revision<0)throw new Error('Некорректная версия события.');
         for(const key of ['createdAt','updatedAt'])if(item[key]!=null&&(!text(item[key],64)||!Number.isFinite(Date.parse(item[key]))))throw new Error('Некорректная дата изменения расписания.');
+        for(const key of ['importSource','importKey'])if(item[key]!==undefined&&(!text(item[key],160)||!item[key].trim()))throw new Error('Некорректная метка импорта расписания.');
+        if((item.importSource!==undefined)!==(item.importKey!==undefined))throw new Error('У записи импорта должны быть обе метки источника.');
+        if(item.importGroup!==undefined&&!text(item.importGroup,240)||item.importStartWeek!==undefined&&(!date(item.importStartWeek)||new Date(item.importStartWeek+'T12:00:00Z').getUTCDay()!==1))throw new Error('Некорректная неделя или группа импорта.');
+        if(item.exceptions!==undefined){
+          if(!plain(item.exceptions)||Object.keys(item.exceptions).length>10000||Object.keys(item.exceptions).length&&item.recurrence!=='weekly')throw new Error('Исключения допустимы только для еженедельной серии.');
+          for(const [anchor,override]of Object.entries(item.exceptions)){
+            if(!date(anchor)||anchor<item.date||new Date(anchor+'T12:00:00Z').getUTCDay()!==new Date(item.date+'T12:00:00Z').getUTCDay()||!plain(override)||!Number.isSafeInteger(override.revision)||override.revision<0||override.deleted!==undefined&&typeof override.deleted!=='boolean')throw new Error('Некорректное исключение повторяющегося события.');
+            scheduleValues({...item,date:anchor,...override});
+            if(override.updatedAt!==undefined&&(!text(override.updatedAt,64)||!Number.isFinite(Date.parse(override.updatedAt))))throw new Error('Некорректная дата изменения исключения.');
+          }
+        }
       }
     }
   }

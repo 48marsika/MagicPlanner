@@ -1,11 +1,11 @@
-const BUILD='30';
+const BUILD='31';
 const CACHE='magic-planner-v'+BUILD;
 const scope=new URL(self.registration.scope);
 const shell=new URL('index.html?planner-build='+BUILD,scope);
 const releaseAssets=[
   [shell,'data-planner-build="'+BUILD+'"'],
   [new URL('cabinet.css?planner-build='+BUILD,scope),'/* Magic Planner build: '+BUILD+' */'],
-  ...['cabinet.js','planner.js','persistence.js','cloud.js','treasury-table.js','development.js','workspace.js','planner-sections.js','overview-floating.js','schedule.js','builder-blocks.js','sidebar-builder.js','print.js','treasury-table.css','development.css','workspace.css','planner-sections.css','overview-floating.css','schedule.css','builder-blocks.css','sidebar-builder.css','print.css'].map(path=>[new URL(path+'?planner-build='+BUILD,scope),'/* Magic Planner build: '+BUILD+' */'])
+  ...['cabinet.js','planner.js','persistence.js','cloud.js','treasury-table.js','development.js','workspace.js','planner-sections.js','overview-floating.js','schedule.js','schedule-students.js','schedule-import.js','builder-blocks.js','sidebar-builder.js','print.js','treasury-table.css','development.css','workspace.css','planner-sections.css','overview-floating.css','schedule.css','schedule-students.css','schedule-import.css','builder-blocks.css','sidebar-builder.css','print.css'].map(path=>[new URL(path+'?planner-build='+BUILD,scope),'/* Magic Planner build: '+BUILD+' */'])
 ];
 const assets=['manifest.webmanifest?v=15','planner-icon.svg','planner-icon-192.png','planner-icon-512.png'].map(path=>new URL(path,scope));
 const releaseUrls=new Set(releaseAssets.map(([url])=>url.href));

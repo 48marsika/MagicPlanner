@@ -29,3 +29,14 @@ test('schedule validates real dates and bounded times while preserving cancellat
   assert.deepEqual(core.validateState(saved,defaults),saved);
   const duplicate=populated();duplicate.scheduleEntries.push(event());assert.throws(()=>core.validateState(duplicate,defaults));
 });
+test('weekly series, personal category, colors and targeted exceptions roundtrip without materializing occurrences',()=>{
+  const saved=populated(),item=saved.scheduleEntries[0];
+  Object.assign(item,{date:'2026-12-07',recurrence:'weekly',kind:'work',color:'blue',importSource:'private-week',importKey:'day-0-at-1000',importStartWeek:'2026-12-07',importGroup:'Моя неделя',exceptions:{'2026-12-14':{revision:1,date:'2026-12-16',startMinute:660,durationMinutes:50,color:'green',kind:'personal'},'2026-12-21':{revision:0,deleted:true}}});
+  const before=clone(saved);assert.deepEqual(core.validateState(saved,defaults),saved);assert.deepEqual(saved,before);assert.equal(saved.scheduleEntries.length,1);
+  assert.deepEqual(core.parseBackup(JSON.stringify(saved),defaults),saved);
+});
+test('weekly validation rejects invalid repeats, unsafe colors and malformed exception anchors before restoration',()=>{
+  const weekly=()=>{const saved=populated();Object.assign(saved.scheduleEntries[0],{date:'2026-12-07',recurrence:'weekly',kind:'personal',color:'pink',exceptions:{'2026-12-14':{revision:0}}});return saved;};
+  for(const [key,value]of [['recurrence','daily'],['color','red;background:url(test)'],['kind','anything'],['importSource','only-one-label']]){const saved=weekly();saved.scheduleEntries[0][key]=value;assert.throws(()=>core.validateState(saved,defaults));}
+  for(const [anchor,override]of [['2026-12-08',{revision:0}],['2026-11-30',{revision:0}],['2026-12-14',{revision:-1}],['2026-12-14',{revision:0,startMinute:1400,durationMinutes:60}],['2026-12-14',{revision:0,deleted:'yes'}]]){const saved=weekly();saved.scheduleEntries[0].exceptions={[anchor]:override};assert.throws(()=>core.validateState(saved,defaults));}
+});
