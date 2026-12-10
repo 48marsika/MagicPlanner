@@ -1,4 +1,4 @@
-/* Magic Planner build: 39 */
+/* Magic Planner build: 40 */
 /* A single editable savings register, backed by the existing pots and funds. */
 const TreasurySavingsCore = (() => {
   const limit = 100000000000000;

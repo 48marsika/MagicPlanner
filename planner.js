@@ -1,4 +1,4 @@
-/* Magic Planner build: 39 */
+/* Magic Planner build: 40 */
 const KEY='yuliaPlannerV3';
 const OLDKEY='yuliaPlannerV2';
 const days=['Понедельник','Вторник','Среда','Четверг','Пятница','Суббота','Воскресенье'];
@@ -1468,7 +1468,7 @@ function allExpenseCategories(){
 }
 function activeExpenseCategories(){return allExpenseCategories().filter(c=>!c.archived)}
 function recordExpenseCategories(record){
-  return allExpenseCategories().filter(c=>!c.archived||Object.hasOwn(record.plans||{},c.id)||record.expenses.some(e=>e.category===c.id));
+  return allExpenseCategories().filter(c=>!c.archived||Object.hasOwn(record.plans||{},c.id)||Object.hasOwn(record.quarterlyBudget?.adjustments||{},c.id)||record.expenses.some(e=>e.category===c.id));
 }
 function fillExpenseSelect(select){
   const old=select.value;select.replaceChildren();
@@ -1505,7 +1505,7 @@ function ensureExpenseBudget(key){
 function expenseBudgetTotals(record){
   const rows=recordExpenseCategories(record).map(c=>{
     const plan=record.plans[c.id]??(c.archived?0:c.planCents);
-    const actual=record.expenses.filter(e=>e.category===c.id).reduce((sum,e)=>sum+e.amountCents,0);
+    const actual=record.expenses.filter(e=>e.category===c.id).reduce((sum,e)=>sum+e.amountCents,0)+(globalThis.QuarterlyBudgetCore?.adjustment(record,c.id)||0);
     return {...c,plan,actual,remaining:plan-actual};
   });
   return {rows,plan:rows.reduce((sum,r)=>sum+r.plan,0),actual:rows.reduce((sum,r)=>sum+r.actual,0)};
@@ -2161,7 +2161,7 @@ function financeMonthData(key){
   const salary=state.salaryMonths?.[key],budget=state.expenseBudgets?.[key];
   const incomes=(salary?.sources||[]).map(source=>({name:source.name||'Без названия',amount:source.amountCents??0})).filter(row=>row.amount>0);
   const expenses=budget?expenseBudgetTotals(budget).rows.map(row=>({name:row.name,amount:row.actual})):[];
-  return {key,incomes,expenses,income:incomes.reduce((s,r)=>s+r.amount,0),expense:expenses.reduce((s,r)=>s+r.amount,0),hasIncome:!!salary?.sources.some(source=>source.amountCents!==null&&source.amountCents!==undefined),hasExpenses:!!budget?.expenses.length};
+  return {key,incomes,expenses,income:incomes.reduce((s,r)=>s+r.amount,0),expense:expenses.reduce((s,r)=>s+r.amount,0),hasIncome:!!salary?.sources.some(source=>source.amountCents!==null&&source.amountCents!==undefined),hasExpenses:!!budget?.expenses.length||Object.values(budget?.quarterlyBudget?.adjustments||{}).some(value=>value!==0)};
 }
 function financeYearData(year){
   const months=Array.from({length:12},(_,i)=>financeMonthData(year+'-'+String(i+1).padStart(2,'0')));

@@ -1,4 +1,4 @@
-/* Magic Planner build: 39 */
+/* Magic Planner build: 40 */
 /* Dashboard and the shared monthly plans table. */
 let cabinetPeriod;
 let cabinetDate;
@@ -1502,6 +1502,7 @@ function renderBudgetDashboard(){
   cabinetElement('dashKpis').innerHTML=[['Доход',finance.hasIncome?fmt(finance.income):'—'],['План расходов',fmt(totals.plan)],['Потрачено',fmt(totals.actual)],['Результат месяца',finance.hasIncome?fmt(summary.balance):'—']].map(([label,value])=>'<div class="budget-kpi"><span>'+label+'</span><strong>'+value+'</strong></div>').join('');
   cabinetElement('dashIncome').innerHTML=financeTable(finance.incomes,'Источник',finance.income,'Доходы пока не внесены');
   cabinetElement('dashPie').innerHTML=financePie(finance.expenses,'Расходы за '+mandatoryMonthTitle(key)).replace('</svg>','<circle cx="110" cy="110" r="55" fill="var(--panel-strong)"/></svg>');
+  if(!window.PlannerQuarterlyBudget?.renderTable?.(key)){
   const body=cabinetElement('dashRows');body.replaceChildren();
   totals.rows.forEach(row=>{
     const tr=document.createElement('tr');
@@ -1511,6 +1512,7 @@ function renderBudgetDashboard(){
       ensureExpenseBudget(key);state.expenseBudgets[key].plans[row.id]=cents;save();renderBudgetDashboard();
     };body.append(tr);
   });
+  }
   const savings=cabinetSavings(key).charts.filter(c=>!c.archived);
   cabinetElement('dashSavings').innerHTML=savings.length?savings.map(c=>'<div class="dash-progress"><div class="row-between"><strong>'+esc(c.name)+'</strong><span>'+fmt(c.saved)+' / '+fmt(c.target)+'</span></div><progress max="'+Math.max(1,c.target)+'" value="'+Math.min(c.saved,Math.max(1,c.target))+'"></progress></div>').join(''):'<p class="small">Нет активных копилок</p>';
   const debt=debtTotals();

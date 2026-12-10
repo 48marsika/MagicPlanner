@@ -1,4 +1,4 @@
-/* Magic Planner build: 39 */
+/* Magic Planner build: 40 */
 /* Compact overview decorates source previews without changing records or preferences. */
 (function(root){
   'use strict';
@@ -69,9 +69,9 @@
     layout=document.createElement('div');layout.id='plannerOverviewGrid';layout.className='overview-exact-grid';
     const region=(id,className='')=>{const node=document.createElement('div');node.id=id;node.className='overview-region '+className;return node;};
     const top=region('plannerOverviewTop','overview-exact-pair');top.append(region('plannerOverviewPriorities'),region('plannerOverviewCalendarSlot'));
-    const tools=region('plannerOverviewTools','overview-exact-pair');tools.append(region('plannerOverviewTimer'),region('plannerOverviewTime'));
+    const tools=region('plannerOverviewTools','overview-exact-pair'),focus=region('plannerOverviewFocusPair','overview-focus-pair');focus.append(region('plannerOverviewTimer'),region('plannerOverviewWeekFocus'));tools.append(focus,region('plannerOverviewTime'));
     const columns=region('plannerOverviewColumns','overview-exact-pair'),left=region('plannerOverviewLeft','overview-exact-stack'),right=region('plannerOverviewRight','overview-exact-stack');
-    left.append(region('plannerOverviewWeekFocus'),region('plannerOverviewToday'));right.append(region('plannerOverviewGoals'),region('plannerOverviewSavings'),region('plannerOverviewHelper'));columns.append(left,right);
+    left.append(region('plannerOverviewToday'));right.append(region('plannerOverviewGoals'),region('plannerOverviewSavings'),region('plannerOverviewHelper'));columns.append(left,right);
     layout.append(top,tools,columns,region('plannerOverviewHabits'));host.append(layout);
     const secondary=document.createElement('div');secondary.id='plannerOverviewSecondarySources';secondary.hidden=true;host.append(secondary);
     const calendar=document.createElement('article');calendar.id='plannerOverviewCalendar';calendar.className='card overview-calendar-card';get('plannerOverviewCalendarSlot').append(calendar);
@@ -147,7 +147,7 @@
     overview.addEventListener('click',event=>{const button=event.target.closest('button');if(!button||!actionFor(button))return;event.preventDefault();event.stopImmediatePropagation();route(button);},true);
     overview.addEventListener('change',event=>{if(event.target.matches('input[type="checkbox"]')&&readonlyPreview(event.target)){event.preventDefault();event.stopImmediatePropagation();render();}},true);
     observer=new MutationObserver(records=>{
-      const independent='#plannerFocusTimer,#plannerWeekFocus,#plannerHabitsMonth,#plannerOverviewCalendar,#plannerClock,#plannerCalendarDate';
+      const independent='#plannerFocusTimer,#plannerWeekFocus,#plannerHabitsMonth,#plannerOverviewCalendar,#plannerClock,#plannerCalendarDate,#plannerTodaySchedule,#plannerAttention';
       if(records.length&&records.every(record=>(record.target.nodeType===1?record.target:record.target.parentElement)?.closest(independent)))return;
       queue();
     });

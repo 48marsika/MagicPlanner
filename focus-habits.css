@@ -1,4 +1,4 @@
-/* Magic Planner build: 39 */
+/* Magic Planner build: 40 */
 .focus-timer,.week-focus,.month-habits { min-width:0 }
 .focus-countdown { display:block;font-size:clamp(34px,4vw,54px);font-variant-numeric:tabular-nums;line-height:1.2;color:var(--text);margin:8px 0 }
 .focus-timer progress { width:100%;height:7px;accent-color:var(--accent) }

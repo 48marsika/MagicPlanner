@@ -1,4 +1,4 @@
-/* Magic Planner build: 39 */
+/* Magic Planner build: 40 */
 /*
  * Schedule mechanics adapted after a read-only review of the owning Peresvet
  * Current Working source:

@@ -1,4 +1,4 @@
-/* Magic Planner build: 39 */
+/* Magic Planner build: 40 */
 /* Course context and selected review cards reference the planner's canonical records. */
 (function(root){
   'use strict';

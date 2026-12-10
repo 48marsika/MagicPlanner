@@ -8,11 +8,11 @@ const repo=path.resolve(__dirname,'..');
 const html=fs.readFileSync(path.join(repo,'index.html'),'utf8');
 const css=fs.readFileSync(path.join(repo,'dashboard.css'),'utf8');
 
-test('the initial HTML hides the banner while preserving settings targets and the visible menu brand',()=>{
+test('the initial HTML hides the banner while preserving settings targets and the legacy home control',()=>{
   const dom=new JSDOM(html);try{
     const d=dom.window.document,banner=d.getElementById('plannerBanner');assert.ok(banner);assert.equal(banner.hidden,true);assert.equal(banner.getAttribute('aria-hidden'),'true');
     for(const id of ['plannerTitle','plannerQuote','monthArtImage'])assert.equal(banner.querySelectorAll('#'+id).length,1);
-    assert.match(d.getElementById('cabinetHome').textContent,/Magic Planner/);assert.equal(d.getElementById('cabinetHome').closest('[hidden]'),null);
+    assert.ok(d.getElementById('cabinetHome'),'the legacy home ID remains available to its original handler');
   }finally{dom.window.close();}
 });
 
@@ -30,6 +30,9 @@ test('the removed banner takes no layout space across view, theme and device sel
 test('render, settings, import and account replacement retain old title/quote preferences without restoring the banner',async()=>{
   const f=await createApp();try{
     const banner=f.document.getElementById('plannerBanner'),P=f.window.MagicPlannerPersistence;
+    const sidebarHome=f.document.getElementById('plannerShellHome'),legacyHome=f.document.getElementById('cabinetHome');
+    assert.ok(sidebarHome);assert.equal(sidebarHome.hidden,false);assert.equal(sidebarHome.closest('[hidden]'),null);assert.notEqual(sidebarHome.getAttribute('aria-hidden'),'true');assert.equal(sidebarHome.tabIndex,0);assert.equal(typeof sidebarHome.onclick,'function');assert.match(sidebarHome.textContent,/Мой планнер/);
+    assert.equal(f.document.body.dataset.compactChrome,'true');assert.equal(legacyHome.getAttribute('aria-hidden'),'true');assert.equal(legacyHome.tabIndex,-1);
     f.run(`state.settings.title='Сохранённое название QA';state.settings.quote='Сохранённая фраза QA';state.settings.appearance='cozy';save();applySettings();`);
     const saved=f.state(),revision=P.getRecord().revision;
     for(const view of ['overview','work','self','development','treasury','projects','personal','misc','other','settings']){
@@ -42,7 +45,7 @@ test('render, settings, import and account replacement retain old title/quote pr
     assert.equal(await P.importText(JSON.stringify({format:'magic-planner-backup',schemaVersion:5,state:saved})),true);
     assert.deepEqual(f.state().settings,saved.settings);assert.equal(f.document.getElementById('plannerBanner'),banner);assert.equal(banner.hidden,true);assert.equal(banner.classList.contains('planner-compact-banner'),false);
     f.run(`state.settings.appearance='';state.settings.monthlyTheme=true;save();applySettings();renderPlannerDashboard();`);f.window.dispatchEvent(new f.window.Event('focus'));
-    assert.equal(banner.hidden,true);assert.equal(f.document.getElementById('monthArtImage').parentElement,banner);assert.match(f.document.getElementById('cabinetHome').textContent,/Magic Planner/);
+    assert.equal(banner.hidden,true);assert.equal(f.document.getElementById('monthArtImage').parentElement,banner);assert.equal(f.document.getElementById('plannerShellHome'),sidebarHome);assert.equal(f.document.getElementById('cabinetHome'),legacyHome);assert.equal(legacyHome.getAttribute('aria-hidden'),'true');assert.equal(legacyHome.tabIndex,-1);assert.equal(sidebarHome.hidden,false);
     assert.deepEqual(f.errors,[]);
   }finally{f.close();}
 });
