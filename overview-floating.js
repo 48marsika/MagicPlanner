@@ -1,9 +1,9 @@
-/* Magic Planner build: 34 */
+/* Magic Planner build: 36 */
 /* Dashboard previews and movable windows share the existing source DOM and state. */
 (function(root){
   'use strict';
-  const keys=['today','monthlyGoals','priorities','yearGoals','development','savings','helper','schedule'];
-  const labels={today:'Сегодня',monthlyGoals:'Цели на текущий месяц',priorities:'Приоритет месяца',yearGoals:'Обзор целей',development:'Моё развитие',savings:'Готовность копилок',helper:'Помощник по выплатам',schedule:'Расписание'};
+  const keys=['today','moment','nextEvent','countdown','monthlyGoals','priorities','yearGoals','development','savings','habits','helper'];
+  const labels={moment:'Мой день',nextEvent:'Ближайшее событие',countdown:'Обратный отсчёт',habits:'Привычки',today:'Сегодня',monthlyGoals:'Цели на текущий месяц',priorities:'Приоритет месяца',yearGoals:'Обзор целей',development:'Моё развитие',savings:'Готовность копилок',helper:'Помощник по выплатам',schedule:'Расписание'};
   function layout(value,useSaved=true){
     const source=useSaved&&value?.version===30?value:{};
     return {order:[...new Set([...(Array.isArray(source.order)?source.order:[]).filter(key=>keys.includes(key)),...keys])],hidden:[...new Set((Array.isArray(source.hidden)?source.hidden:[]).filter(key=>keys.includes(key)))]};
@@ -42,6 +42,7 @@
     if(entry.key==='development')renderDevelopment();
     if(entry.key==='savings')renderTreasuryTable();
     if(entry.key==='helper')renderSalaryPaymentHelper();
+    definitions[entry.key]?.refresh?.();
   }
   function makeWindow(key){
     const definition=definitions[key],dialog=document.createElement('dialog');dialog.id='overviewWindow-'+key;dialog.className='overview-floating-window';dialog.dataset.floatingKey=key;dialog.setAttribute('aria-labelledby','overviewWindowTitle-'+key);
@@ -65,17 +66,41 @@
     bar.addEventListener('keydown',event=>{
       if(!event.altKey||!['ArrowLeft','ArrowRight','ArrowUp','ArrowDown'].includes(event.key)||mobile())return;
       event.preventDefault();dialog.classList.remove('is-maximized');const rect=dialog.getBoundingClientRect(),step=event.shiftKey?50:10;
-      position(entry,rect.left+(event.key==='ArrowRight'?step:event.key==='ArrowLeft'?-step:0),rect.top+(event.key==='ArrowDown'?step:event.key==='ArrowUp'?-step:0));
+      position(entry,rect.left+(event.key==='ArrowRight'?step:event.key==='ArrowLeft'?-step:0),rect.top+(event.key==='ArrowDown'?step:event.key==='ArrowUp'?-step:0));remember(entry,windowOwner());
     });
     let drag=null;
     bar.addEventListener('pointerdown',event=>{
       if(mobile()||event.button!==0||event.target.closest('button,input,textarea,select'))return;
-      const rect=dialog.getBoundingClientRect();dialog.classList.remove('is-maximized');drag={x:event.clientX,y:event.clientY,left:rect.left,top:rect.top,pointer:event.pointerId};bar.setPointerCapture?.(event.pointerId);event.preventDefault();front(entry);
+      const rect=dialog.getBoundingClientRect();dialog.classList.remove('is-maximized');drag={x:event.clientX,y:event.clientY,left:rect.left,top:rect.top,pointer:event.pointerId,owner:windowOwner()};bar.setPointerCapture?.(event.pointerId);event.preventDefault();front(entry);
     });
     bar.addEventListener('pointermove',event=>{if(drag&&event.pointerId===drag.pointer)position(entry,drag.left+event.clientX-drag.x,drag.top+event.clientY-drag.y);});
-    const end=()=>{drag=null};bar.addEventListener('pointerup',end);bar.addEventListener('pointercancel',end);
+    const end=()=>{if(drag)remember(entry,drag.owner);drag=null};bar.addEventListener('pointerup',end);bar.addEventListener('pointercancel',()=>{drag=null});
+    let resizing=null;
+    dialog.addEventListener('pointerdown',event=>{const r=dialog.getBoundingClientRect();if(!mobile()&&event.clientX>=r.right-22&&event.clientY>=r.bottom-22)resizing=windowOwner();});
+    dialog.addEventListener('pointerup',()=>{if(resizing)remember(entry,resizing);resizing=null;});
+    dialog.addEventListener('pointercancel',()=>{resizing=null;});
     return entry;
   }
+  function windowOwner(){return {state,scope:root.MagicPlannerPersistence?.getScope?.()||'local'};}
+  function remember(entry,owner){
+    if(!owner||owner.state!==state||owner.scope!==(root.MagicPlannerPersistence?.getScope?.()||'local')||mobile()||!entry.dialog.open||entry.dialog.classList.contains('is-maximized'))return;
+    const r=entry.dialog.getBoundingClientRect(),left=parseFloat(entry.dialog.style.left)||r.left,top=parseFloat(entry.dialog.style.top)||r.top;
+    const next={left:Math.max(0,Math.round(left)),top:Math.max(0,Math.round(top)),width:Math.max(280,Math.round(r.width||620)),height:Math.max(180,Math.round(r.height||500))};
+    if(JSON.stringify(state.settings.floatingWindows?.[entry.key])===JSON.stringify(next))return;
+    state.settings.floatingWindows={...(state.settings.floatingWindows||{}),[entry.key]:next};save();
+  }
+  function restoreGeometry(entry){
+    for(const key of ['left','top','width','height','margin'])entry.dialog.style.removeProperty(key);
+    const r=state.settings.floatingWindows?.[entry.key];if(!r||mobile())return;
+    const width=Math.min(r.width,Math.max(280,root.innerWidth-24)),height=Math.min(r.height,Math.max(180,root.innerHeight-24));
+    entry.dialog.style.width=width+'px';entry.dialog.style.height=height+'px';
+    position(entry,Math.max(0,Math.min(r.left,root.innerWidth-width)),Math.max(0,Math.min(r.top,root.innerHeight-50)));
+  }
+  function register(key,definition){
+    if(typeof key!=='string'||!/^[a-z][a-zA-Z0-9-]{0,40}$/.test(key)||!definition||typeof definition.title!=='string'||typeof definition.source!=='string'||definitions[key])return false;
+    definitions[key]=definition;return true;
+  }
+  function setTitle(key,title){if(!definitions[key]||typeof title!=='string'||!title.trim()||title.length>240)return;definitions[key].title=title;const entry=windows.get(key);if(entry){get('overviewWindowTitle-'+key).textContent=title;entry.bar.setAttribute('aria-label',title+'. Alt и стрелки — переместить окно.');}}
   function openOverviewWindow(key){
     if(!initialized||!definitions[key])return null;
     const entry=windows.get(key)||makeWindow(key);entry.opener=document.activeElement;
@@ -88,7 +113,7 @@
     if(key==='helper')helperPaymentPeriod=cabinetPeriod;
     entry.dialog.dataset.mobile=String(mobile());entry.dialog.setAttribute('aria-modal',String(mobile()));
     if(mobile())entry.dialog.showModal();else if(typeof entry.dialog.show==='function')entry.dialog.show();else entry.dialog.setAttribute('open','');
-    front(entry);refreshSource(entry);entry.bar.focus({preventScroll:true});return entry.dialog;
+    restoreGeometry(entry);front(entry);refreshSource(entry);entry.bar.focus({preventScroll:true});return entry.dialog;
   }
   function queue(){if(queued||!initialized)return;queued=true;setTimeout(()=>{queued=false;renderOverviewFloatingWindows();},0);}
   function makeOverview(){
@@ -147,5 +172,5 @@
     renderOverviewFloatingWindows();
   }
   root.openOverviewWindow=openOverviewWindow;root.renderOverviewFloatingWindows=renderOverviewFloatingWindows;root.initOverviewFloatingWindows=initOverviewFloatingWindows;
-  root.OverviewFloatingWindows={open:openOverviewWindow,close:key=>close(windows.get(key)),isOpen:key=>!!windows.get(key)?.dialog.open,isReady:()=>initialized};
+  root.OverviewFloatingWindows={register,setTitle,open:openOverviewWindow,close:key=>close(windows.get(key)),isOpen:key=>!!windows.get(key)?.dialog.open,isReady:()=>initialized};
 })(typeof globalThis!=='undefined'?globalThis:this);

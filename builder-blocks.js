@@ -1,4 +1,4 @@
-/* Magic Planner build: 34 */
+/* Magic Planner build: 36 */
 /* Registry records are shared; a section stores only their stable IDs. */
 const BuilderBlocksCore = (() => {
   const fieldTypes = ['text','number','date','checkbox'];
@@ -555,11 +555,24 @@ function builderBlockCellChanged(event) {
 function builderFlushCell(input,quiet = false) {
   clearTimeout(builderCellTimers.get(input));builderCellTimers.delete(input);builderCommitCell(input,quiet);
 }
+function builderRefreshRowVersions(blockId,rowId,before,after,scope) {
+  if (scope !== builderBlocksScope()) return;
+  const config = builderBlocksAPI().config(),current = config.blocks.find(block => block.id === blockId)?.table?.rows.find(row => row.id === rowId);
+  if (!BuilderBlocksCore.equal(current,after)) return;
+  document.querySelectorAll('[data-builder-delete-row]').forEach(button => {
+    const article = button.closest('[data-builder-instance]');
+    if (button.dataset.builderDeleteRow !== rowId || article?.dataset.builderInstance !== blockId || builderRenderScopes.get(button) !== scope) return;
+    if (!config.sections.some(section => section.id === article.dataset.builderSectionId && section.blocks.includes(blockId))) return;
+    // Rebase only a snapshot that was current immediately before our own cell
+    // write. An unseen edit to another cell must still fail whole-row CAS.
+    if (BuilderBlocksCore.equal(builderRowVersions.get(button),before)) builderRowVersions.set(button,BuilderBlocksCore.clone(after));
+  });
+}
 function builderCommitCell(input,quiet = false) {
   const article = input.closest('[data-builder-instance]');if (!article) return;
   const message = article.querySelector('.builder-block-message');
   try {
-    let value;
+    let value,beforeRow,afterRow;
     if (input.validity?.badInput) {if (quiet) return;throw new Error('Проверь значение ячейки.');}
     if (quiet && builderRenderScopes.get(input) !== builderBlocksScope()) return;
     const block = builderBlocksAPI().config().blocks.find(block => block.id === input.dataset.builderBlock);
@@ -569,8 +582,15 @@ function builderCommitCell(input,quiet = false) {
     try {parsed = BuilderBlocksCore.cell(column.type,input.type === 'checkbox' ? input.checked : input.value);}
     catch(error) {if (quiet) return;throw error;}
     if (BuilderBlocksCore.equal(parsed,JSON.parse(input.dataset.builderOriginal))) {input.removeAttribute('aria-invalid');message.textContent = '';return;}
-    builderBlocksMutate(config => {value = BuilderBlocksCore.setCell(config,input.dataset.builderBlock,input.dataset.builderRow,input.dataset.builderCell,input.type === 'checkbox' ? input.checked : input.value,JSON.parse(input.dataset.builderOriginal));},builderRenderScopes.get(input));
+    const scope = builderRenderScopes.get(input);
+    builderBlocksMutate(config => {
+      const row = BuilderBlocksCore.find(config,input.dataset.builderBlock).table.rows.find(row => row.id === input.dataset.builderRow);
+      if (row) beforeRow = BuilderBlocksCore.clone(row);
+      value = BuilderBlocksCore.setCell(config,input.dataset.builderBlock,input.dataset.builderRow,input.dataset.builderCell,input.type === 'checkbox' ? input.checked : input.value,JSON.parse(input.dataset.builderOriginal));
+      afterRow = BuilderBlocksCore.clone(row);
+    },scope);
     input.dataset.builderOriginal = JSON.stringify(value);input.removeAttribute('aria-invalid');message.textContent = '';
+    builderRefreshRowVersions(input.dataset.builderBlock,input.dataset.builderRow,beforeRow,afterRow,scope);
     builderBlocksRefresh();
   } catch(error) {input.setAttribute('aria-invalid','true');builderBlocksError(error,message);}
 }

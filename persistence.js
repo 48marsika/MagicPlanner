@@ -1,4 +1,4 @@
-/* Magic Planner build: 34 */
+/* Magic Planner build: 36 */
 (function (root) {
   'use strict';
   const VERSION=5, PREFIX='magic-planner:v5:', LOCAL='local';
@@ -29,7 +29,36 @@
       for(const item of items){if(!plain(item)||!id(item.id)||ids.has(item.id))throw new Error('Некорректный или повторяющийся ID: '+label);ids.add(item.id);}
     }
     const scheduleColors=new Set(['accent','blue','green','purple','orange','pink','red','teal','slate']);
+    if(value.settings?.workload!==undefined){
+      const config=value.settings.workload,hours=item=>typeof item==='number'&&Number.isFinite(item)&&item>=0&&item<=168&&Math.abs(item*100-Math.round(item*100))<0.0000001;
+      if(!plain(config)||['regularHours','summerHours'].some(key=>config[key]!==undefined&&!hours(config[key])))throw new Error('Проверь недельный лимит часов.');
+      if(config.overrides!==undefined){if(!plain(config.overrides)||Object.keys(config.overrides).length>6000)throw new Error('Некорректные лимиты недель.');for(const [week,limit]of Object.entries(config.overrides))if(!date(week)||new Date(week+'T12:00:00Z').getUTCDay()!==1||limit!==null&&!hours(limit))throw new Error('Проверь неделю и лимит часов.');}
+    }
+    if(value.goalLinks!==undefined){const validate=root.GoalLinksCore?.validate||(typeof module!=='undefined'&&typeof require==='function'?require('./goal-links.js').validate:null);if(!validate)throw new Error('Не загружен модуль связей целей.');validate(value.goalLinks);}
+    if(value.settings?.sidebarCollapsed!==undefined&&typeof value.settings.sidebarCollapsed!=='boolean')throw new Error('Некорректное состояние меню.');
+    if(value.settings?.scheduleCategoryFilter!==undefined){const filter=value.settings.scheduleCategoryFilter;if(!plain(filter)||!['all','work','personal'].includes(filter.kind)||!['all','none'].includes(filter.category)&&!id(filter.category))throw new Error('Некорректный фильтр расписания.');}
+    if(value.settings?.overviewWidgets!==undefined){
+      const widgets=value.settings.overviewWidgets;if(!plain(widgets))throw new Error('Некорректные виджеты Обзора.');
+      if(widgets.titles!==undefined&&(!plain(widgets.titles)||Object.entries(widgets.titles).some(([key,label])=>!id(key)||!text(label,120)||!label.trim())))throw new Error('Некорректное название виджета.');
+      if(widgets.countdown!=null&&(!plain(widgets.countdown)||!text(widgets.countdown.title,120)||!widgets.countdown.title.trim()||!date(widgets.countdown.date)))throw new Error('Проверь дату обратного отсчёта.');
+    }
+    if(value.settings?.floatingWindows!==undefined){
+      const windows=value.settings.floatingWindows;if(!plain(windows)||Object.keys(windows).length>30)throw new Error('Некорректная раскладка окон.');
+      for(const [key,rect]of Object.entries(windows))if(!id(key)||!plain(rect)||['left','top','width','height'].some(field=>typeof rect[field]!=='number'||!Number.isFinite(rect[field])||rect[field]<0||rect[field]>20000))throw new Error('Некорректное положение окна.');
+    }
+    if(value.scheduleCategories!==undefined){
+      records(value.scheduleCategories,'Категории расписания');if(value.scheduleCategories.length>200)throw new Error('Слишком много категорий расписания.');
+      for(const category of value.scheduleCategories)if(['all','none'].includes(category.id)||!text(category.name,120)||!category.name.trim()||!scheduleColors.has(category.color)||category.archived!==undefined&&typeof category.archived!=='boolean'||category.revision!==undefined&&(!Number.isSafeInteger(category.revision)||category.revision<0))throw new Error('Некорректная категория расписания.');
+    }
+    if(value.mindmaps!==undefined){
+      const validate=root.PlannerMindmapCore?.validate||(typeof module!=='undefined'&&typeof require==='function'?require('./mindmap.js').validate:null);
+      if(!validate)throw new Error('Не загружен модуль карт мыслей.');validate(value.mindmaps);
+    }
+
     function scheduleValues(item){
+      if(item.activityType!=null&&!['lesson','work','rest','ignore'].includes(item.activityType))throw new Error('Некорректный вид нагрузки события.');
+      if(item.actualMinutes!=null&&(!Number.isInteger(item.actualMinutes)||item.actualMinutes<0||item.actualMinutes>1440))throw new Error('Проверь фактическую длительность события.');
+      if(item.categoryId!=null&&!id(item.categoryId))throw new Error('Некорректная категория события.');
       if(!text(item.title,240)||!item.title.trim()||!date(item.date)||!Number.isInteger(item.startMinute)||item.startMinute<0||item.startMinute>1435||!Number.isInteger(item.durationMinutes)||item.durationMinutes<5||item.startMinute+item.durationMinutes>1440||!text(item.notes,5000)||!['scheduled','done','cancelled'].includes(item.status))throw new Error('Проверь дату, время и длительность записи расписания.');
       if(item.kind!==undefined&&!['work','personal'].includes(item.kind)||item.color!==undefined&&!scheduleColors.has(item.color)||item.recurrence!==undefined&&!['none','weekly'].includes(item.recurrence))throw new Error('Проверь тип, повторение и цвет события.');
       const studentId=item.studentId!=null,studentSource=item.studentSource!=null;
@@ -75,7 +104,7 @@
     const fail=message=>{throw new Error('Некорректный конструктор разделов: '+message);};
     const safeId=value=>typeof value==='string'&&value.length<=160&&/^[A-Za-z0-9][A-Za-z0-9_.:-]*$/.test(value)&&!['__proto__','prototype','constructor'].includes(value);
     const text=(value,max)=>typeof value==='string'&&value.length<=max;
-    const builtins=new Set(['overview','planning','work','development','treasury','projects','personal','misc','other','settings','week','month','cabinet']);
+    const builtins=new Set(['overview','planning','work','self','development','treasury','projects','personal','misc','other','settings','week','month','cabinet']);
     const sources=new Set(['today','goals','monthPlans','savings','credit','development','finance','priorities']);
     const unique=(list,label)=>{const ids=new Set();for(const item of list){if(!plain(item)||!safeId(item.id)||ids.has(item.id))fail(label+' содержит повторяющийся или недопустимый ID.');ids.add(item.id);}return ids;};
     const list=(value,max,label)=>{if(!Array.isArray(value)||value.length>max)fail(label+' должен быть списком допустимого размера.');return value;};

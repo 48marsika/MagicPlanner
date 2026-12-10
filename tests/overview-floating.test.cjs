@@ -2,25 +2,25 @@ const test=require('node:test');const assert=require('node:assert/strict');
 const Core=require('../overview-floating.js');const {createApp,click,change}=require('./app-fixture.cjs');
 const tick=()=>new Promise(resolve=>setTimeout(resolve,10));
 function unique(f){const ids=[...f.document.querySelectorAll('[id]')].map(node=>node.id);assert.equal(ids.length,new Set(ids).size,'all source and window IDs remain unique');}
-test('overview layout uses exactly eight defaults without changing an older saved layout',()=>{
+test('overview layout uses eleven configurable dashboard defaults without changing an older saved layout',()=>{
   const legacy={version:26,order:['money','expenses','savings'],hidden:['today','priorities']},before=JSON.stringify(legacy);
-  assert.deepEqual(Core.layout(legacy),{order:['today','monthlyGoals','priorities','yearGoals','development','savings','helper','schedule'],hidden:[]});assert.equal(JSON.stringify(legacy),before);
-  assert.deepEqual(Core.layout({version:30,order:['schedule','savings'],hidden:['helper','money']}).order.slice(0,2),['schedule','savings']);assert.deepEqual(Core.layout({version:30,hidden:['helper','money']}).hidden,['helper']);
+  assert.deepEqual(Core.layout(legacy),{order:['today','moment','nextEvent','countdown','monthlyGoals','priorities','yearGoals','development','savings','habits','helper'],hidden:[]});assert.equal(JSON.stringify(legacy),before);
+  assert.deepEqual(Core.layout({version:30,order:['schedule','savings'],hidden:['helper','money']}).order.slice(0,2),['savings','today']);assert.deepEqual(Core.layout({version:30,hidden:['helper','money']}).hidden,['helper']);
 });
-test('overview contains only the requested eight cards and preserves all removed source records',async()=>{
+test('overview contains the requested dashboard cards and the separate working calendar and preserves all removed source records',async()=>{
   const f=await createApp();try{
     f.run(`state.cabinetLayout={version:26,order:['expenses','money','debt','plans'],hidden:['today']};renderAll()`);
     const snapshot=f.state();f.run('renderAll();renderOverviewFloatingWindows()');
     const cards=[...f.document.getElementById('cabinetBlocks').children];assert.deepEqual(cards.map(node=>node.dataset.cabinetBlock),Core.keys);assert.equal(cards.some(node=>node.hidden),false);
     assert.ok(f.document.getElementById('cabinetMetrics').closest('#overviewLegacySources'));assert.ok(f.document.getElementById('treasury-credit'));assert.ok(f.document.getElementById('monthPlansCard').closest('#planning'));
-    assert.ok(f.document.getElementById('plannerScheduleHost'));assert.deepEqual(f.state(),snapshot);unique(f);assert.deepEqual(f.errors,[]);
+    assert.equal(f.document.getElementById('plannerScheduleHost').closest('.view').id,'work');assert.deepEqual(f.state(),snapshot);unique(f);assert.deepEqual(f.errors,[]);
     assert.equal(f.document.querySelectorAll('#cabinetBlocks [data-overview-window="savings"]').length,1);assert.equal(f.document.getElementById('overviewSavingsLink').getAttribute('aria-haspopup'),'dialog');
   }finally{f.close()}
 });
 test('explicit layout save uses the new version and keeps the selected order and visibility',async()=>{
   const f=await createApp();try{
     click(f,'#cabinetLayoutOpen');let row=f.document.querySelector('[data-layout-key="helper"]');row.querySelector('[data-layout-move="-1"]').click();row=f.document.querySelector('[data-layout-key="helper"]');const input=row.querySelector('input');input.checked=false;change(f,input);click(f,'#cabinetLayoutSave');
-    assert.equal(f.state().cabinetLayout.version,30);f.run('renderAll()');assert.equal(f.document.querySelector('#cabinetBlocks [data-cabinet-block="helper"]').hidden,true);assert.equal([...f.document.getElementById('cabinetBlocks').children][5].dataset.cabinetBlock,'helper');
+    assert.equal(f.state().cabinetLayout.version,30);f.run('renderAll()');assert.equal(f.document.querySelector('#cabinetBlocks [data-cabinet-block="helper"]').hidden,true);assert.equal([...f.document.getElementById('cabinetBlocks').children][9].dataset.cabinetBlock,'helper');
   }finally{f.close()}
 });
 test('Cabinet and goals reuse their source DOM and may close in either order without copying data',async()=>{

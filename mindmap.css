@@ -1,0 +1,35 @@
+/* Magic Planner build: 36 */
+.planner-mindmap { min-width:0;margin:16px 0;padding:16px;background:var(--panel);border:1px solid var(--line);border-radius:var(--radius) }
+.mindmap-map-toolbar,.mindmap-node-toolbar,.mindmap-view-toolbar,.mindmap-editor-actions { display:flex;align-items:center;gap:8px;flex-wrap:wrap }
+.mindmap-map-toolbar label { display:grid;gap:4px;min-width:180px;flex:1;font-size:12px;color:var(--muted) }
+.mindmap-map-toolbar select { min-width:0;width:100%;padding:10px;background:var(--panel-strong);color:var(--text);border:1px solid var(--line) }
+.mindmap-map-toolbar .btn,.mindmap-node-toolbar .btn,.mindmap-view-toolbar .btn { min-height:42px }
+.mindmap-guide { margin:12px 0;line-height:1.55 }
+.mindmap-node-toolbar { padding:10px;background:var(--panel-strong);border:1px solid var(--line);border-radius:16px }
+.mindmap-viewport { position:relative;overflow:hidden;height:clamp(360px,64vh,720px);min-height:320px;outline-offset:3px;border:1px solid var(--line);border-radius:18px;background-color:var(--panel-strong);background-image:radial-gradient(var(--line) 1px,transparent 1px);background-size:22px 22px;touch-action:none;overscroll-behavior:contain;cursor:grab;isolation:isolate }
+.mindmap-viewport:active { cursor:grabbing }
+.mindmap-world { position:absolute;left:0;top:0;width:1px;height:1px;transform-origin:0 0;will-change:transform }
+.mindmap-connections { position:absolute;left:0;top:0;width:1px;height:1px;overflow:visible;pointer-events:none;color:var(--accent) }
+.mindmap-tree-line { stroke:var(--line);stroke-width:3;vector-effect:non-scaling-stroke }
+.mindmap-crosslink { stroke:var(--accent);stroke-width:2;stroke-dasharray:6 4;pointer-events:stroke;cursor:pointer;vector-effect:non-scaling-stroke;outline:none }
+.mindmap-crosslink:hover,.mindmap-crosslink:focus { stroke:var(--accent-dark);stroke-width:5 }
+.mindmap-link-label { fill:var(--text);font:12px system-ui;paint-order:stroke;stroke:var(--panel-strong);stroke-width:4;stroke-linejoin:round;pointer-events:none }
+body .mindmap-node { position:absolute;display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:4;overflow:hidden;width:186px;height:76px;padding:12px;text-align:center;white-space:pre-line;overflow-wrap:anywhere;line-height:1.3;border:2px solid var(--mindmap-node-color,var(--line));border-radius:17px;background:var(--panel);color:var(--text);box-shadow:var(--shadow);touch-action:none;user-select:none;cursor:grab }
+body .mindmap-node[aria-pressed="true"] { border-color:var(--mindmap-node-color,var(--accent));outline:3px solid var(--accent);outline-offset:4px }
+body .mindmap-node:focus-visible { outline:3px solid var(--accent);outline-offset:5px }
+.mindmap-view-toolbar { justify-content:center;margin:12px 0 }
+.mindmap-view-toolbar output { min-width:48px;text-align:center;font-variant-numeric:tabular-nums }
+.mindmap-empty { padding:32px 18px;text-align:center;line-height:1.6;border:1px dashed var(--line);border-radius:18px;color:var(--muted) }
+.mindmap-links { margin:12px 0;color:var(--text) }
+.mindmap-links summary { cursor:pointer;padding:8px 0 }
+.mindmap-link-row { display:block;max-width:100%;margin:7px 0;text-align:left;overflow-wrap:anywhere;white-space:normal }
+.mindmap-dialog { width:min(600px,calc(100vw - 24px));max-height:calc(100dvh - 28px);overflow:auto }
+.mindmap-dialog label { display:grid;gap:6px;margin:12px 0;color:var(--muted);font-size:13px }
+.mindmap-dialog :is(input:not([type=checkbox],[type=color]),textarea,select) { width:100%;min-width:0;padding:10px;border:1px solid var(--line);background:var(--panel-strong);color:var(--text) }
+.mindmap-dialog input[type=color] { width:72px;height:40px;padding:3px;background:var(--panel-strong);border:1px solid var(--line) }
+.mindmap-dialog .mindmap-color-toggle { display:flex;align-items:center }
+.mindmap-editor-actions { justify-content:flex-end;margin-top:16px }
+.planner-mindmap button:disabled { opacity:.5;cursor:default }
+#plannerMindmapStatus:empty,#plannerMindmapEditorError:empty { display:none }
+@media(max-width:600px) { .planner-mindmap { padding:10px }.mindmap-map-toolbar label { flex-basis:100% }.mindmap-node-toolbar { gap:6px;padding:8px }.mindmap-node-toolbar .btn { flex:1 1 43%;padding:9px 8px;font-size:12px }.mindmap-viewport { height:54dvh;min-height:340px }.mindmap-view-toolbar { gap:6px }.mindmap-view-toolbar .btn { padding:9px 10px } }
+@media print { .mindmap-map-toolbar,.mindmap-node-toolbar,.mindmap-view-toolbar,.mindmap-guide,#plannerMindmapSelection,.mindmap-links,#plannerMindmapStatus { display:none!important }.mindmap-viewport { break-inside:avoid;height:600px;background-image:none }.mindmap-node { box-shadow:none } }

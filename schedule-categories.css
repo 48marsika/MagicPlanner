@@ -1,0 +1,33 @@
+/* Magic Planner build: 36 */
+.schedule-category-filters { display:flex;flex-wrap:wrap;align-items:end;gap:12px;padding:12px 0;margin:0 0 8px; }
+.schedule-category-filters>label,.schedule-category-create>label,.schedule-category-row>label { display:grid;gap:6px;font-size:12px;font-weight:600; }
+.schedule-category-filters select { min-width:155px;min-height:42px; }
+.schedule-category-filters .btn { min-height:42px; }
+.schedule-category-filters>span { margin-left:auto;align-self:center; }
+.schedule-category-editor-field>.btn { text-align:left;padding-left:0;font-size:12px; }
+.schedule-category-dialog { width:min(820px,calc(100% - 24px)); }
+.schedule-category-create,.schedule-category-row { display:grid;grid-template-columns:2fr 1fr auto;gap:12px;align-items:end;padding:14px 0;border-bottom:1px solid var(--line); }
+.schedule-category-row { grid-template-columns:2fr 1fr auto auto auto; }
+.schedule-category-row>.small { align-self:center; }
+.schedule-category-dialog input,.schedule-category-dialog select { min-height:42px; }
+.schedule-category-tag { display:inline-block;max-width:100%;width:fit-content;padding:2px 6px;border:1px solid var(--category-ink,var(--accent));border-radius:8px;font-size:10px;line-height:1.2;color:var(--category-ink,var(--text));background:var(--category-bg,var(--panel-strong));overflow:hidden;text-overflow:ellipsis;white-space:nowrap;box-sizing:border-box;font-weight:600; }
+.schedule-category-tag[data-category-color=blue] { --category-ink:#235788;--category-bg:#e5f1ff; }
+.schedule-category-tag[data-category-color=green] { --category-ink:#28633f;--category-bg:#e7f6e8; }
+.schedule-category-tag[data-category-color=purple] { --category-ink:#63437b;--category-bg:#f0eafa; }
+.schedule-category-tag[data-category-color=orange] { --category-ink:#79521b;--category-bg:#fff2d6; }
+.schedule-category-tag[data-category-color=pink] { --category-ink:#8a3766;--category-bg:#fce7f1; }
+.schedule-category-tag[data-category-color=red] { --category-ink:#8d3535;--category-bg:#fbe7e7; }
+.schedule-category-tag[data-category-color=teal] { --category-ink:#215d55;--category-bg:#e2f5f2; }
+.schedule-category-tag[data-category-color=slate] { --category-ink:#334258;--category-bg:#e9edf3; }
+.planner-schedule-day-heading.is-today { background:color-mix(in srgb,var(--accent) 15%,var(--panel-strong));box-shadow:inset 0 4px var(--accent); }
+.planner-schedule-day-column.is-today { background:color-mix(in srgb,var(--accent) 9%,transparent); }
+.planner-schedule-day-strip [aria-current=date] { outline:2px solid var(--accent);outline-offset:1px; }
+@media(max-width:700px) {
+  .schedule-category-filters>label { flex:1;min-width:140px; }
+  .schedule-category-filters>span { margin-left:0;width:100%; }
+  .schedule-category-create,.schedule-category-row { grid-template-columns:1fr 1fr; }
+  .schedule-category-create>.btn { grid-column:1 / -1; }
+  .schedule-category-row>.small { grid-column:1 / -1; }
+  .schedule-category-filters select,.schedule-category-dialog input,.schedule-category-dialog select { font-size:16px;min-height:44px; }
+}
+@media print { .schedule-category-filters { display:none!important; } }

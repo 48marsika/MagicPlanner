@@ -1,0 +1,1313 @@
+<!-- GENERATED SYNTHETIC REVIEW: run make-review.py after the release build bump. -->
+
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#edf3f6">
+<title>Режим примеров · MagicPlanner</title>
+<style>
+:root{
+  --panel-alpha:.93;
+  --panel:#f7fbfc;
+  --panel-strong:#fbfdfe;
+  --text:#192834;
+  --muted:#4c6270;
+  --accent:#087c62;
+  --accent-dark:#08745c;
+  --line:#d3e1e7;
+  --nav:#edf4f6;
+  --navText:#192834;
+  --shadow:0 5px 20px color-mix(in srgb,var(--text) 9%,transparent);
+  --radius:24px;
+  --content-width:1180px;
+}
+*{box-sizing:border-box}
+html,body{margin:0;min-height:100%;font-family:Inter,system-ui,-apple-system,Segoe UI,Roboto,Arial,sans-serif;color:var(--text)}
+button,input,select,textarea{font:inherit}
+button{cursor:pointer}
+body{
+  background:var(--nav);
+  background-attachment:fixed;background-size:cover;background-position:center;
+  transition:background .3s ease;
+}
+body::before{content:"";position:fixed;inset:0;pointer-events:none;z-index:-3;background:transparent}
+
+body:not([data-month-art]){background:var(--theme-background,var(--theme-hero))}
+body::after{display:none}
+body[data-device="phone"]{--content-width:430px}
+body[data-device="tablet"]{--content-width:820px}
+body[data-device="laptop"]{--content-width:1180px}
+body[data-device="auto"]{--content-width:1180px}
+@media(max-width:900px){body[data-device="auto"]{--content-width:820px}}
+@media(max-width:520px){body[data-device="auto"]{--content-width:430px}}
+
+.app{width:min(calc(100% - 18px),var(--content-width));margin:0 auto;padding:14px 0 108px}
+.hero{padding:14px 10px 8px;text-align:center;color:var(--theme-hero-fg);text-shadow:none}
+body[data-theme="christmas"] .hero,body[data-theme="spring"] .hero,body[data-theme="summer"] .hero{color:var(--theme-hero-fg);text-shadow:none}
+.hero h1{font-family:inherit;font-weight:500;font-size:clamp(32px,6vw,58px);margin:4px 0}
+.hero p{margin:0;font-size:13px;letter-spacing:.08em}
+.card{background:var(--panel);backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px);border:1px solid var(--line);box-shadow:var(--shadow);border-radius:var(--radius);padding:16px;margin:12px 0}
+.section-title{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:12px}
+.section-title h2{font-family:inherit;font-size:clamp(28px,5vw,38px);font-weight:500;margin:0}
+.sub{color:var(--muted);font-size:13px}
+.btn{border:0;border-radius:14px;padding:10px 14px;background:var(--accent-dark);color:var(--on-accent);box-shadow:var(--shadow)}
+.btn.secondary{background:var(--theme-soft);color:var(--text)}
+.btn.ghost{background:transparent;border:1px solid var(--line);color:var(--text);box-shadow:none}
+.btn.danger{background:var(--text)}
+.btn.big{min-height:46px}
+.icon-btn{border:0;background:transparent;font-size:20px;color:var(--muted);padding:6px}
+.badge{display:inline-flex;align-items:center;padding:5px 9px;border-radius:999px;background:var(--theme-soft);color:var(--muted);font-size:12px}
+.text-input{width:100%;border:0;border-bottom:1px solid var(--line);background:transparent;padding:8px 4px;outline:none;color:var(--text)}
+.text-input:focus{border-bottom-color:var(--accent)}
+.check{width:25px;height:25px;accent-color:var(--accent)}
+.row-between{display:flex;align-items:center;justify-content:space-between;gap:10px}
+.scrollbox{overflow:auto;border-radius:16px;border:1px solid var(--line);background:var(--panel-strong)}
+.sticky-table{border-collapse:collapse;width:max-content;min-width:100%}
+.sticky-table th,.sticky-table td{border-bottom:1px solid var(--line);border-right:1px solid var(--line);padding:9px;text-align:center;background:var(--panel-strong)}
+.sticky-table th{font-size:12px;background:var(--theme-soft);position:sticky;top:0;z-index:3}
+.sticky-table th:first-child,.sticky-table td:first-child{position:sticky;left:0;z-index:2;text-align:left;background:var(--panel-strong);min-width:180px}
+.sticky-table th:first-child{z-index:4}
+.habit-name,.pay-name{border:0;background:transparent;width:160px;outline:none;color:var(--text)}
+.month-nav{display:flex;align-items:center;justify-content:center;gap:8px;flex-wrap:wrap;margin-bottom:10px}
+.month-nav strong{min-width:160px;text-align:center}
+.period-select{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.period-select select,.period-select input{border:1px solid var(--line);border-radius:12px;padding:10px;background:var(--panel-strong);color:var(--text)}
+.grid-week{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+.day-card{background:var(--panel-strong);border:1px solid var(--line);border-radius:18px;padding:13px}
+.day-head{display:flex;align-items:center;justify-content:space-between;margin-bottom:8px}
+.day-head h3{font-family:inherit;font-size:22px;margin:0}
+.task-row,.goal-row,.fund-row,.transaction-row{display:flex;align-items:center;gap:8px;padding:7px 0;border-bottom:1px solid var(--line)}
+.goal-row .goaltext{flex:1;min-width:0}
+.goal-row .goaltext.goal-done{opacity:.65;text-decoration:line-through}
+.goal-row .check{flex-shrink:0}
+.treasury-tabs{display:flex;gap:8px;overflow:auto;margin-bottom:12px;padding-bottom:2px}
+.treasury-tabs .btn{white-space:nowrap}
+.kpi-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}
+.kpi{background:var(--panel-strong);border:1px solid var(--line);border-radius:18px;padding:13px}
+.kpi .label{font-size:12px;color:var(--muted)}
+.kpi input{width:100%;font-size:clamp(22px,4vw,34px);font-weight:700;border:0;background:transparent;color:var(--text);outline:none}
+.kpi .smallnote{font-size:11px;color:var(--muted);margin-top:3px}
+.category-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:12px}
+.category-card{background:var(--panel-strong);border:1px solid var(--line);border-radius:18px;padding:13px}
+.cat-row{display:flex;align-items:center;gap:8px;padding:6px 0;border-bottom:1px solid var(--line)}
+.cat-row:last-child{border-bottom:0}
+.cat-row .amount{margin-left:auto;font-weight:700}
+.funds-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.fund-card{background:var(--panel-strong);border:1px solid var(--line);border-radius:18px;padding:13px}
+.fund-top{display:flex;gap:12px;align-items:flex-start}
+.fund-img{width:88px;height:88px;border-radius:16px;object-fit:cover;background:var(--theme-soft);border:1px solid var(--line);flex:0 0 auto}
+.fund-img.placeholder{display:flex;align-items:center;justify-content:center;font-size:30px}
+.fund-meta{min-width:0;flex:1}
+.fund-meta h4{margin:0 0 4px;font-family:inherit;font-size:19px}
+.fund-goal{font-size:12px;color:var(--muted);min-height:32px}
+.progress{height:10px;border-radius:99px;background:var(--theme-soft);overflow:hidden;margin:8px 0}
+.progress>span{display:block;height:100%;background:var(--accent);border-radius:99px}
+.fund-editor{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:10px}
+.fund-editor .full{grid-column:1/-1}
+.fund-editor input,.fund-editor textarea,.transaction-form input,.transaction-form select,.notes-box,.settings-grid input,.settings-grid select,.settings-grid textarea,.manual-save-bar input{
+  width:100%;border:1px solid var(--line);border-radius:12px;background:var(--panel-strong);padding:10px;color:var(--text)
+}
+.transaction-form{display:grid;grid-template-columns:1.05fr .85fr .85fr 1fr auto;gap:8px;margin-bottom:10px}
+.transaction-list{display:grid;gap:6px}
+.transaction-row{background:var(--panel-strong);padding:9px;border-radius:12px;border:1px solid var(--line)}
+.transaction-row .amount{margin-left:auto;font-weight:700}
+.amount.income{color:var(--accent)}.amount.expense{color:var(--accent)}
+.notes-box{min-height:92px;resize:vertical}
+.body-table{border-collapse:collapse;width:100%;min-width:560px}
+.body-table th,.body-table td{border:1px solid var(--line);padding:8px;text-align:center}
+.body-table th{background:var(--theme-soft)}
+.body-table td:first-child{font-weight:700;background:var(--panel-strong)}
+.body-table input{width:82px;border:1px solid transparent;background:var(--panel-strong);border-radius:8px;padding:7px;text-align:center;outline:none}
+.body-table input:focus{border-color:var(--accent);background:var(--panel-strong)}
+.settings-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+.setting{background:var(--panel-strong);border:1px solid var(--line);border-radius:18px;padding:14px}
+.setting h3{font-family:inherit;margin:0 0 8px}
+.setting label{display:block;font-size:12px;color:var(--muted);margin:9px 0 5px}
+.theme-chips{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+.theme-chip{border:1px solid var(--line);border-radius:14px;padding:10px;background:var(--panel-strong);color:var(--text)}
+.theme-chip.active{outline:2px solid var(--accent)}
+.device-preview{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}
+.device-btn{border:1px solid var(--line);background:var(--panel-strong);border-radius:12px;padding:10px 6px}
+.device-btn.active{background:var(--theme-soft);font-weight:700}
+.view{display:none}.view.active{display:block}
+
+/* Habit statistics follow the local calendar. */
+/* HABITS: только сегодняшний день и статистика */
+.habit-summary-list{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,260px),1fr));gap:12px;margin:10px 0 18px}
+.habit-summary-card{background:var(--panel-strong);border:1px solid var(--line);border-radius:16px;padding:15px;min-width:0}
+.habit-summary-name{font-weight:750;color:var(--text);font-size:17px;overflow-wrap:anywhere;margin-bottom:10px}
+.habit-metric{margin-top:11px}
+.habit-metric-row{display:flex;justify-content:space-between;align-items:baseline;gap:6px}
+.habit-metric-label{font-size:13px;color:var(--text);font-weight:600}
+.habit-metric-percent{font-size:20px;font-weight:750;color:var(--text);font-variant-numeric:tabular-nums}
+.habit-metric-track{height:9px;overflow:hidden;background:var(--theme-soft);border-radius:999px;margin:6px 0}
+.habit-metric-track>span{display:block;height:100%;background:var(--accent);border-radius:999px;transition:width .18s ease}
+.habit-metric-note{font-size:12px;color:var(--muted);font-variant-numeric:tabular-nums}
+.habit-today-heading{display:flex;justify-content:space-between;gap:10px;align-items:center;flex-wrap:wrap;margin:8px 0 12px}
+.habit-today-heading strong{font-family:inherit;font-size:19px;color:var(--text)}
+.habit-today-table{border-collapse:collapse;width:100%;table-layout:fixed}
+.habit-today-table th,.habit-today-table td{border:1px solid var(--line);padding:11px 9px;text-align:left}
+.habit-today-table th{background:var(--theme-soft);color:var(--text);font-size:13px}
+.habit-today-table th:nth-child(2),.habit-today-table td:nth-child(2){width:88px;text-align:center}
+.habit-today-table th:last-child,.habit-today-table td:last-child{width:48px;text-align:center}
+.habit-today-table td:first-child{background:var(--panel-strong)}
+.habit-today-table .habit-name{display:block;width:100%;font-size:15px;min-width:0}
+.habit-today-table input[type=checkbox]{width:29px;height:29px;accent-color:var(--accent);vertical-align:middle;cursor:pointer}
+.habit-hint{margin-top:10px;line-height:1.5}
+@media(max-width:430px){.habit-summary-list{grid-template-columns:1fr}.habit-today-table th,.habit-today-table td{padding:10px 6px}.habit-today-table th:nth-child(2),.habit-today-table td:nth-child(2){width:72px}}
+
+/* PAYMENT-MONTH-V3: в Казне виден один выбранный месяц, по умолчанию сегодняшний. */
+.payments-section-heading{margin-bottom:14px;flex-wrap:wrap}
+.payments-section-heading h3{font-size:22px}
+.payments-month-nav{display:flex;flex-wrap:wrap;align-items:center;gap:8px;padding:12px;margin-bottom:12px;border:1px solid var(--line);border-radius:16px;background:var(--panel-strong)}
+.payments-month-nav strong{font-family:inherit;font-size:19px;font-weight:700;color:var(--text);text-align:center;min-width:165px}
+.payments-month-nav button{min-height:40px}
+.payments-month-nav #paymentMonthToday{margin-left:auto}
+.payments-month-nav button:disabled{opacity:.55;cursor:default}
+.payments-month-wrap{border:1px solid var(--line);border-radius:16px;overflow:hidden;background:var(--panel-strong)}
+.payments-month-table{border-collapse:collapse;width:100%;table-layout:fixed}
+.payments-month-table th,.payments-month-table td{border-bottom:1px solid var(--line);padding:11px 10px;text-align:center;background:var(--panel-strong)}
+.payments-month-table th{background:var(--theme-soft);font-size:13px;color:var(--text)}
+.payments-month-table tr:last-child td{border-bottom:0}
+.payments-month-table th:first-child,.payments-month-table td:first-child{text-align:left;width:auto}
+.payments-month-table th:nth-child(2),.payments-month-table td:nth-child(2){width:115px}
+.payments-month-table th:last-child,.payments-month-table td:last-child{width:48px}
+.payments-month-table .pay-name{width:100%;min-width:0}
+.payments-month-table .check{width:28px;height:28px;vertical-align:middle;cursor:pointer}
+.payments-month-summary{padding:9px 4px 0;line-height:1.45}
+@media(max-width:430px){
+  .payments-month-nav{gap:5px;padding:9px 7px}
+  .payments-month-nav strong{min-width:105px;font-size:16px;flex:1}
+  .payments-month-nav button{padding:9px 10px}
+  .payments-month-nav #paymentMonthToday{margin-left:0}
+  .payments-month-table th,.payments-month-table td{padding:10px 6px}
+  .payments-month-table th:nth-child(2),.payments-month-table td:nth-child(2){width:82px}
+  .payments-month-table th:last-child,.payments-month-table td:last-child{width:42px}
+}
+
+.tabbar{
+  position:fixed;bottom:0;left:50%;transform:translateX(-50%);z-index:40;
+  width:min(100%,var(--content-width));display:grid;grid-template-columns:repeat(6,1fr);gap:3px;
+  background:var(--nav);padding:8px 6px calc(8px + env(safe-area-inset-bottom));
+  backdrop-filter:blur(18px);border-top:1px solid var(--line)
+}
+.navbtn{border:0;background:transparent;color:var(--navText);border-radius:13px;padding:8px 3px;font-size:11px;display:flex;flex-direction:column;gap:3px;align-items:center;opacity:.73}
+.navbtn span:first-child{font-size:20px}.navbtn.active{opacity:1;background:var(--theme-soft)}
+.toast{position:fixed;left:50%;bottom:90px;transform:translateX(-50%);z-index:60;background:var(--theme-hero);color:var(--theme-hero-fg);padding:10px 14px;border-radius:12px;opacity:0;transition:.2s;pointer-events:none}
+.toast.show{opacity:1}
+.small{font-size:12px;color:var(--muted)}
+.empty{font-size:13px;color:var(--muted);padding:10px;text-align:center}
+.manual-save-bar{display:flex;align-items:center;gap:10px;justify-content:flex-end;margin-top:10px;flex-wrap:wrap}
+
+@media(max-width:760px){
+  .grid-week,.kpi-grid,.category-grid,.funds-grid,.settings-grid{grid-template-columns:1fr}
+  .transaction-form{grid-template-columns:1fr 1fr}
+  .transaction-form .wide{grid-column:1/-1}
+  .fund-editor{grid-template-columns:1fr}
+  .fund-editor .full{grid-column:auto}
+  .section-title{align-items:flex-start}
+  .section-title h2{font-size:32px}
+  .card{padding:14px}
+  .habit-table th:first-child,.habit-table td:first-child{width:40%}
+}
+@media(max-width:430px){
+  .app{width:calc(100% - 12px)}
+  .navbtn{font-size:10px}.navbtn span:first-child{font-size:18px}
+  .theme-chips{grid-template-columns:repeat(2,1fr)}
+  .device-preview{grid-template-columns:repeat(2,1fr)}
+  .habit-table th,.habit-table td{padding:7px 4px}
+  .habit-table input[type=checkbox]{width:25px;height:25px}
+}
+
+/* CLOUD SYNC */
+.cloud-status{
+  position:fixed;right:12px;top:12px;z-index:80;
+  display:flex;align-items:center;gap:7px;
+  background:var(--theme-hero);color:var(--theme-hero-fg);
+  border:1px solid var(--line);
+  border-radius:999px;padding:8px 11px;font-size:12px;
+  box-shadow:var(--shadow);
+  backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);
+}
+.cloud-status[data-state="ok"]{background:var(--theme-hero)}
+.cloud-status[data-state="sync"]{background:var(--theme-hero)}
+.cloud-status[data-state="offline"]{background:var(--theme-hero)}
+.cloud-status[data-state="error"]{background:var(--theme-hero)}
+.auth-overlay{
+  position:fixed;inset:0;z-index:100;
+  background:var(--theme-hero);
+  display:flex;align-items:center;justify-content:center;
+  padding:20px;
+}
+.auth-overlay.hidden{display:none}
+.auth-card{
+  width:min(420px,100%);
+  background:var(--panel-strong);
+  border-radius:26px;padding:22px;
+  box-shadow:var(--shadow);
+  border:1px solid var(--line);
+}
+.auth-card h2{font-family:inherit;font-size:32px;margin:0 0 6px;font-weight:500}
+.auth-card p{color:var(--muted);margin:0 0 15px;font-size:13px;line-height:1.45}
+.auth-card label{display:block;font-size:12px;color:var(--muted);margin:10px 0 5px}
+.auth-card input{
+  width:100%;border:1px solid var(--line);
+  background:var(--panel-strong);border-radius:13px;padding:12px;
+  color:var(--text);font:inherit;
+}
+.auth-card button{
+  width:100%;border:0;border-radius:14px;padding:12px 14px;
+  background:var(--accent-dark);color:var(--on-accent);margin-top:13px;font:inherit;font-weight:700;
+}
+.auth-error{min-height:18px;color:var(--accent);font-size:12px;margin-top:8px}
+.cloud-account{
+  margin-top:12px;padding-top:12px;border-top:1px solid var(--line);
+  display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap
+}
+.cloud-account .email{font-size:12px;color:var(--muted);overflow-wrap:anywhere}
+.cloud-account button{
+  width:auto;margin:0;background:var(--theme-soft);color:var(--text);padding:8px 11px;font-weight:600
+}
+@media(max-width:520px){
+  .cloud-status{top:8px;right:8px;font-size:11px;padding:7px 9px}
+}
+
+
+/* Monthly artwork and palettes shared with the student journal. */
+body[data-month-art="january"]{--text:#f6ecda;--muted:#c4cedd;--panel:#172941;--panel-strong:#172941;--line:#5d718f;--accent:#f3cd82;--accent-dark:#f3cd82;--month-soft:#293e59;--month-hero:#0e203c;--month-hero-fg:#fff2d1;--nav:#0e203c;--navText:#fff2d1;background:radial-gradient(ellipse at 85% 5%,#294c77,transparent 60%),#0c182d;background-attachment:fixed;}
+body[data-month-art="february"]{--text:#f0e8df;--muted:#c4b8ac;--panel:#2c2928;--panel-strong:#2c2928;--line:#76645b;--accent:#e8b076;--accent-dark:#e8b076;--month-soft:#453832;--month-hero:#242425;--month-hero-fg:#f1e5d8;--nav:#242425;--navText:#f1e5d8;background:radial-gradient(ellipse at 80% 2%,#75443366,transparent 55%),#202122;background-attachment:fixed;}
+body[data-month-art="march"]{--text:#533e3b;--muted:#79615e;--panel:#fffaf4;--panel-strong:#fffaf4;--line:#d7bfb2;--accent:#a94b59;--accent-dark:#a94b59;--month-soft:#f6e5dc;--month-hero:#fff5e8;--month-hero-fg:#583c37;--nav:#fff5e8;--navText:#583c37;background:radial-gradient(ellipse at 10% 0%,#d7edf2,transparent 55%),#f5e9dd;background-attachment:fixed;}
+body[data-month-art="april"]{--text:#493a54;--muted:#73617c;--panel:#fff9ff;--panel-strong:#fff9ff;--line:#d0bad6;--accent:#79508d;--accent-dark:#79508d;--month-soft:#eee1f3;--month-hero:#f4e8f2;--month-hero-fg:#533a60;--nav:#f4e8f2;--navText:#533a60;background:radial-gradient(ellipse at 90% 0%,#ffd9bc,transparent 55%),#e7dbea;background-attachment:fixed;}
+body[data-month-art="may"]{--text:#264b63;--muted:#516d7d;--panel:#f7fcff;--panel-strong:#f7fcff;--line:#b3cfdf;--accent:#a13d75;--accent-dark:#a13d75;--month-soft:#e2f0f9;--month-hero:#eaf6fb;--month-hero-fg:#244b66;--nav:#eaf6fb;--navText:#244b66;background:radial-gradient(ellipse at 80% 0%,#f5dce9,transparent 55%),#d8eaf3;background-attachment:fixed;}
+body[data-month-art="june"]{--text:#3d4e3f;--muted:#617157;--panel:#fffcef;--panel-strong:#fffcef;--line:#b9c3a0;--accent:#7c5426;--accent-dark:#7c5426;--month-soft:#e8edcf;--month-hero:#eef1d9;--month-hero-fg:#3e5039;--nav:#eef1d9;--navText:#3e5039;background:radial-gradient(ellipse at 85% 0%,#ffe5b0,transparent 60%),#e6dfc9;background-attachment:fixed;}
+body[data-month-art="july"]{--text:#174c52;--muted:#45696e;--panel:#f2fffc;--panel-strong:#f2fffc;--line:#99c8c5;--accent:#166c78;--accent-dark:#166c78;--month-soft:#d7f0ee;--month-hero:#dcf4ee;--month-hero-fg:#1d5055;--nav:#dcf4ee;--navText:#1d5055;background:radial-gradient(ellipse at 20% 0%,#d8faf1,transparent 60%),#b5e2df;background-attachment:fixed;}
+body[data-month-art="august"]{--text:#4e455f;--muted:#706378;--panel:#fff8fc;--panel-strong:#fff8fc;--line:#d6b9ce;--accent:#98476f;--accent-dark:#98476f;--month-soft:#f4e3ee;--month-hero:#f8e8f0;--month-hero-fg:#573b58;--nav:#f8e8f0;--navText:#573b58;background:radial-gradient(ellipse at 15% 0%,#b9e9f0,transparent 60%),#eadbe7;background-attachment:fixed;}
+body[data-month-art="september"]{--text:#4c402d;--muted:#716044;--panel:#fff7e8;--panel-strong:#fff7e8;--line:#c9b48f;--accent:#936123;--accent-dark:#936123;--month-soft:#efdfc3;--month-hero:#f0e4ce;--month-hero-fg:#514029;--nav:#f0e4ce;--navText:#514029;background:radial-gradient(ellipse at 80% 0%,#edc98e,transparent 60%),#ddd2ba;background-attachment:fixed;}
+body[data-month-art="october"]{--text:#f8eafa;--muted:#d6c2df;--panel:#2b1539;--panel-strong:#2b1539;--line:#9067a2;--accent:#f4b37b;--accent-dark:#f4b37b;--month-soft:#452356;--month-hero:#241033;--month-hero-fg:#fff0dc;--nav:#241033;--navText:#fff0dc;background:radial-gradient(ellipse at 80% 0%,#73268c77,transparent 65%),#180925;background-attachment:fixed;}
+body[data-month-art="november"]{--text:#293e46;--muted:#536b74;--panel:#e9eff1;--panel-strong:#e9eff1;--line:#a1b2bb;--accent:#355e6c;--accent-dark:#355e6c;--month-soft:#d3dfe4;--month-hero:#dfe7ea;--month-hero-fg:#293e46;--nav:#dfe7ea;--navText:#293e46;background:radial-gradient(ellipse at 15% 0%,#f5f8f9,transparent 65%),#c1cdd2;background-attachment:fixed;}
+body[data-month-art="december"]{--text:#30282a;--muted:#685b5d;--panel:#fff8ed;--panel-strong:#fff8ed;--line:#cfbaa2;--accent:#a72b29;--accent-dark:#a72b29;--month-soft:#f0e3d1;--month-hero:#15213a;--month-hero-fg:#fff4dc;--nav:#15213a;--navText:#fff4dc;background:radial-gradient(ellipse at 15% 0%,#384662,transparent 60%),#15213a;background-attachment:fixed;}
+
+body[data-month-art]::after{display:none}
+body[data-month-art] .hero{display:grid;grid-template-columns:1fr 1.2fr;align-items:center;overflow:hidden;padding:0;margin:12px 0 20px;border:1px solid var(--line);border-bottom:4px solid var(--accent);border-radius:24px;background:var(--month-hero);color:var(--month-hero-fg);text-shadow:none;box-shadow:var(--shadow)}
+.month-hero-text{padding:28px 22px}
+body[data-month-art] .hero h1{color:var(--month-hero-fg);font-size:clamp(30px,4vw,48px)}
+body[data-month-art] .hero p{color:var(--month-hero-fg);line-height:1.6}
+.month-art-image{display:none}
+body[data-month-art] .month-art-image{display:block;width:100%;height:100%;min-height:220px;object-fit:cover;aspect-ratio:3/2}
+body[data-month-art] :is(.day-card,.kpi,.category-card,.fund-card,.setting,.habit-summary-card,.transaction-row,.payments-month-nav,.payments-month-wrap,.scrollbox){background:var(--panel);border-color:var(--line)}
+body[data-month-art] :is(.sticky-table td,.sticky-table td:first-child,.habit-today-table td:first-child,.payments-month-table td,.body-table td:first-child){background:var(--panel)}
+body[data-month-art] :is(.sticky-table th,.sticky-table th:first-child,.habit-today-table th,.payments-month-table th,.body-table th){background:var(--month-soft)}
+body[data-month-art] :is(.fund-editor input,.fund-editor textarea,.transaction-form input,.transaction-form select,.notes-box,.settings-grid input,.settings-grid select,.settings-grid textarea,.manual-save-bar input,.period-select input,.period-select select,.theme-chip,.device-btn,.body-table input){background:var(--panel);color:var(--text);border-color:var(--line)}
+body[data-month-art] :is(.btn.secondary,.badge,.device-btn.active){background:var(--month-soft);color:var(--text)}
+body[data-month-art] :is(.progress,.habit-metric-track){background:var(--month-soft)}
+body[data-month-art] .tabbar{background:var(--nav);border-color:var(--line)}
+body:not([data-month-art]) .month-hero-text{padding:0}
+@media(max-width:620px){body[data-month-art] .hero{grid-template-columns:1fr}body[data-month-art] .month-art-image{grid-row:1;height:auto;min-height:0;aspect-ratio:3/2}.month-hero-text{padding:22px 18px}}
+
+
+body[data-month-art="january"] .btn:not(.secondary):not(.ghost):not(.danger),body[data-month-art="february"] .btn:not(.secondary):not(.ghost):not(.danger),body[data-month-art="october"] .btn:not(.secondary):not(.ghost):not(.danger){color:var(--on-accent)}
+
+.monthly-goal-box{margin-bottom:16px}
+.monthly-goal-box h3{font-family:inherit;font-weight:500;font-size:24px;margin:0}
+.monthly-goal-box .row-between{flex-wrap:wrap}
+.monthly-goal-selects{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}
+.monthly-goal-selects select{width:100%;min-width:0;min-height:46px;border:1px solid var(--line);border-radius:12px;padding:10px;background:var(--panel-strong);color:var(--text)}
+.monthly-goal-selects select:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+@media(max-width:620px){.monthly-goal-selects{grid-template-columns:1fr}}
+
+
+.week-history{margin-top:22px;border-top:1px solid var(--line);padding-top:16px}
+.week-history summary{cursor:pointer;line-height:1.6}
+.week-history-entry{margin-top:12px;padding:12px;border:1px solid var(--line);border-radius:14px;background:var(--panel)}
+.week-history-entry h4{margin:14px 0 5px}
+.week-history-entry ul{margin:0;padding-left:22px;overflow-wrap:anywhere}
+.archived-done{opacity:.7;text-decoration:line-through}
+.week-dialog{width:min(700px,calc(100% - 24px));max-height:85dvh;overflow:auto;border:1px solid var(--line);border-radius:22px;padding:22px;background:var(--panel-strong);color:var(--text)}
+.week-dialog::backdrop{background:color-mix(in srgb,var(--text) 35%,transparent)}
+.week-dialog h3{margin:0}
+.week-transfer-actions{display:flex;gap:10px;justify-content:flex-end;flex-wrap:wrap;margin:16px 0}
+.week-transfer-row{display:grid;grid-template-columns:1fr 160px;gap:12px;align-items:center;padding:12px 0;border-bottom:1px solid var(--line)}
+.week-transfer-row label{display:flex;gap:10px;align-items:center;overflow-wrap:anywhere;min-width:0}
+.week-transfer-row input{width:22px;height:22px;accent-color:var(--accent);flex-shrink:0}
+.week-transfer-row select{min-width:0;width:100%;padding:9px;border:1px solid var(--line);border-radius:10px;background:var(--panel-strong);color:var(--text)}
+@media(max-width:480px){.week-transfer-row{grid-template-columns:1fr}.week-dialog{padding:16px}}
+
+.inbox-panel{margin-bottom:16px}
+.inbox-panel>summary{font-family:inherit;font-size:23px;cursor:pointer}
+.inbox-form{display:flex;gap:10px;margin:12px 0}
+.inbox-form input{min-width:0;flex:1}
+.inbox-row{display:flex;gap:12px;align-items:center;padding:12px 0;border-top:1px solid var(--line)}
+.task-content{flex:1;min-width:0;display:grid;gap:5px}
+.task-goal-select{width:100%;min-width:0;max-width:100%;font-size:12px;padding:6px;border:1px solid var(--line);border-radius:8px;background:var(--panel-strong);color:var(--text)}
+.inbox-actions{display:flex;gap:7px;align-items:center;flex-wrap:wrap}
+.inbox-actions select{min-width:0;padding:9px;border:1px solid var(--line);border-radius:10px;background:var(--panel-strong);color:var(--text)}
+.task-row>.check,.task-row>.del{flex-shrink:0}
+@media(max-width:620px){.inbox-row{flex-direction:column;align-items:stretch}.inbox-actions select{flex:1}.inbox-form .btn{padding:10px}}
+
+.undo-bar[hidden]{display:none}
+.undo-bar{position:fixed;z-index:100;bottom:100px;left:50%;transform:translateX(-50%);display:flex;align-items:center;gap:10px;flex-wrap:wrap;width:max-content;max-width:calc(100% - 24px);padding:12px 16px;border-radius:16px;border:1px solid var(--line);background:var(--panel-strong);color:var(--text);box-shadow:var(--shadow)}
+.recurring-panel{margin-bottom:16px}
+.recurring-panel>summary{font-family:inherit;font-size:23px;cursor:pointer}
+#recurringDays{display:flex;flex-wrap:wrap;gap:10px;border:1px solid var(--line);border-radius:12px;margin:12px 0}
+#recurringDays label{display:flex;align-items:center;gap:5px;font-size:13px;padding:5px}
+#recurringDays input{accent-color:var(--accent)}
+.recurring-row{display:flex;justify-content:space-between;align-items:center;border-top:1px solid var(--line);padding:12px 0;gap:12px;overflow-wrap:anywhere}
+#recurringList{margin-top:14px}
+
+.tabbar{grid-template-columns:repeat(4,minmax(0,1fr))}
+.mandatory-add{display:flex;align-items:center;gap:12px;flex-wrap:wrap;margin:16px 0}
+.mandatory-add>.text-input{flex:1;min-width:170px}
+.mandatory-add label{display:flex;align-items:center;gap:8px;font-size:13px}
+.mandatory-add input[type=number],.mandatory-quota input{width:65px;padding:8px;border:1px solid var(--line);border-radius:9px;background:var(--panel-strong);color:var(--text)}
+.mandatory-scroll{max-height:65vh;isolation:isolate}
+.mandatory-table{border-collapse:separate;border-spacing:0;width:100%;color:var(--text)}
+.mandatory-table th,.mandatory-table td{min-width:45px;text-align:center;padding:10px 7px;border-right:1px solid var(--line);border-bottom:1px solid var(--line);background:var(--panel-strong)}
+.mandatory-table th{position:sticky;top:0;z-index:2;background:var(--month-soft,var(--panel-strong));font-size:13px}
+.mandatory-table th:first-child,.mandatory-table td:first-child{position:sticky;left:0;z-index:3;min-width:190px;width:230px;text-align:left}
+.mandatory-table th:first-child{z-index:4}
+.mandatory-table td:first-child>.text-input{width:100%}
+.mandatory-quota{display:flex;align-items:center;gap:6px;font-size:12px;color:var(--muted);margin-top:5px}
+.mandatory-table input[type=checkbox]{width:26px;height:26px;accent-color:var(--accent);cursor:pointer}
+.mandatory-table .mandatory-inactive{color:var(--muted);opacity:.65}
+.mandatory-table .mandatory-complete td{background:var(--month-soft,var(--panel-strong));color:var(--text);font-weight:700}
+.mandatory-table .mandatory-complete .text-input{color:var(--text)}
+.mandatory-table .mandatory-total{font-weight:700;white-space:nowrap}
+@media(max-width:520px){.navbtn{font-size:9px;padding:8px 1px}.mandatory-table th:first-child,.mandatory-table td:first-child{min-width:150px;width:150px}.mandatory-table th,.mandatory-table td{padding:9px 5px}.mandatory-add>.text-input{flex-basis:100%}}
+
+.monthly-goal-add{display:flex;align-items:center;gap:10px;margin-top:12px}
+.monthly-goal-add input{min-width:0;flex:1}
+.monthly-goal-add button{flex-shrink:0}
+@media(max-width:520px){.monthly-goal-add{flex-wrap:wrap}.monthly-goal-add input{flex-basis:100%}}
+
+.budget-card{--budget-plan:var(--line);--budget-actual:var(--accent);--budget-over:var(--text)}
+.budget-kpis{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin:18px 0}
+.budget-kpi{padding:16px;border:1px solid var(--line);border-radius:16px;background:var(--panel-strong)}
+.budget-kpi span{display:block;font-size:13px;color:var(--muted)}
+.budget-kpi strong{display:block;font-family:inherit;font-size:clamp(23px,3vw,33px);margin-top:5px}
+.budget-over-text{color:var(--text)!important;font-weight:750;text-decoration:underline;text-decoration-style:dotted;text-underline-offset:4px}
+.budget-table{border-collapse:collapse;width:100%;min-width:550px}
+.budget-table th,.budget-table td{text-align:right;padding:12px;border-bottom:1px solid var(--line);white-space:nowrap}
+.budget-table th:first-child{text-align:left}
+.budget-table input{width:115px;padding:9px;border:1px solid var(--line);border-radius:9px;background:var(--panel-strong);color:var(--text);text-align:right}
+.budget-chart-panel{padding-top:16px;margin-top:16px;border-top:1px solid var(--line)}
+.budget-chart-panel h3,.budget-entry h3{font-family:inherit;font-weight:500;font-size:24px}
+.budget-legend{display:flex;flex-wrap:wrap;gap:16px;font-size:12px;margin:10px 0}
+.budget-plan-key{color:var(--budget-plan)}.budget-actual-key{color:var(--budget-actual)}.budget-over-key{color:var(--budget-over)}
+.budget-chart-scroll{overflow-x:auto}
+.budget-chart-scroll svg{display:block;width:100%;min-width:620px;height:auto}
+.budget-expense-form{display:grid;grid-template-columns:1fr 1fr 1fr;gap:12px;align-items:end}
+.budget-expense-form label{display:grid;gap:6px;font-size:12px;color:var(--muted);min-width:0}
+.budget-expense-form input,.budget-expense-form select,#budgetMonth{width:100%;min-width:0;padding:11px;border:1px solid var(--line);border-radius:11px;background:var(--panel-strong);color:var(--text)}
+#budgetMonth{width:auto}
+.budget-journal{margin-top:20px}
+.budget-journal summary{cursor:pointer;margin-bottom:12px}
+.budget-expense-row{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:12px 0;border-bottom:1px solid var(--line);overflow-wrap:anywhere}
+@media(max-width:620px){.budget-kpis{grid-template-columns:1fr}.budget-expense-form{grid-template-columns:1fr 1fr}.budget-expense-form .btn{grid-column:1/-1}}
+@media(max-width:390px){.budget-expense-form{grid-template-columns:1fr}}
+
+.budget-summary{margin-top:28px;border-top:2px solid var(--line);padding-top:20px}
+.budget-summary h3{font-family:inherit;font-weight:500;font-size:25px}
+.budget-summary select{padding:9px;border:1px solid var(--line);border-radius:10px;background:var(--panel-strong);color:var(--text)}
+.budget-summary-table tfoot{font-weight:700}
+.budget-summary-table th:first-child{position:sticky;left:0;z-index:1;background:var(--panel-strong)}
+.budget-summary-table{min-width:750px}
+.budget-summary .budget-chart-scroll svg{min-width:720px}
+
+.salary-total{padding:20px;margin:16px 0;border:1px solid var(--line);border-radius:18px;background:var(--panel-strong)}
+.salary-total>span{font-size:13px;color:var(--muted)}.salary-total>strong{display:block;font-family:inherit;font-size:38px;margin:6px 0}
+.salary-table{width:100%;border-collapse:collapse;min-width:400px}
+.salary-table th,.salary-table td{padding:11px;border-bottom:1px solid var(--line);text-align:left}
+.salary-table th:nth-child(2),.salary-table td:nth-child(2){text-align:right}
+.salary-table td:last-child,.salary-table th:last-child{width:65px;text-align:center}
+.salary-table input{width:100%;min-width:0;border:1px solid var(--line);border-radius:10px;padding:10px;background:var(--panel-strong);color:var(--text)}
+.salary-table td:nth-child(2){width:160px}.salary-table td:nth-child(2) input{text-align:right}
+.salary-table input[aria-invalid=true]{border-color:var(--accent);border-style:dashed}
+.salary-add{display:flex;gap:10px;margin-top:16px}.salary-add input{min-width:0;flex:1}
+.salary-chart-panel{border-top:1px solid var(--line);padding-top:15px;margin-top:22px}
+.salary-chart-panel h3{font-family:inherit;font-size:25px;font-weight:500}
+.salary-chart-scroll{overflow-x:auto;margin-top:15px}.salary-chart-scroll svg{display:block;width:100%;min-width:620px;height:auto}
+#salaryMonthPicker{width:auto;padding:10px;border:1px solid var(--line);border-radius:10px;background:var(--panel-strong);color:var(--text)}
+@media(max-width:480px){.salary-add{flex-wrap:wrap}.salary-add input{flex-basis:100%}.salary-table{min-width:320px}.salary-table th,.salary-table td{padding:8px 5px}.salary-table td:nth-child(2){width:115px}.salary-table td:last-child,.salary-table th:last-child{width:40px}}
+
+.planner-toolbar{display:flex;justify-content:flex-end;margin-top:5px}
+.planner-toolbar .btn{background:var(--panel-strong);font-size:22px;min-width:46px;min-height:46px}
+#overviewPicker{width:auto;padding:10px;border:1px solid var(--line);border-radius:10px;background:var(--panel-strong);color:var(--text)}
+#overviewKpis{grid-template-columns:repeat(4,minmax(0,1fr))}
+#treasury-expenses,#treasury-overview{padding-top:12px}
+@media(max-width:760px){#overviewKpis{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:400px){#overviewKpis{grid-template-columns:1fr}}
+
+.week-extra-section{scroll-margin-top:20px}
+.tabbar .navbtn{font-size:11px;padding:8px 3px}
+
+.budget-dynamics>summary{cursor:pointer;font-family:inherit;font-weight:500;font-size:25px;padding:8px 0}
+.budget-dynamics>summary:focus-visible{outline:2px solid var(--accent);outline-offset:4px;border-radius:6px}
+
+/* Rounded surfaces and theme-derived semantic colours. */
+body:not([data-month-art])[data-theme="autumn"]{--text:#4c402d;--muted:#716044;--panel:#fff7e8;--panel-strong:#fff7e8;--line:#c9b48f;--accent:#936123;--accent-dark:#936123;--month-soft:#efdfc3;--month-hero:#f0e4ce;--month-hero-fg:#514029;--nav:#f0e4ce;--navText:#514029;}
+body:not([data-month-art])[data-theme="halloween"]{--text:#f8eafa;--muted:#d6c2df;--panel:#2b1539;--panel-strong:#2b1539;--line:#9067a2;--accent:#f4b37b;--accent-dark:#f4b37b;--month-soft:#452356;--month-hero:#241033;--month-hero-fg:#fff0dc;--nav:#241033;--navText:#fff0dc;}
+body:not([data-month-art])[data-theme="christmas"]{--text:#30282a;--muted:#685b5d;--panel:#fff8ed;--panel-strong:#fff8ed;--line:#cfbaa2;--accent:#a72b29;--accent-dark:#a72b29;--month-soft:#f0e3d1;--month-hero:#15213a;--month-hero-fg:#fff4dc;--nav:#15213a;--navText:#fff4dc;}
+body:not([data-month-art])[data-theme="spring"]{--text:#493a54;--muted:#73617c;--panel:#fff9ff;--panel-strong:#fff9ff;--line:#d0bad6;--accent:#79508d;--accent-dark:#79508d;--month-soft:#eee1f3;--month-hero:#f4e8f2;--month-hero-fg:#533a60;--nav:#f4e8f2;--navText:#533a60;}
+body:not([data-month-art])[data-theme="summer"]{--text:#174c52;--muted:#45696e;--panel:#f2fffc;--panel-strong:#f2fffc;--line:#99c8c5;--accent:#166c78;--accent-dark:#166c78;--month-soft:#d7f0ee;--month-hero:#dcf4ee;--month-hero-fg:#1d5055;--nav:#dcf4ee;--navText:#1d5055;}
+body:not([data-month-art])[data-theme="dark"]{--text:#f6ecda;--muted:#c4cedd;--panel:#172941;--panel-strong:#172941;--line:#5d718f;--accent:#f3cd82;--accent-dark:#f3cd82;--month-soft:#293e59;--month-hero:#0e203c;--month-hero-fg:#fff2d1;--nav:#0e203c;--navText:#fff2d1;}
+
+body{--on-accent:var(--panel-strong);--theme-soft:var(--month-soft,var(--panel-strong));--theme-hero:var(--month-hero,var(--nav));--theme-hero-fg:var(--month-hero-fg,var(--navText))}
+body[data-month-art="january"],body[data-month-art="february"],body[data-month-art="october"],body:not([data-month-art])[data-theme="dark"],body:not([data-month-art])[data-theme="halloween"]{--on-accent:var(--month-hero)}
+body .btn:not(.secondary):not(.ghost),body .auth-card button{color:var(--on-accent);background:var(--accent-dark)}
+body .btn.danger{background:var(--text);color:var(--panel-strong)}
+body :is(.card,.day-card,.setting,.kpi,.fund-card,.category-card,.habit-summary-card,.budget-kpi,.salary-total,.monthly-goal-box,.week-history-entry,.transaction-row){border-radius:22px;background:var(--panel);border-color:var(--line)}
+body :is(button,input:not([type=checkbox]):not([type=range]),select,textarea){border-radius:14px}
+body :is(.scrollbox,.payments-month-wrap){border-radius:20px;border-color:var(--line)}
+body :is(.budget-table,.salary-table,.body-table,.habit-today-table,.payments-month-table,.mandatory-table,.sticky-table){border-collapse:separate;border-spacing:0;border-radius:18px}
+body table tr:first-child>th:first-child{border-top-left-radius:18px}
+body table tr:first-child>th:last-child{border-top-right-radius:18px}
+body table tbody tr:last-child>td:first-child,body table tbody tr:last-child>th:first-child{border-bottom-left-radius:18px}
+body table tbody tr:last-child>td:last-child{border-bottom-right-radius:18px}
+body :is(.budget-chart-panel,.salary-chart-panel){border:1px solid var(--line);border-radius:22px;padding:18px;background:var(--panel-strong)}
+body :is(.budget-chart-scroll,.salary-chart-scroll){border-radius:16px}
+body svg{border-radius:16px}
+body .tabbar{border-radius:24px 24px 0 0;background:var(--nav);border-color:var(--line)}
+body .navbtn.active{background:var(--theme-soft);color:var(--text)}
+body :is(.btn.secondary,.theme-chip,.device-btn,.badge){background:var(--theme-soft);color:var(--text);border-color:var(--line)}
+body :is(.auth-card,.week-dialog,.undo-bar){border-radius:26px;background:var(--panel-strong);color:var(--text);border-color:var(--line)}
+body .auth-overlay{background:var(--theme-hero)}
+body :is(.auth-card p,.auth-card label,.cloud-account .email){color:var(--muted)}
+body .auth-card input{background:var(--panel);color:var(--text);border-color:var(--line)}
+body :is(.auth-error,.amount.expense,.amount.income){color:var(--accent);font-weight:700}
+body .cloud-account{border-color:var(--line)}
+body .cloud-account button{background:var(--theme-soft);color:var(--text)}
+body .cloud-status,body .cloud-status[data-state]{background:var(--theme-hero);color:var(--theme-hero-fg);border-color:var(--line)}
+body .cloud-status[data-state="error"]{border:2px dashed var(--accent);font-weight:700}
+body .cloud-status[data-state="sync"]{border:2px solid var(--accent)}
+body .toast{background:var(--theme-hero);color:var(--theme-hero-fg)}
+body :is(.progress,.habit-metric-track){background:var(--theme-soft)}
+body :is(.progress>span,.habit-metric-track>span){background:var(--accent)}
+body .fund-img,body .fund-img.placeholder{background:var(--theme-soft);border-color:var(--line)}
+body .body-table input:focus{background:var(--panel-strong);border-color:var(--accent)}
+body :is(input[type=checkbox],input[type=range]){accent-color:var(--accent)}
+@media(max-width:520px){body :is(.budget-chart-panel,.salary-chart-panel){padding:12px;border-radius:18px}}
+
+
+.salary-payment-helper{margin-top:18px;padding-top:14px;border-top:1px solid var(--line)}
+.salary-payment-helper>summary{font-family:inherit;font-size:23px;cursor:pointer;padding:7px 0;border-radius:14px}
+.helper-month-nav{margin-top:12px}.helper-month-nav strong{min-width:120px}
+.helper-payment-columns{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}
+.helper-payment-column{padding:14px;border:1px solid var(--line);border-radius:22px;background:var(--panel-strong);min-width:0}
+.helper-payment-column h4{font-family:inherit;font-size:22px;font-weight:500;margin:0 0 5px}
+.helper-payment-row{display:flex;align-items:center;gap:7px;flex-wrap:wrap;padding:12px 0;border-top:1px solid var(--line)}
+.helper-payment-row>label:first-child{display:flex;align-items:center;gap:8px;flex:1;min-width:0;overflow-wrap:anywhere}
+.helper-payment-row input[type=checkbox]{width:24px;height:24px;accent-color:var(--accent);flex-shrink:0}
+.helper-payment-amount{font-size:14px;white-space:nowrap}
+.helper-payment-date{display:flex;align-items:center;gap:8px;flex-basis:100%;font-size:12px;color:var(--muted)}
+.helper-payment-date input{width:100%;min-width:0;padding:7px;border:1px solid var(--line);border-radius:12px;background:var(--panel);color:var(--text)}
+.helper-payment-date input:disabled{opacity:.45}
+.helper-payment-done>label:first-child span{font-weight:700}
+@media(max-width:520px){.helper-payment-columns{gap:8px}.helper-payment-column{padding:10px}.helper-payment-row>label:first-child{flex-basis:100%}.helper-payment-date{flex-wrap:wrap}.helper-payment-column h4{font-size:19px}.helper-payment-column .small{font-size:11px}}
+
+.plants-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:18px}
+.plant-card{overflow:hidden;border:1px solid var(--line);border-radius:24px;background:var(--panel-strong);min-width:0}
+.plant-image{display:block;width:100%;height:auto;aspect-ratio:1;object-fit:contain;border-radius:22px}
+.plant-image-empty{display:grid;place-items:center;font-size:80px;background:var(--month-soft,var(--panel))}
+.plant-content{padding:18px}.plant-content h3{font-family:inherit;font-size:27px;font-weight:500;margin:0}
+.plant-content p,.plant-content dd{line-height:1.55;overflow-wrap:anywhere}
+.plant-content dt{color:var(--muted);font-size:12px;font-weight:700;margin-top:12px}
+.plant-content dd{margin:3px 0 0;font-size:14px}
+.plant-content details{margin-top:16px;font-size:12px}.plant-content summary{cursor:pointer}
+.plant-content a{display:block;margin-top:7px;color:var(--accent)}
+.plant-actions{display:flex;gap:8px;flex-wrap:wrap;margin-top:18px}
+.plant-plus{font-size:28px;min-width:48px;min-height:48px;padding:4px 12px}
+.plant-form-grid{display:grid;gap:12px;margin-top:16px}.plant-form-grid label{display:grid;gap:5px;font-size:13px;color:var(--muted)}
+.plant-form-grid input,.plant-form-grid textarea{width:100%;border:1px solid var(--line);padding:11px;background:var(--panel);color:var(--text);border-radius:14px}
+@media(max-width:620px){.plants-grid{grid-template-columns:1fr}.plant-image{max-height:330px}.plant-content{padding:15px}}
+
+.savings52-form{display:flex;align-items:end;gap:12px;flex-wrap:wrap;margin:18px 0}
+.savings52-form label{display:grid;gap:7px;font-size:13px;color:var(--muted);flex:1;min-width:180px}
+.savings52-form input{padding:12px;border:1px solid var(--line);background:var(--panel-strong);color:var(--text);width:100%;border-radius:14px}
+.savings52-progress{margin:18px 0;height:14px}
+.savings52-draw{display:flex;gap:16px;align-items:center;flex-wrap:wrap;padding:14px 0}
+#savings52Picked{font-weight:600;flex:1;min-width:190px}
+.savings52-grid{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:12px;margin-top:18px}
+.savings52-cell{display:grid;gap:9px;justify-items:center;align-content:center;min-height:112px;min-width:0;padding:12px 6px;border:1px solid var(--line);border-radius:22px;background:var(--panel-strong);color:var(--text);box-shadow:0 4px 10px var(--line)}
+.savings52-cell strong{font-size:clamp(13px,1.6vw,20px);overflow-wrap:anywhere}
+.savings52-number{font-size:12px;color:var(--muted)}
+.savings52-cell.savings52-selected{outline:3px solid var(--accent);outline-offset:2px;background:var(--month-soft,var(--panel))}
+.savings52-cell.savings52-done{background:var(--month-soft,var(--panel));box-shadow:none;opacity:.7;cursor:default}
+.savings52-done strong,.savings52-done .savings52-number{text-decoration:line-through;text-decoration-thickness:2px}
+.savings52-cell:focus-visible{outline:3px solid var(--accent);outline-offset:3px}
+.savings52-footer{display:flex;align-items:center;gap:12px;flex-wrap:wrap;margin-top:18px}
+.savings52-card button:disabled{cursor:default}
+.savings52-draw button:disabled{opacity:.65}
+@media(max-width:850px){.savings52-grid{grid-template-columns:repeat(4,minmax(0,1fr))}}
+@media(max-width:520px){.savings52-grid{grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}.savings52-cell{min-height:105px;padding:10px 5px;border-radius:18px}.tabbar .navbtn{font-size:10px}}
+
+/* The savings challenge uses only live planner tokens, so every month recolours it. */
+.savings52-card{padding:clamp(16px,3vw,30px);--s52-soft:var(--month-soft,var(--panel-strong));--s52-ink:var(--text)}
+.savings52-hero{display:flex;align-items:center;justify-content:space-between;gap:20px;padding:clamp(20px,4vw,36px);border:1px solid var(--line);border-radius:28px;overflow:hidden;position:relative;background:linear-gradient(135deg,var(--panel-strong),var(--s52-soft));isolation:isolate}
+.savings52-hero::after{content:"";position:absolute;width:260px;height:260px;border:1px solid var(--line);border-radius:50%;right:-70px;top:-95px;z-index:-1;box-shadow:0 0 0 24px color-mix(in srgb,var(--accent) 5%,transparent),0 0 0 55px color-mix(in srgb,var(--accent) 3%,transparent)}
+.savings52-eyebrow{font-size:11px;letter-spacing:.09em;text-transform:uppercase;color:var(--muted);font-weight:700}
+.savings52-hero h2{font-family:inherit;font-size:clamp(34px,5vw,54px);font-weight:400;margin:12px 0 8px;color:var(--text)}
+.savings52-hero h2 span{color:var(--accent)}
+.savings52-hero p{margin:0;color:var(--muted);line-height:1.6}
+.savings52-hero-tags{display:flex;gap:7px;flex-wrap:wrap;margin-top:18px}
+.savings52-hero-tags span{font-size:11px;padding:6px 10px;border:1px solid var(--line);border-radius:999px;background:var(--panel);color:var(--muted)}
+.savings52-emblem{width:130px;height:130px;flex-shrink:0;display:grid;place-items:center;padding:16px;color:var(--accent);border-radius:36px;border:1px solid var(--line);background:var(--panel-strong);box-shadow:0 12px 26px color-mix(in srgb,var(--accent) 12%,transparent),inset 0 1px 0 var(--panel)}
+.savings52-emblem svg{width:100%;height:100%}
+.savings52-form{padding:18px;border-radius:22px;border:1px solid var(--line);background:var(--s52-soft)}
+.savings52-card .budget-kpi{border-radius:22px;box-shadow:0 5px 18px color-mix(in srgb,var(--accent) 6%,transparent)}
+.savings52-card .budget-kpi:nth-child(2){border-color:var(--accent);background:linear-gradient(145deg,var(--panel-strong),var(--s52-soft))}
+.savings52-card .budget-kpi strong{font-variant-numeric:tabular-nums}
+.savings52-progress{height:16px;padding:3px;border:1px solid var(--line);background:var(--s52-soft)}
+.savings52-progress>span{border-radius:999px;background:linear-gradient(90deg,color-mix(in srgb,var(--accent) 65%,var(--panel-strong)),var(--accent));transition:width .35s ease}
+.savings52-draw{padding:18px;border-radius:22px;background:var(--s52-soft);border:1px solid var(--line)}
+.savings52-draw .btn{border-radius:18px;box-shadow:0 4px 0 color-mix(in srgb,var(--accent) 60%,var(--text)),0 8px 18px color-mix(in srgb,var(--accent) 15%,transparent);transition:transform .15s ease,box-shadow .15s ease}
+.savings52-draw .btn:not(:disabled):active{transform:translateY(3px);box-shadow:0 1px 0 var(--accent)}
+.savings52-cell{position:relative;min-height:128px;align-content:center;border-radius:24px;background:linear-gradient(155deg,var(--panel-strong) 25%,var(--s52-soft));border:1px solid var(--line);box-shadow:0 5px 0 var(--line),0 9px 15px color-mix(in srgb,var(--accent) 7%,transparent),inset 0 1px 0 var(--panel);transition:transform .16s ease,box-shadow .16s ease}
+.savings52-number{display:inline-block;padding:4px 8px;border-radius:999px;font-size:11px;line-height:1;background:var(--panel);border:1px solid var(--line);color:var(--muted)}
+.savings52-cell>strong{font-family:inherit;font-weight:500;font-size:clamp(17px,2vw,23px);font-variant-numeric:tabular-nums}
+.savings52-cell .small{font-size:10px;min-height:14px}
+.savings52-cell.savings52-selected{outline:3px solid var(--accent);outline-offset:3px;box-shadow:0 5px 0 var(--accent),0 12px 24px color-mix(in srgb,var(--accent) 18%,transparent);background:var(--s52-soft)}
+.savings52-cell.savings52-done{opacity:.62;box-shadow:inset 0 2px 5px color-mix(in srgb,var(--text) 7%,transparent);border-style:dashed;background:var(--s52-soft)}
+.savings52-done .small{color:var(--text)}
+@media(hover:hover){.savings52-cell:not(:disabled):hover{transform:translateY(-3px);border-color:var(--accent)}}
+@media(max-width:520px){.savings52-hero{gap:8px;padding:20px 16px}.savings52-emblem{width:78px;height:90px;padding:9px;border-radius:25px}.savings52-hero-tags span{font-size:10px;padding:5px 7px}.savings52-card .budget-kpis{grid-template-columns:1fr}.savings52-cell{min-height:115px;border-radius:19px}.savings52-cell>strong{font-size:17px}.savings52-draw{padding:14px}.savings52-form{padding:14px}}
+@media(prefers-reduced-motion:reduce){.savings52-cell,.savings52-progress>span,.savings52-draw .btn{transition:none}}
+
+[hidden]{display:none!important}
+.savings-pot-toolbar{margin:18px 0;flex-wrap:wrap}
+.savings-pot-toolbar label{display:flex;align-items:center;gap:10px;flex:1;min-width:200px}
+#savingsPotPicker{min-width:0;flex:1;padding:12px;border:1px solid var(--line);border-radius:14px;background:var(--panel-strong);color:var(--text)}
+.savings52-form label{min-width:130px}
+.ofz-scroll{max-height:65vh;isolation:isolate}
+.ofz-table{min-width:1900px}
+.ofz-table thead th{position:sticky;top:0;background:var(--panel-strong);z-index:2}
+.ofz-table tr>th:first-child{position:sticky;left:0;background:var(--panel-strong);z-index:3;min-width:150px;max-width:230px;white-space:normal}
+.ofz-table thead th:first-child{z-index:4}
+.ofz-month-cell{display:grid;gap:8px;justify-items:center;font-size:12px}
+.ofz-month-cell input{width:23px;height:23px;accent-color:var(--accent)}
+#ofzPaymentMonths{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;border:1px solid var(--line);border-radius:16px}
+#ofzPaymentMonths label{display:flex;gap:6px;align-items:center}
+.ofz-goal{margin:18px 0}
+.ofz-goal input{width:110px;padding:10px;border:1px solid var(--line);border-radius:12px;background:var(--panel-strong);color:var(--text)}
+#savingsOfzPanel h2{font-family:inherit;font-size:34px;font-weight:500}
+#savingsOfzPanel details>summary{cursor:pointer}
+#ofzKpis{grid-template-columns:repeat(4,minmax(0,1fr))}
+@media(max-width:620px){#ofzKpis{grid-template-columns:1fr 1fr}#ofzPaymentMonths{grid-template-columns:1fr 1fr}}
+
+.ofz-goal-form{display:flex;gap:12px;align-items:center;flex-wrap:wrap}
+#savings52HistoryList p{display:flex;gap:12px;align-items:center;flex-wrap:wrap}
+.savings52-footer .btn{min-height:42px}
+
+.planner-fold>summary{font-family:inherit;font-size:clamp(22px,3vw,29px);font-weight:500;cursor:pointer;padding:10px 0;color:var(--text);line-height:1.4}
+.planner-fold>summary .badge{font-family:inherit;font-size:12px;margin-left:10px}
+.planner-fold-body{padding-top:14px}
+#mandatory>.planner-fold-body>.card,#habits>.planner-fold-body>.card{padding:0;margin:0;border:0;background:transparent;box-shadow:none}
+.salary-inline-share{margin-top:8px}
+.salary-share-track{height:9px;background:var(--month-soft,var(--panel));border-radius:999px;overflow:hidden}
+.salary-share-track>span{display:block;height:100%;background:var(--accent);border-radius:999px;transition:width .2s ease}
+.salary-inline-share>.small{display:block;font-size:11px;margin-top:5px}
+.salary-table td:first-child{min-width:180px}
+.finance-year-block{margin:18px 0;padding:16px;border:1px solid var(--line);border-radius:24px;background:var(--panel-strong)}
+.finance-year-picker{display:flex;align-items:center;gap:10px;margin-bottom:14px}
+.finance-year-picker select{padding:9px;border:1px solid var(--line);border-radius:12px;background:var(--panel);color:var(--text)}
+.finance-month,.finance-annual{border:1px solid var(--line);border-radius:20px;padding:14px;margin-top:12px;background:var(--panel)}
+.finance-month>summary{font-size:22px}.finance-month>summary>.small{display:block;font-family:inherit;font-size:12px;margin-top:6px}
+.finance-annual{border-color:var(--accent)}
+.finance-pair{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:18px}
+.finance-column{min-width:0}
+.finance-column h4{font-family:inherit;font-weight:500;font-size:23px;margin:6px 0 12px}
+.finance-table{width:100%;border-collapse:separate;border-spacing:0;font-size:13px}
+.finance-table th,.finance-table td{padding:10px;border-bottom:1px solid var(--line);text-align:left;overflow-wrap:anywhere}
+.finance-table td:last-child{text-align:right;white-space:nowrap}
+.finance-table tfoot{font-weight:700}
+.finance-pie{display:grid;grid-template-columns:minmax(100px,170px) minmax(0,1fr);gap:12px;align-items:center;padding-top:16px}
+.finance-pie svg{width:100%;height:auto}
+.finance-pie ul{list-style:none;margin:0;padding:0;display:grid;gap:7px;font-size:11px}
+.finance-pie li{display:grid;grid-template-columns:10px minmax(0,1fr) auto;gap:6px;align-items:start}
+.finance-swatch{width:10px;height:10px;display:inline-block;border-radius:3px;margin-top:2px}
+.finance-pie-empty{border:1px dashed var(--line);border-radius:18px;padding:20px;color:var(--muted);text-align:center;margin-top:14px;font-size:13px}
+@media(max-width:850px){.finance-pair{grid-template-columns:1fr}.finance-pie{grid-template-columns:130px minmax(0,1fr)}}
+@media(max-width:400px){.finance-pie{grid-template-columns:1fr}.finance-pie svg{width:150px;justify-self:center}}
+@media(prefers-reduced-motion:reduce){.salary-share-track>span{transition:none}}
+
+.today-card{background:linear-gradient(135deg,var(--panel-strong),var(--month-soft,var(--panel)));border-color:var(--line)}
+.today-card h2{color:var(--text)}
+.today-footer{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;margin-top:12px}
+.today-card .task-row{padding:11px 0}
+.weekly-plan-fold{border:1px solid var(--line);border-radius:24px;padding:16px;margin-top:18px;background:var(--panel-strong)}
+.week-plan-heading{margin-bottom:16px;flex-wrap:wrap}
+#todayNewWeek[hidden]{display:none}
+
+/* Native scrolling and file picking follow the same monthly theme as the cards. */
+*{scrollbar-width:thin;scrollbar-color:var(--accent) var(--month-soft,var(--panel-strong))}
+*::-webkit-scrollbar{width:10px;height:10px}
+*::-webkit-scrollbar-track{background:var(--month-soft,var(--panel-strong));border-radius:999px}
+*::-webkit-scrollbar-thumb{background:var(--accent);border:2px solid var(--month-soft,var(--panel-strong));border-radius:999px}
+*::-webkit-scrollbar-corner{background:var(--panel-strong)}
+*::-webkit-scrollbar-button{display:none;width:0;height:0}
+body input[type=file]{display:block;width:100%;min-width:0;padding:8px;border:1px solid var(--line);border-radius:16px;background:var(--panel-strong);color:var(--muted);font:inherit;font-size:12px;overflow:hidden}
+body input[type=file]::file-selector-button{font:inherit;cursor:pointer;padding:10px 14px;margin-right:10px;border:1px solid var(--line);border-radius:12px;background:var(--accent);color:var(--on-accent,var(--panel-strong));transition:filter .15s}
+body input[type=file]::file-selector-button:hover{filter:brightness(1.07)}
+body input[type=file]:focus-visible{outline:2px solid var(--accent);outline-offset:3px}
+.misc-tabs-card{padding:12px 16px}.misc-tabs-card .treasury-tabs{margin-bottom:0;padding-bottom:0}
+@media(prefers-reduced-motion:reduce){body input[type=file]::file-selector-button{transition:none}}
+
+#salaryPaymentHelper{margin-top:0}
+#helperPaymentColumns{grid-template-areas:"first second" "first students";align-items:start}
+.helper-skyeng-1{grid-area:first}.helper-skyeng-2{grid-area:second}.helper-students-sber{grid-area:students}
+.helper-add-item{display:grid;gap:8px;margin-top:12px}
+.helper-balance{display:grid;gap:8px;margin-top:14px}
+.helper-balance input,.helper-add-item input{width:100%;min-width:0;padding:9px;border:1px solid var(--line);background:var(--panel);color:var(--text)}
+
+#helperPaymentColumns.helper-short-layout{grid-template-areas:none}
+#helperPaymentColumns.helper-short-layout>.helper-payment-column{grid-area:auto}
+.helper-payment-row>.helper-edit{flex-basis:100%;min-width:0}
+.helper-edit>summary{cursor:pointer;font-size:13px;color:var(--muted)}
+.helper-edit-actions{display:flex;gap:6px;flex-wrap:wrap}
+</style>
+
+<link rel="manifest" href="manifest.webmanifest?v=15">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Magic Planner">
+<link rel="icon" type="image/svg+xml" href="planner-icon.svg">
+<link rel="apple-touch-icon" href="planner-icon-192.png">
+
+<link rel="stylesheet" href="./cabinet.css?planner-build=36">
+<link rel="stylesheet" href="./appearance.css?planner-build=36">
+<link rel="stylesheet" href="./treasury-table.css?planner-build=36">
+<link rel="stylesheet" href="./development.css?planner-build=36">
+<link rel="stylesheet" href="./workspace.css?planner-build=36">
+<link rel="stylesheet" href="./print.css?planner-build=36">
+<link rel="stylesheet" href="./planner-sections.css?planner-build=36">
+<link rel="stylesheet" href="./builder-blocks.css?planner-build=36">
+<link rel="stylesheet" href="./sidebar-builder.css?planner-build=36">
+<link rel="stylesheet" href="./overview-floating.css?planner-build=36">
+<link rel="stylesheet" href="./schedule.css?planner-build=36">
+<link rel="stylesheet" href="./schedule-lesson-students.css?planner-build=36">
+<link rel="stylesheet" href="./schedule-students.css?planner-build=36">
+<link rel="stylesheet" href="./schedule-import.css?planner-build=36">
+
+<link rel="stylesheet" href="./mindmap.css?planner-build=36">
+<link rel="stylesheet" href="./schedule-categories.css?planner-build=36">
+<link rel="stylesheet" href="./shell-design.css?planner-build=36">
+<link rel="stylesheet" href="./work-panels.css?planner-build=36">
+<link rel="stylesheet" href="./goal-links.css?planner-build=36">
+<link rel="stylesheet" href="./dashboard.css?planner-build=36">
+<link rel="stylesheet" href="./workload.css?planner-build=36">
+<meta name="planner-review" content="synthetic-isolated-v1">
+<meta name="robots" content="noindex,nofollow">
+</head>
+<body data-planner-build="36" data-theme="emerald" data-device="auto">
+<div class="app">
+  <div class="planner-masthead">
+    <button id="cabinetHome" class="brand-button" type="button"><span aria-hidden="true">✦</span> Magic Planner</button>
+    <button id="sidebarToggle" class="btn ghost" type="button" aria-label="Меню" aria-expanded="false" aria-controls="plannerNavSlot">☰</button><div id="plannerNavSlot"></div><button id="sidebarBackdrop" type="button" aria-label="Закрыть меню" hidden></button>
+    <div class="planner-toolbar">
+      <button id="cabinetTheme" class="btn ghost" aria-label="Включить синюю тему" title="Тема">☾</button>
+      <button id="openSettings" class="btn ghost" aria-label="Открыть настройки" title="Настройки">⚙︎</button>
+      <div id="cloudStatus" class="cloud-status" data-state="offline">▯ Локально</div>
+    </div>
+  </div>
+  <header class="hero">
+    <div class="month-hero-text">
+    <h1 id="plannerTitle">Мой волшебный планер</h1>
+    <p id="plannerQuote">Большие перемены складываются из маленьких шагов ✦</p>
+    </div>
+    <img id="monthArtImage" class="month-art-image" alt="" width="1536" height="1024" decoding="async">
+  </header>
+
+  <section id="financeDashboard" class="finance-dashboard" aria-labelledby="budgetDashboardTitle" hidden>
+    <div class="dashboard-heading"><div><h1 id="budgetDashboardTitle">Обзор</h1><p class="small">Личный бюджет · 12 месяцев</p></div><div class="cabinet-period"><button id="dashPrev" class="btn secondary" aria-label="Предыдущий месяц">‹</button><input id="dashMonth" type="month" aria-label="Месяц обзора" min="1900-01" max="9998-12"><button id="dashNext" class="btn secondary" aria-label="Следующий месяц">›</button><button id="dashNow" class="btn ghost">Сейчас</button></div></div>
+    <div id="dashKpis" class="budget-kpis"></div>
+    <div class="budget-dashboard-grid"><article class="card"><h2>Доходы и источники</h2><div id="dashIncome"></div><button class="btn secondary" id="dashSalary">Редактировать доходы</button></article><article class="card"><h2>Структура расходов</h2><div id="dashPie"></div></article></div>
+    <article class="card"><div class="row-between"><h2>Мой бюджет</h2><div class="helper-edit-actions"><button id="dashCategories" class="btn secondary">⚙ Категории</button><button id="dashExpense" class="btn">+ Расход</button></div></div><p class="small">План можно менять прямо в таблице. Доля — процент от общего плана расходов.</p><div class="scrollbox"><table class="budget-table dashboard-budget-table"><thead><tr><th>Категория</th><th>Группа</th><th>Доля</th><th>План, ₽</th><th>Факт</th><th>Остаток</th></tr></thead><tbody id="dashRows"></tbody></table></div></article>
+    <div class="budget-dashboard-grid"><article class="card"><h2>Накопления</h2><div id="dashSavings"></div><button class="btn secondary" id="dashSavingsOpen">Мои копилки</button></article><article class="card"><h2>Кредит</h2><div id="dashDebt"></div><button id="dashDebtOpen" class="btn secondary">Трекер погашения</button></article></div>
+    <article class="card"><h2>Годовой бюджет <span id="dashYear"></span></h2><div id="dashAnnual"></div></article>
+  </section>
+  <section id="overview" class="view active" aria-labelledby="cabinetTitle"><div id="cabinet">
+    <div class="dashboard-heading">
+      <div><div class="cabinet-title-tools"><h1 id="cabinetTitle">Кабинет</h1><button id="cabinetDebtOpen" class="btn ghost" type="button" aria-label="Погашение кредита" title="Погашение кредита">₽</button><button id="cabinetLayoutOpen" class="btn ghost" type="button" aria-label="Настроить расположение блоков" title="Настроить Кабинет">▦</button></div><p id="cabinetMonthLabel" class="small"></p></div>
+      <div class="cabinet-period">
+        <button id="cabinetPrev" class="btn secondary" type="button" aria-label="Предыдущий месяц">‹</button>
+        <input id="cabinetPeriod" type="month" min="1900-01" max="9998-12" aria-label="Месяц кабинета">
+        <button id="cabinetNext" class="btn secondary" type="button" aria-label="Следующий месяц">›</button>
+        <button id="cabinetCurrent" class="btn ghost" type="button">Сейчас</button>
+      </div>
+    </div>
+    <div id="cabinetBlocks" class="cabinet-block-grid">
+    <article class="card cabinet-card debt-strip" data-cabinet-block="debt" hidden id="cabinetDebtStrip">
+      <div class="row-between"><h2>Кредит</h2><button class="cabinet-link" id="cabinetDebtDetails" type="button">Подробнее ›</button></div>
+      <div class="debt-strip-summary"><strong id="cabinetDebtRemaining"></strong><span class="small" id="cabinetDebtPaid"></span></div>
+      <div class="debt-track" id="cabinetDebtTrack" role="progressbar" aria-label="Погашено" aria-valuemin="0" aria-valuemax="100"><span id="cabinetDebtFill"></span></div>
+    </article>
+      <article class="card cabinet-card" data-cabinet-block="today"><div class="cabinet-card-heading"><h2>Сегодня</h2><button class="cabinet-link" data-cabinet-target="week" type="button">Неделя ›</button></div><div id="cabinetToday"></div></article>
+      <article class="card cabinet-card" data-cabinet-block="monthlyGoals"><div class="cabinet-card-heading"><h2>Цели на текущий месяц</h2><button class="cabinet-link" data-cabinet-target="month-goals" type="button">Выбрать цели ›</button></div><p id="cabinetCurrentGoalPeriod" class="small"></p><div id="cabinetCurrentGoals"></div></article>
+    <div class="project-board-row" data-cabinet-block="projects">
+      <button class="card cabinet-card project-board-tile" type="button" data-cabinet-target="molva" aria-haspopup="dialog"><strong>Молва</strong><span class="small" id="molvaCurrentTask"></span></button>
+      <button class="card cabinet-card project-board-tile" type="button" data-cabinet-target="lipchanka" aria-haspopup="dialog"><strong>Липчанка Онлайн</strong><span class="small" id="lipchankaCurrentTask"></span></button>
+      <div class="renameable-project-tile">
+        <button class="card cabinet-card project-board-tile" type="button" data-cabinet-target="peresvet" aria-haspopup="dialog"><strong id="peresvetBoardName">Пересвет</strong><span class="small" id="peresvetCurrentTask"></span></button>
+        <button class="icon-btn project-rename-btn" id="peresvetRename" type="button" aria-label="Переименовать доску" title="Переименовать доску">✎</button>
+      </div>
+    </div>
+    <div data-cabinet-block="money"><div class="cabinet-card-heading cabinet-money-heading">
+      <h2>Деньги</h2>
+      <div class="cabinet-money-actions">
+        <button class="btn" id="cabinetQuickExpense" type="button">+ Расход</button>
+        <button class="btn secondary" type="button" data-cabinet-target="salary-window" aria-haspopup="dialog">ЗП</button>
+        <button class="btn secondary" type="button" data-cabinet-target="utilities-window" aria-haspopup="dialog">Коммуналка</button>
+      </div>
+    </div>
+    <div id="cabinetMetrics" class="cabinet-metrics"></div></div>
+      <article class="card cabinet-card" data-cabinet-block="savings">
+        <h2>Динамика накоплений</h2>
+        <p class="small">Копилки по ячейкам — на конец выбранного месяца. Копилки из Казны — текущий баланс.</p>
+        <details id="cabinetSavingsPicker" hidden>
+          <summary>Выбрать копилки</summary>
+          <fieldset id="cabinetSavingsChoices"><legend>До 4 копилок на диаграммах</legend></fieldset>
+        </details>
+        <div id="cabinetSavingsChart"></div>
+      </article>
+      <article class="card cabinet-card" data-cabinet-block="expenses"><h2>Расходы по категориям</h2><p class="small">Фактические расходы за выбранный месяц</p><div id="cabinetExpensesChart"></div></article>
+    <div id="cabinetPlansSlot" data-cabinet-block="plans">
+      <article id="monthPlansCard" class="card cabinet-card month-plans-card">
+        <div class="cabinet-card-heading">
+          <div><h2>Планы на месяц</h2><p id="monthPlansMeta" class="small" aria-live="polite"></p></div>
+          <div class="month-plan-actions">
+            <button id="monthPlansCopy" class="btn secondary" type="button" hidden>Из прошлого месяца</button>
+            <button id="monthPlanAdd" class="btn" type="button">+ План</button>
+          </div>
+        </div>
+        <div id="monthPlansScroll" class="month-plans-scroll" role="region" tabindex="0" aria-label="Дни месяца">
+          <table id="monthPlansTable" class="month-plans-table"></table>
+        </div>
+        <p id="monthPlansEmpty" class="small">Добавь первый план, например «Испанский» или «Спорт», и отмечай дни, когда его выполнила.</p>
+      </article>
+    </div>
+      <article class="card cabinet-card" data-cabinet-block="yearGoals"><div class="cabinet-card-heading"><h2>Обзор целей</h2><button class="cabinet-link" data-cabinet-target="goals" type="button">Цели ›</button></div><div id="cabinetGoals"></div></article>
+      <article class="card cabinet-card" data-cabinet-block="development"><div class="cabinet-card-heading"><h2>Моё развитие</h2><button class="cabinet-link" data-cabinet-target="month" type="button">Месяц ›</button></div><div id="cabinetDevelopment"></div></article>
+    <div class="cabinet-shortcuts" data-cabinet-block="shortcuts">
+      <button class="card cabinet-shortcut" data-cabinet-target="students" type="button"><span aria-hidden="true">▦</span><strong>Баланс учеников</strong><span aria-hidden="true">›</span></button>
+      <button class="card cabinet-shortcut" data-cabinet-target="helper" type="button"><span aria-hidden="true">▤</span><strong>Помощник по выплатам</strong><span aria-hidden="true">›</span></button>
+      <button class="card cabinet-shortcut" data-cabinet-target="savings52" type="button"><span aria-hidden="true">◎</span><strong>Копилки и ОФЗ</strong><span aria-hidden="true">›</span></button>
+      <button class="card cabinet-shortcut" data-cabinet-target="body" type="button"><span aria-hidden="true">✧</span><strong>Тело</strong><span aria-hidden="true">›</span></button>
+    </div>
+    </div>
+  </div></section>
+  <section id="month" class="view" aria-labelledby="monthViewTitle">
+    <div class="dashboard-heading">
+      <div><h1 id="monthViewTitle">Месяц</h1><p id="monthViewLabel" class="small"></p></div>
+      <div id="monthPeriodSlot"></div>
+    </div>
+    <div id="monthViewPlansSlot"></div>
+  </section>
+  <dialog id="cabinetDebtDialog" class="week-dialog" aria-labelledby="cabinetDebtTitle">
+    <div class="row-between"><h2 id="cabinetDebtTitle">Погашение кредита</h2><button class="btn ghost" type="button" id="cabinetDebtClose" aria-label="Закрыть">×</button></div>
+    <form class="month-plan-form" id="cabinetDebtAmountForm">
+      <label>Начальная сумма кредита, ₽<input class="text-input" id="cabinetDebtAmount" inputmode="decimal" placeholder="Введите сумму" required></label>
+      <button class="btn secondary" type="submit">Сохранить сумму</button>
+    </form>
+    <div id="cabinetDebtTotals" class="budget-kpis"></div>
+    <form class="salary-add debt-payment-form" id="cabinetDebtPaymentForm">
+      <input class="text-input" name="amount" inputmode="decimal" required aria-label="Сумма платежа" placeholder="Платёж, ₽">
+      <input class="text-input" name="date" type="date" required aria-label="Дата платежа">
+      <button class="btn" type="submit">+ Платёж</button>
+    </form>
+    <p id="cabinetDebtMessage" class="small" role="status"></p>
+    <div class="scrollbox" id="cabinetDebtHistory"><table class="budget-table"><thead><tr><th>Дата</th><th>Платёж</th><th></th></tr></thead><tbody id="cabinetDebtRows"></tbody></table></div>
+  </dialog>
+  <dialog id="cabinetLayoutDialog" class="week-dialog" aria-labelledby="cabinetLayoutTitle">
+    <div class="row-between"><h2 id="cabinetLayoutTitle">Настроить Кабинет</h2><button id="cabinetLayoutClose" class="btn ghost" type="button" aria-label="Закрыть">×</button></div>
+    <p class="small">Перетаскивай блоки или используй стрелки. Галочки управляют видимостью.</p>
+    <div id="cabinetLayoutList" class="cabinet-layout-list"></div>
+    <div class="row-between"><button id="cabinetLayoutReset" class="btn ghost" type="button">По умолчанию</button><button class="btn" id="cabinetLayoutSave" type="button">Сохранить</button></div>
+  </dialog>
+  <dialog id="plannerDateDialog" class="week-dialog planner-date-dialog" aria-labelledby="plannerDateTitle">
+    <div class="row-between"><h2 id="plannerDateTitle">Выбрать дату</h2><button id="plannerDateClose" class="btn ghost" type="button" aria-label="Закрыть">×</button></div>
+    <div class="planner-date-nav"><button id="plannerDatePrev" class="btn ghost" type="button" aria-label="Назад">‹</button><div class="planner-date-selectors"><select id="plannerDateMonthSelect" aria-label="Месяц"></select><input id="plannerDateYear" type="number" min="1900" max="9998" aria-label="Год"></div><button id="plannerDateNext" class="btn ghost" type="button" aria-label="Вперёд">›</button></div>
+    <div id="plannerDateGrid" class="planner-date-grid"></div>
+    <div class="row-between"><button id="plannerDateToday" class="btn secondary" type="button">Сегодня</button><button id="plannerDateClear" class="btn ghost" type="button">Очистить</button></div>
+  </dialog>
+  <section id="utilitiesPanel" hidden>
+    <div class="utility-object-bar"><label>Объект учёта<select id="utilityObjectSelect" aria-label="Объект учёта"></select></label><button class="btn secondary" id="utilityObjectAdd" type="button">+ Объект</button></div>
+    <form id="utilityObjectForm" class="salary-add" hidden><input class="text-input" name="name" maxlength="120" required placeholder="Название объекта, например Дом" aria-label="Название объекта"><button class="btn" type="submit">Добавить</button><button class="btn ghost" id="utilityObjectCancel" type="button">Отмена</button></form>
+    <div class="month-nav"><button class="btn ghost" id="utilityPrev" aria-label="Предыдущий месяц">←</button><strong id="utilityTitle"></strong><input id="utilityMonth" type="month" aria-label="Месяц коммунальных платежей"><button class="btn ghost" id="utilityNext" aria-label="Следующий месяц">→</button><button class="btn secondary" id="utilityToday">Сейчас</button></div>
+    <div class="budget-kpis" id="utilityTotals" aria-live="polite"></div>
+    <div class="scrollbox" tabindex="0" aria-label="Таблица коммунальных платежей"><table class="budget-table utility-table">
+      <thead><tr><th>Услуга</th><th>К оплате, ₽</th><th>Срок</th><th>Оплачено</th><th>Дата оплаты</th><th></th></tr></thead>
+      <tbody id="utilityRows"></tbody>
+    </table></div>
+    <form id="utilityAddForm" class="salary-add"><input class="text-input" name="name" maxlength="120" required placeholder="Новая услуга…" aria-label="Название услуги"><button class="btn secondary" type="submit">+ Услуга</button></form>
+    <p class="small">Суммы и отметки сохраняются по месяцам. Платежи в журнал расходов Казны вносятся отдельно.</p>
+  </section>
+  <section id="studentBalancePanel" hidden>
+    <div class="row-between student-balance-heading">
+      <p class="small" id="studentBalancePeriod"></p>
+      <button class="btn secondary" id="studentBalanceRefresh" type="button">Обновить</button>
+    </div>
+    <p id="studentBalanceStatus" class="small" role="status"></p>
+    <p id="studentSyncStatus" class="small" role="status"></p>
+    <div id="studentBalanceTable" class="scrollbox" hidden>
+      <table class="student-balance-table">
+        <thead><tr><th scope="col">Ученик</th><th scope="col">Цена урока</th><th scope="col">Осталось уроков</th><th scope="col"><span class="student-balance-sr">Действия</span></th></tr></thead>
+        <tbody id="studentBalanceRows"></tbody>
+      </table>
+    </div>
+    <details id="studentBalanceSetup">
+      <summary>Подключить ученика</summary>
+      <form class="month-plan-form" id="studentBalanceForm">
+        <label>Личная ссылка из «Учёта оплаты»<input class="text-input" name="link" type="password" autocomplete="off" spellcheck="false" required maxlength="600" placeholder="Вставь ссылку ученика"></label>
+        <p class="small">Подключения синхронизируются между устройствами твоего аккаунта. При открытии окна баланс обновляется из журнала.</p>
+        <p class="small" id="studentBalanceFormStatus" role="status"></p>
+        <button class="btn" type="submit">Подключить</button>
+      </form>
+    </details>
+  </section>
+  <dialog id="studentNameDialog" class="week-dialog" aria-labelledby="studentNameTitle">
+    <form id="studentNameForm" class="month-plan-form">
+      <div class="row-between"><h2 id="studentNameTitle">Имя ученика</h2><button class="btn ghost" id="studentNameClose" type="button" aria-label="Закрыть">×</button></div>
+      <label>Имя в планнере<input id="studentNameInput" class="text-input" maxlength="120" autocomplete="off"></label>
+      <p class="small">Оставь поле пустым, чтобы использовать имя из журнала.</p>
+      <p id="studentNameStatus" class="small" role="status"></p>
+      <button class="btn" type="submit">Сохранить</button>
+    </form>
+  </dialog>
+  <section id="molvaBoard" hidden>
+    <div class="molva-board-heading"><button class="btn" type="button" id="molvaAdd">+ Карточка</button></div>
+    <div class="molva-board-columns" id="molvaColumns"></div>
+  </section>
+  <dialog id="peresvetRenameDialog" class="week-dialog" aria-labelledby="peresvetRenameTitle">
+    <form id="peresvetRenameForm" class="month-plan-form">
+      <div class="row-between"><h2 id="peresvetRenameTitle">Название доски</h2><button class="btn ghost" type="button" id="peresvetRenameClose" aria-label="Закрыть">×</button></div>
+      <label>Название<input id="peresvetRenameInput" class="text-input" maxlength="80" required></label>
+      <button class="btn" type="submit">Сохранить</button>
+    </form>
+  </dialog>
+  <dialog id="molvaCardDialog" class="week-dialog" aria-labelledby="molvaCardDialogTitle">
+    <form id="molvaCardForm" class="month-plan-form">
+      <div class="row-between"><h2 id="molvaCardDialogTitle">Новая карточка</h2><button class="btn ghost" type="button" id="molvaCardClose" aria-label="Закрыть">×</button></div>
+      <label>Задача<input class="text-input" name="title" maxlength="160" placeholder="Например, собрать урок для B1" required></label>
+      <label>Заметка<textarea class="text-input" name="note" rows="3" maxlength="1000" placeholder="По желанию"></textarea></label>
+      <label>Этап<select class="text-input" name="stage"></select></label>
+      <div class="row-between"><button class="btn ghost" id="molvaCardDelete" type="button" hidden>Удалить карточку</button><button class="btn" type="submit">Сохранить</button></div>
+    </form>
+  </dialog>
+  <dialog id="weekMoveDialog" class="week-dialog" aria-labelledby="weekMoveTitle">
+    <form id="weekMoveForm" class="month-plan-form">
+      <div class="row-between"><h2 id="weekMoveTitle">Перенести задачу</h2><button id="weekMoveClose" class="btn ghost" type="button" aria-label="Закрыть">×</button></div>
+      <p class="week-move-name" id="weekMoveName"></p>
+      <label>На какой день<select id="weekMoveDate" class="text-input" required></select></label>
+      <p class="small" id="weekMoveHint"></p>
+      <button class="btn" type="submit">Перенести</button>
+    </form>
+  </dialog>
+  <dialog id="cabinetFloating" class="week-dialog cabinet-floating" aria-labelledby="cabinetFloatingTitle">
+    <div class="cabinet-floating-header"><h2 id="cabinetFloatingTitle"></h2><form method="dialog"><button class="btn ghost" aria-label="Закрыть" autofocus>×</button></form></div>
+    <div id="cabinetFloatingContent"></div>
+  </dialog>
+  <dialog id="cabinetExpenseDialog" class="week-dialog" aria-labelledby="cabinetExpenseTitle">
+    <form id="cabinetExpenseForm" class="month-plan-form">
+      <div class="row-between"><h2 id="cabinetExpenseTitle">Новый расход</h2><button id="cabinetExpenseClose" class="btn ghost" type="button" aria-label="Закрыть">×</button></div>
+      <label>Сумма, ₽<input class="text-input" name="amount" inputmode="decimal" required autofocus placeholder="Например, 1250,50"></label>
+      <label>Категория<select class="text-input" name="category" required></select></label>
+      <label>Дата<input class="text-input" name="date" type="date" min="1900-01-01" max="9998-12-31" required></label>
+      <label>Комментарий<input class="text-input" name="note" maxlength="300" placeholder="Необязательно"></label>
+      <p class="small" id="cabinetExpenseMessage" role="status"></p>
+      <button class="btn" type="submit">Записать расход</button>
+    </form>
+  </dialog>
+  <dialog id="monthPlanDialog" class="week-dialog" aria-labelledby="monthPlanDialogTitle">
+    <form id="monthPlanForm" class="month-plan-form">
+      <div class="row-between"><h2 id="monthPlanDialogTitle">Новый план</h2><button id="monthPlanClose" class="btn ghost" type="button" aria-label="Закрыть">×</button></div>
+      <p id="monthPlanDialogPeriod" class="small"></p>
+      <label>Название<input id="monthPlanName" class="text-input" maxlength="160" required placeholder="Например, испанский"></label>
+      <label>Сколько дней в месяце хочу заниматься<input id="monthPlanGoal" class="text-input" type="number" min="1" placeholder="По желанию"></label>
+      <div class="row-between"><button id="monthPlanDelete" class="btn ghost" type="button" hidden>Удалить план</button><button type="submit" class="btn">Сохранить</button></div>
+    </form>
+  </dialog>
+  <section id="week" class="view">
+<div class="card today-card"><div class="section-title"><div><h2>☀️ Сегодня</h2><div class="sub" id="todayDateLabel"></div></div><button id="addTodayTask" class="btn secondary">+ Задача</button></div><p id="todayWeekNotice" class="small"></p><div id="todayTaskList"></div><div class="today-footer"><span id="todayTaskCount" class="small" aria-live="polite"></span><button id="todayNewWeek" class="btn ghost" hidden>Начать текущую неделю</button></div></div>
+    <div class="card">
+
+      <details id="salaryPaymentHelper" class="card salary-payment-helper planner-fold">
+<summary>▤ Помощник по выплатам</summary>
+<div class="month-nav helper-month-nav"><button id="helperPrev" class="btn ghost" type="button" aria-label="Предыдущий месяц помощника">←</button><strong id="helperMonthTitle"></strong><button id="helperNext" class="btn ghost" type="button" aria-label="Следующий месяц помощника">→</button><button id="helperToday" class="btn secondary" type="button">Сейчас</button></div>
+<p class="small">Отметь, что оплачено. Дата подставляется при отметке — её можно изменить. Отметки сохраняются отдельно для каждого месяца.</p>
+<div id="helperPaymentColumns" class="helper-payment-columns"></div>
+<p class="small">Это список распределения выплат. Сами расходы записывай в «Казне → Расходы».</p>
+<div class="helper-payment-column helper-balance"><label for="helperBalance">Остаток месяца, ₽</label><input id="helperBalance" type="text" inputmode="decimal" maxlength="24" placeholder="Введи сумму"><span class="small" id="helperBalanceStatus" role="status"></span></div>
+</details>
+<details id="goals" class="card planner-fold" data-fold-key="yearGoals" open><summary>◎ Цели на год <span class="badge" id="yearGoalCount">Выполнено 0 из 0</span></summary><div class="planner-fold-body"><div class="row-between"><strong>Мои цели</strong><button class="btn secondary big" id="addYearGoal">+ Добавить цель</button></div><div id="yearGoals"></div></div></details>
+<details id="monthlyGoalBox" class="day-card monthly-goal-box planner-fold" data-fold-key="monthlyGoals" open><summary>◎ Цели на месяц <span class="badge" id="monthlyGoalPeriod"></span></summary><div class="planner-fold-body">
+
+        <p class="small">Выбери до трёх целей из общего списка или добавь новую здесь. Изменения названий появятся автоматически.</p>
+        <div class="monthly-goal-selects">
+          <select id="monthlyGoalFirst" aria-label="Первая цель на месяц"></select>
+          <select id="monthlyGoalSecond" aria-label="Вторая цель на месяц"></select>
+          <select id="monthlyGoalThird" aria-label="Третья цель на месяц"></select>
+        </div>
+        <form id="monthlyGoalAddForm" class="monthly-goal-add">
+          <input id="monthlyGoalNewText" class="text-input" placeholder="Новая цель на месяц…" aria-label="Новая цель на месяц" required maxlength="500">
+          <button class="btn" type="submit">+ Добавить цель</button>
+        </form>
+        <p class="small" id="monthlyGoalHint" aria-live="polite"></p>
+
+      </div></details>
+      <details hidden class="inbox-panel day-card" open>
+        <summary>↓ Входящие <span id="inboxCount"></span></summary>
+        <p class="small">Запиши дело сейчас — день можно выбрать позже.</p>
+        <form id="inboxForm" class="inbox-form"><input id="inboxText" class="text-input" placeholder="Записать задачу или идею…" aria-label="Новая запись во входящих" required maxlength="2000"><button class="btn" type="submit">Добавить</button></form>
+        <div id="inboxList"></div>
+      </details>
+      <details class="day-card recurring-panel"><summary>↻ Повторяющиеся задачи</summary><p class="small">Добавляются в текущую неделю и в каждую новую. Удаление правила не удаляет уже созданные задачи.</p><form id="recurringForm"><input id="recurringText" class="text-input" placeholder="Например: Испанский — 30 минут" aria-label="Название повторяющейся задачи" required maxlength="2000"><fieldset id="recurringDays"><legend>Дни недели</legend></fieldset><button type="submit" class="btn">Добавить повторение</button></form><div id="recurringList"></div></details><details id="weeklyPlanFold" class="planner-fold weekly-plan-fold" data-fold-key="weeklyPlan" open><summary>▦ Планы на неделю</summary><div class="planner-fold-body"><div class="row-between week-plan-heading"><span class="small" id="weekPeriodLabel"></span><button class="btn" id="clearWeekBtn">Новая неделя</button></div><div id="weekGrid" class="grid-week"></div></div></details>
+      <details class="week-history" id="scheduledWeekPanel" hidden><summary>Перенесено на следующую неделю <span id="scheduledWeekCount"></span></summary><ul id="scheduledWeekList"></ul></details>
+      <details class="week-history"><summary>▤ История недель <span id="weekHistoryCount"></span></summary><div id="weekHistoryList"></div></details>
+      <dialog id="newWeekDialog" class="week-dialog">
+        <form method="dialog"><div class="row-between"><h3>Новая неделя</h3><button class="btn ghost" value="cancel" aria-label="Закрыть">×</button></div>
+          <p id="newWeekDescription" class="small"></p>
+          <p>Выбери незавершённые задачи для переноса и день для каждой.</p>
+          <div class="week-transfer-actions"><button type="button" class="btn secondary" id="transferAll">Выбрать все</button><button type="button" class="btn ghost" id="transferNone">Снять выбор</button></div>
+          <div id="weekTransferList"></div>
+          <p class="small">Текущая неделя целиком останется в истории, включая выполненные задачи.</p>
+          <div class="week-transfer-actions"><button class="btn ghost" value="cancel">Отмена</button><button type="button" class="btn" id="confirmNewWeek">Начать новую неделю</button></div>
+        </form>
+      </dialog>
+    </div>
+  <details hidden id="mandatory" class="card planner-fold" data-fold-key="mandatory" open><summary>✓ Обязательное на месяц</summary><div class="planner-fold-body">
+<div class="card">
+
+  <div class="month-nav"><button id="mandatoryPrev" class="btn ghost" aria-label="Предыдущий месяц">←</button><strong id="mandatoryMonthTitle"></strong><button id="mandatoryNext" class="btn ghost" aria-label="Следующий месяц">→</button><button id="mandatoryToday" class="btn secondary">Текущий месяц</button></div>
+  <form id="mandatoryAddForm" class="mandatory-add"><input id="mandatoryName" class="text-input" aria-label="Название активности" placeholder="Добавить активность…" required maxlength="300"><label>Раз в месяц <input id="mandatoryCount" type="number" min="1" max="100" step="1" value="4" required></label><button class="btn" type="submit">Добавить</button></form>
+  <p class="small" id="mandatoryMonthHint"></p>
+  <div class="scrollbox mandatory-scroll" tabindex="0" aria-label="Таблица обязательных дел на месяц"><table class="mandatory-table"><thead id="mandatoryHead"></thead><tbody id="mandatoryBody"></tbody></table></div>
+  <p class="small" id="mandatorySummary"></p>
+</div>
+
+</div></details>
+<details hidden id="habits" class="card planner-fold" data-fold-key="habits" open><summary>♧ Привычки</summary><div class="planner-fold-body">
+    <div class="card">
+      <div class="row-between"><span class="small">Сегодня и прогресс за месяц и год</span><button class="btn" id="addHabitBtn">+ Привычка</button></div>
+      <div class="habit-summary-list" id="habitProgress" aria-label="Прогресс по привычкам"></div>
+      <div class="habit-today-heading">
+        <strong id="habitTodayDate">Сегодня</strong>
+        <span class="small">Отмечай выполнение одним нажатием</span>
+      </div>
+      <div class="scrollbox">
+        <table class="habit-today-table">
+          <thead><tr><th>Привычка</th><th>Сегодня</th><th aria-label="Удалить"></th></tr></thead>
+          <tbody id="habitsBody"></tbody>
+        </table>
+      </div>
+      <div class="small habit-hint">Учитываются все сохранённые галочки, включая прошлые дни. Сегодняшняя отметка автоматически обновляет проценты.</div>
+    </div>
+  </div></details>
+</section>
+
+
+
+
+
+
+
+  <section id="treasury" class="view">
+    <div class="card">
+      <div class="section-title">
+        <div><h2>₽ Казна</h2><div class="sub">Зарплата, обязательные платежи и мои копилки</div></div>
+        <button id="treasuryStudentBalance" class="btn secondary" type="button">Баланс учеников</button>
+      </div>
+      <div class="treasury-tabs">
+        <button class="btn" data-treasury-tab="overview">Обзор</button>
+        <button class="btn secondary" data-treasury-tab="salary">ЗП</button>
+        <button class="btn secondary" data-treasury-tab="expenses">Расходы</button>
+        <button class="btn secondary" data-treasury-tab="payments">Обязательные платежи</button>
+        <button class="btn secondary" data-treasury-tab="funds">Мои копилки</button>
+      </div>
+      <div id="treasury-overview" class="budget-card">
+<div class="month-nav"><button id="overviewPrev" class="btn ghost" aria-label="Предыдущий месяц обзора">←</button><strong id="overviewTitle"></strong><button id="overviewNext" class="btn ghost" aria-label="Следующий месяц обзора">→</button><input id="overviewPicker" type="month" aria-label="Месяц обзора"><button id="overviewToday" class="btn secondary">Текущий месяц</button></div>
+<details class="planner-fold finance-year-block" data-fold-key="financeYear" open><summary>Доходы и расходы · по месяцам и за год</summary><div class="planner-fold-body"><label class="finance-year-picker">Год <select id="financeYearPicker" aria-label="Год доходов и расходов"></select></label><div id="financeYearContent"></div></div></details>
+<div id="overviewKpis" class="budget-kpis"></div><p class="small" id="overviewNote"></p>
+<h3>Доход и фактические расходы по месяцам</h3><div class="budget-legend"><span class="budget-plan-key">● Доход</span><span class="budget-actual-key">● Расходы</span></div><div id="overviewChart" class="budget-chart-scroll"></div>
+<div class="budget-summary">
+<div class="row-between"><h3>▥ Сводка расходов</h3><label>Год <select id="budgetSummaryYear" aria-label="Год сводки расходов"></select></label></div>
+<p class="small">Сравниваются сохранённые месяцы выбранного года. Будущие месяцы отмечены отдельно; нулевой факт означает отсутствие записей. Остаток — план минус факт.</p>
+<div id="budgetSummaryKpis" class="budget-kpis"></div>
+<h4>Сравнение месяцев</h4><div class="scrollbox" tabindex="0" aria-label="Сравнение расходов по месяцам"><table class="budget-table budget-summary-table"><thead><tr><th>Месяц</th><th>План</th><th>Факт</th><th>Остаток</th><th>Потрачено от плана</th><th>Изменение факта</th></tr></thead><tbody id="budgetSummaryMonths"></tbody><tfoot id="budgetSummaryMonthsFoot"></tfoot></table></div>
+<p class="small">Изменение факта сравнивается с предыдущим календарным месяцем, только когда оба месяца завершены. Текущий месяц ещё неполный.</p>
+<h4>Категории по месяцам</h4><div class="scrollbox" tabindex="0" aria-label="Сводка категорий по месяцам"><table class="budget-table budget-summary-table"><thead id="budgetSummaryCategoriesHead"></thead><tbody id="budgetSummaryCategories"></tbody><tfoot id="budgetSummaryCategoriesFoot"></tfoot></table></div>
+</div>
+</div>
+<div id="treasury-expenses" class="budget-card" style="display:none">
+<div class="section-title"><div><h2>▤ Траты за месяц</h2><div class="sub">План, фактические расходы и остаток по категориям.</div></div></div>
+<div class="month-nav"><button id="budgetPrev" class="btn ghost" aria-label="Бюджет предыдущего месяца">←</button><strong id="budgetTitle"></strong><button id="budgetNext" class="btn ghost" aria-label="Бюджет следующего месяца">→</button><input id="budgetMonth" type="month" aria-label="Месяц бюджета"><button id="budgetToday" class="btn secondary">Текущий месяц</button></div>
+<p class="small">План можно менять для каждого месяца. Для внезапных трат и праздников план по умолчанию — 0 ₽: просто записывай расходы и пояснение. Факт в новом месяце начинается с нуля.</p>
+<button id="budgetCategories" class="btn secondary" type="button">⚙ Управление категориями</button><div id="budgetKpis" class="budget-kpis" aria-live="polite"></div>
+<div class="scrollbox"><table class="budget-table"><thead><tr><th>Категория</th><th>План, ₽</th><th>Факт, ₽</th><th>Остаток, ₽</th></tr></thead><tbody id="budgetRows"></tbody></table></div>
+
+<div class="budget-entry"><h3>Записать расход</h3><form id="budgetExpenseForm" class="budget-expense-form">
+<label>Дата<input id="budgetExpenseDate" type="date" required></label><label>Категория<select id="budgetExpenseCategory"></select></label>
+<label>Сумма, ₽<input id="budgetExpenseAmount" type="text" inputmode="decimal" placeholder="Например, 1250,50" required></label>
+<label>Комментарий<input id="budgetExpenseNote" type="text" maxlength="300" placeholder="Необязательно"></label>
+<button class="btn" type="submit">+ Записать</button></form><p class="small" id="budgetExpenseMessage" role="status"></p></div>
+<details class="budget-journal" open><summary>Расходы выбранного месяца <span id="budgetExpenseCount"></span></summary><div id="budgetExpenseList"></div></details>
+<div class="budget-chart-panel"><h3>План и факт по месяцам</h3><p class="small">Здесь показаны сохранённые месяцы, включая будущие. Нулевой факт означает, что расходы ещё не внесены.</p><div id="budgetHistoryChart" class="budget-chart-scroll"></div></div>
+
+</div>
+<div id="treasury-salary" style="display:none">
+<div class="month-nav salary-month-nav"><button id="salaryPrev" class="btn ghost" aria-label="Предыдущий месяц зарплаты">←</button><strong id="salaryMonthTitle"></strong><button id="salaryNext" class="btn ghost" aria-label="Следующий месяц зарплаты">→</button><input id="salaryMonthPicker" type="month" aria-label="Месяц зарплаты"><button id="salaryToday" class="btn secondary">Текущий месяц</button></div>
+<p class="small">Впиши сумму дохода по каждому источнику за месяц. В следующем месяце список источников сохранится, суммы начнутся с чистого листа. История не меняется.</p>
+<div class="salary-total"><span>ЗП за месяц</span><strong id="salaryTotal" aria-live="polite"></strong><div class="small" id="salaryFilled"></div></div>
+<div class="scrollbox"><table class="salary-table"><thead><tr><th>Источник</th><th>Сумма, ₽</th><th>Удалить</th></tr></thead><tbody id="salaryRows"></tbody></table></div>
+<form id="salaryAddForm" class="salary-add"><input id="salaryNewName" class="text-input" placeholder="Новый источник дохода…" aria-label="Новый источник дохода" maxlength="200" required><button type="submit" class="btn secondary">+ Источник</button></form>
+<p id="salaryMessage" class="small" role="status"></p>
+
+<details class="salary-chart-panel planner-fold" data-fold-key="salaryHistory"><summary>История зарплаты по месяцам</summary><p class="small">Текущий месяц ещё неполный. Прочерк означает, что суммы пока не внесены. Для изменения месяца используй стрелки или выбор месяца сверху.</p>
+<div class="scrollbox"><table class="salary-table salary-history-table"><thead><tr><th>Месяц</th><th>Доход</th><th>Заполнено источников</th></tr></thead><tbody id="salaryHistoryRows"></tbody></table></div>
+<div id="salaryHistoryChart" class="salary-chart-scroll"></div></details>
+</div>
+<div id="treasury-payments" style="display:none">
+        <div class="row-between payments-section-heading">
+          <div>
+            <h3 style="font-family:inherit;margin:0">Обязательные платежи</h3>
+            <div class="small">Открывается текущий месяц. При отметке оплаты можно записать расход. Снятие галочки не удаляет уже записанный расход.</div>
+          </div>
+          <button class="btn secondary" id="addPayment">+ Платёж</button>
+        </div>
+        <div class="payments-month-nav" aria-label="Переключение месяца платежей">
+          <button class="btn ghost" type="button" id="paymentMonthPrev" aria-label="Предыдущий месяц">‹</button>
+          <strong id="paymentMonthTitle" aria-live="polite">Текущий месяц</strong>
+          <button class="btn ghost" type="button" id="paymentMonthNext" aria-label="Следующий месяц">›</button>
+          <button class="btn secondary" type="button" id="paymentMonthToday">Сегодня</button>
+        </div>
+        <div class="payments-month-wrap">
+          <table class="payments-month-table">
+            <thead><tr><th>Наименование</th><th id="paymentMonthColumn">Месяц</th><th aria-label="Удалить"></th></tr></thead>
+            <tbody id="paymentsBody"></tbody>
+          </table>
+        </div>
+        <div class="small payments-month-summary" id="paymentMonthSummary" aria-live="polite"></div>
+      </div>
+            <div id="treasury-funds" style="display:none">
+        <div class="row-between" style="margin-bottom:10px">
+          <div><h3 style="font-family:inherit;margin:0">Мои копилки</h3><div class="small">Своя картинка, название, цель и сумма</div></div>
+          <button class="btn secondary" id="addFund">+ Копилка</button>
+        </div>
+        <div id="fundsGrid" class="funds-grid"></div>
+      </div>
+    </div>
+  </section>
+
+
+
+  <section id="savings52" class="view"><div class="card savings52-card">
+<div class="treasury-tabs"><button class="btn" data-savings-panel="pots">Мои копилки</button><button class="btn secondary" data-savings-panel="ofz">Мои ОФЗ</button></div>
+<div id="savingsPotsPanel">
+<div class="savings52-hero">
+<div class="savings52-hero-copy"><span id="savings52Season" class="savings52-eyebrow"></span><h2>Мои копилки</h2><p>Маленькие шаги к большой цели</p><div class="savings52-hero-tags"><span id="savingsCellCount">Любое число недель</span><span>Разные суммы</span><span>Твой темп</span></div></div>
+<div class="savings52-emblem" aria-hidden="true"><svg viewBox="0 0 120 120" fill="none"><path d="M29 49c8-14 24-21 41-16l15-9 2 20c8 5 13 13 14 22h9v19h-14l-7 16H76l-3-12H49l-5 12H31l-1-19c-9-7-12-17-8-27-10 2-14-2-12-9 1-4 6-6 10-3" stroke="currentColor" stroke-width="4.5" stroke-linecap="round" stroke-linejoin="round"/><path d="M49 39h18M55 11v13" stroke="currentColor" stroke-width="4.5" stroke-linecap="round"/><circle cx="85" cy="59" r="3" fill="currentColor"/><circle cx="55" cy="11" r="8" stroke="currentColor" stroke-width="3"/></svg></div>
+</div>
+<div class="row-between savings-pot-toolbar"><label>Моя копилка <select id="savingsPotPicker" aria-label="Выбрать копилку"></select></label><button id="addSavingsPot" class="btn secondary">+ Копилка</button></div>
+<form id="savings52Form" class="savings52-form"><label>Название<input id="savingsPotName" type="text" maxlength="100" placeholder="Например, на отпуск"></label><label>Хочу накопить, ₽<input id="savings52Target" type="text" inputmode="decimal" placeholder="Например, 52 000" required></label><label>Количество недель<input id="savingsWeeks" type="number" min="1" max="260" step="1" value="52" list="savingsWeekPresets" required><datalist id="savingsWeekPresets"><option value="12"><option value="26"><option value="52"><option value="104"></datalist></label><button class="btn" type="submit">Создать копилку</button></form>
+<p class="small" id="savings52Message" role="status"></p>
+<div id="savings52Active" hidden>
+<div id="savings52Stats" class="budget-kpis" aria-live="polite"></div>
+<div class="progress savings52-progress" role="progressbar" aria-label="Прогресс накопления" id="savings52Progress"><span id="savings52ProgressFill"></span></div>
+<div class="savings52-draw"><button class="btn big" id="savings52Draw">◇ Выбрать ячейку</button><div id="savings52Picked" role="status" aria-live="polite"></div></div>
+<p class="small">Положи указанную сумму в копилку и нажми на ячейку — она зачеркнётся. Можно выбрать ячейку вручную. Случайно выбранная ячейка остаётся выбранной до отметки; повторно закрытые ячейки не выпадают.</p>
+<div id="savings52Grid" class="savings52-grid"></div>
+<div class="savings52-footer"><button id="editSavingsPot" class="btn secondary">Изменить цель</button><button id="deleteSavingsPot" class="btn ghost">Удалить копилку</button><button id="archiveSavingsPot" class="btn ghost">В архив</button><button id="savings52Undo" class="btn ghost">Отменить последнюю отметку</button><span class="small">Отмечай только реально отложенные суммы.</span></div>
+</div>
+<details id="savings52History" class="week-history" hidden><summary>Прошлые копилки</summary><div id="savings52HistoryList"></div></details>
+</div>
+<div id="savingsOfzPanel" class="budget-card" hidden>
+<div class="section-title"><div><h2>Мои ОФЗ</h2><div class="sub">Мой портфель и календарь купонных выплат</div></div><button id="addOfz" class="btn secondary">+ ОФЗ</button></div>
+<div class="month-nav"><button id="ofzPrevYear" class="btn ghost" aria-label="Предыдущий год">←</button><strong id="ofzYearTitle"></strong><button id="ofzNextYear" class="btn ghost" aria-label="Следующий год">→</button><button id="ofzThisYear" class="btn secondary">Текущий год</button></div>
+<p class="small">Добавляй только свои выпуски. Данные со скрина не внесены. Расчёт по указанному купону за одну выплату на одну облигацию, до налогов и комиссий; это не биржевые данные.</p>
+<div id="ofzKpis" class="budget-kpis"></div><div class="scrollbox ofz-scroll" tabindex="0" aria-label="Календарь купонов по месяцам"><table class="budget-table ofz-table"><thead id="ofzHead"></thead><tbody id="ofzBody"></tbody><tfoot id="ofzFoot"></tfoot></table></div>
+<p class="small">Галочка в месяце означает «купон получен». Месяцы выплат задаются при добавлении или изменении выпуска.</p>
+<div class="ofz-goal"><form id="ofzGoalForm" class="ofz-goal-form"><label>Цель купона на один выпуск за одну выплату, ₽ <input id="ofzCouponGoal" type="text" inputmode="decimal" aria-label="Цель купона"></label><button type="submit" class="btn secondary">Сохранить цель</button></form><p id="ofzGoalError" class="small" role="status"></p><p id="ofzGoalSummary" class="small"></p></div>
+<details class="budget-chart-panel"><summary>Купоны по месяцам · график</summary><div class="budget-legend"><span class="budget-plan-key">● Расчёт</span><span class="budget-actual-key">● Получено</span></div><div id="ofzChart" class="budget-chart-scroll"></div></details>
+</div>
+<dialog id="editSavingsPotDialog" class="week-dialog"><form id="editSavingsPotForm"><div class="row-between"><h3>Изменить цель копилки</h3><button id="closeEditSavingsPot" class="btn ghost" type="button" aria-label="Закрыть">×</button></div><div class="plant-form-grid"><label>Название<input id="editSavingsPotName" type="text" maxlength="100" required></label><label>Новая цель, ₽<input id="editSavingsPotTarget" type="text" inputmode="decimal" required></label></div><p id="editSavingsPotInfo" class="small"></p><p id="editSavingsPotError" class="small" role="status"></p><div class="week-transfer-actions"><button id="cancelEditSavingsPot" class="btn ghost" type="button">Отмена</button><button class="btn" type="submit">Сохранить цель</button></div></form></dialog>
+<dialog id="ofzDialog" class="week-dialog"><form id="ofzForm"><div class="row-between"><h3 id="ofzDialogTitle">Добавить ОФЗ</h3><button id="ofzClose" type="button" class="btn ghost" aria-label="Закрыть">×</button></div>
+<div class="plant-form-grid"><label>Номер выпуска<input id="ofzCode" type="text" maxlength="30" placeholder="Например, 262…" required></label><label>Счёт / брокер<input id="ofzAccount" type="text" maxlength="100" placeholder="Например, ИИС Сбер"></label><label>Количество, шт.<input id="ofzQuantity" type="number" min="0" max="10000000" step="1" value="0" required></label><label>Купон на 1 облигацию за выплату, ₽<input id="ofzCoupon" type="text" inputmode="decimal" required></label><label>Срок / погашение<input id="ofzMaturity" type="text" maxlength="100" placeholder="Дата или твоя заметка"></label><fieldset id="ofzPaymentMonths"><legend>Месяцы купонных выплат</legend></fieldset></div><p id="ofzFormMessage" class="small" role="status"></p><div class="week-transfer-actions"><button id="ofzCancel" type="button" class="btn ghost">Отмена</button><button class="btn" type="submit">Сохранить</button></div></form></dialog>
+</div></section>
+
+<section id="misc" class="view"><div class="card misc-tabs-card"><div class="treasury-tabs" aria-label="Разделы прочего"><button class="btn" data-misc-panel="body" aria-pressed="true">○ Тело</button><button class="btn secondary" data-misc-panel="plants" aria-pressed="false">♧ Домашние растения</button></div></div><div id="body" class="misc-block">
+    <div class="card">
+      <div class="section-title">
+        <div><h2>○ Тело</h2><div class="sub">Контрольные точки 01.09.2026 — 01.12.2027</div></div>
+      </div>
+      <label class="small">Заметки</label>
+      <textarea id="bodyNotes" class="notes-box" placeholder="Как себя чувствуешь, что изменилось, что хочется отметить?"></textarea>
+      <div class="scrollbox" style="margin-top:12px">
+        <table class="body-table">
+          <thead><tr><th>Дата</th><th>Вес, кг</th><th>Грудь, см</th><th>Талия, см</th><th>Бёдра, см</th></tr></thead>
+          <tbody id="bodyRows"></tbody>
+        </table>
+      </div>
+      <div class="small" style="margin-top:8px">Все введённые значения сохраняются автоматически.</div>
+    </div>
+  </div><div id="plants" class="misc-block" hidden>
+<div class="card"><div class="section-title"><div><h2>♧ Домашние растения</h2><div class="sub">Мой домашний сад: коротко об уходе и место для своих наблюдений</div></div><button class="btn plant-plus" id="addPlant" aria-label="Добавить растение" title="Добавить растение">+</button></div>
+<p class="small">Иллюстрации показывают типичный вид, а не точную копию твоего растения. Полив зависит от просыхания грунта, света и сезона.</p>
+<div id="plantsGrid" class="plants-grid"></div></div>
+<dialog id="plantDialog" class="week-dialog"><form id="plantForm"><div class="row-between"><h3 id="plantDialogTitle">Новое растение</h3><button id="closePlantDialog" class="btn ghost" type="button" aria-label="Закрыть">×</button></div>
+<div class="plant-form-grid"><label>Название<input type="text" id="plantField-name" maxlength="200" required></label><label>Вид / сорт<input type="text" id="plantField-botanical" maxlength="200"></label><label>Кратко о растении<textarea id="plantField-about" rows="2" maxlength="2000"></textarea></label><label>Свет<textarea id="plantField-light" rows="2" maxlength="2000"></textarea></label><label>Полив<textarea id="plantField-water" rows="2" maxlength="2000"></textarea></label><label>Температура и воздух<textarea id="plantField-climate" rows="2" maxlength="2000"></textarea></label><label>Подкормка<textarea id="plantField-feeding" rows="2" maxlength="2000"></textarea></label><label>Грунт и пересадка<textarea id="plantField-repot" rows="2" maxlength="2000"></textarea></label><label>Мои заметки<textarea id="plantField-notes" rows="2" maxlength="2000"></textarea></label>
+<label>Своё фото (необязательно)<input id="plantPhoto" type="file" accept="image/*"></label></div><p class="small" id="plantFormMessage" role="status"></p><div class="week-transfer-actions"><button id="cancelPlantDialog" class="btn ghost" type="button">Отмена</button><button class="btn" id="savePlant" type="submit">Сохранить</button></div></form></dialog>
+</div></section>
+  <section id="development" class="view" aria-label="Моё развитие"></section>
+  <section id="projects" class="view" aria-label="Проекты"></section>
+  <section id="settings" class="view">
+    <div class="card">
+      <div class="section-title"><div><h2>⚙︎ Настройки</h2><div class="sub">Оформление, размер и данные</div></div></div>
+      <div class="settings-grid">
+        <div class="setting">
+          <h3>◈ Оформление</h3>
+          <label>Сезонная тема</label>
+          <div class="theme-chips">
+            <button class="theme-chip" data-theme-choice="emerald">Изумрудная · светлая</button>
+            <button class="theme-chip" data-theme-choice="graphite">Синяя · графитовая</button>
+            <button class="theme-chip" data-theme-choice="monthly">▦ По месяцу · автоматически</button>
+            <button class="theme-chip" data-theme-choice="autumn">✧ Осень</button>
+            <button class="theme-chip" data-theme-choice="halloween">✦ Хеллуин</button>
+            <button class="theme-chip" data-theme-choice="christmas">❄️ Новый год</button>
+            <button class="theme-chip" data-theme-choice="spring">✿ Весна</button>
+            <button class="theme-chip" data-theme-choice="summer">≋ Лето</button>
+            <button class="theme-chip" data-theme-choice="dark">☾ Тёмная</button>
+          </div>
+          <label>Свой фон</label><input id="bgUpload" type="file" accept="image/*">
+          <button class="btn ghost" id="removeBg" style="width:100%;margin-top:8px">Убрать свой фон</button>
+          <label>Прозрачность карточек</label><input id="opacityRange" type="range" min="72" max="98">
+        </div>
+
+        <div class="setting">
+          <h3>▯ Размер интерфейса</h3>
+          <p class="small">«Авто» сам подстраивает планер под телефон, планшет и ноутбук.</p>
+          <div class="device-preview">
+            <button class="device-btn" data-device-choice="auto">✧ Авто</button>
+            <button class="device-btn" data-device-choice="phone">▯ Телефон</button>
+            <button class="device-btn" data-device-choice="tablet">▭ Планшет</button>
+            <button class="device-btn" data-device-choice="laptop">▣ Ноутбук</button>
+          </div>
+        </div>
+
+        <div class="setting">
+          <h3>✏️ Персонализация</h3>
+          <label>Название</label><input id="titleInput">
+          <label>Фраза наверху</label><textarea id="quoteInput" rows="3"></textarea>
+          <button class="btn" id="savePersonal" style="width:100%;margin-top:8px">Сохранить</button>
+        </div>
+
+        <div class="setting">
+          <h3>▾ Данные</h3>
+          <button class="btn" id="exportBtn" style="width:100%;margin-bottom:8px">Создать резервную копию</button>
+          <input id="importFile" type="file" accept=".json,application/json">
+          <button class="btn danger" id="resetBtn" style="width:100%;margin-top:10px">Очистить все данные</button>
+        </div>
+      </div>
+    </div>
+  </section>
+</div>
+
+
+
+
+<div id="authOverlay" class="auth-overlay">
+  <div class="auth-card">
+    <h2>☁︎ MagicPlanner</h2>
+    <p>Войди в свой аккаунт, чтобы цели, привычки, финансы и параметры синхронизировались между телефоном, планшетом и ноутбуком.</p>
+    <form id="authForm">
+      <label>Email</label>
+      <input id="authEmail" type="email" autocomplete="username" value="" required>
+      <label>Пароль</label>
+      <input id="authPassword" type="password" autocomplete="current-password" required>
+      <button type="submit">Войти и синхронизировать</button>
+      <div id="authError" class="auth-error"></div>
+    </form>
+  </div>
+</div>
+
+<nav class="tabbar" aria-label="Разделы планнера">
+  <button class="navbtn active" data-view="overview" aria-current="page"><span aria-hidden="true">◈</span><span>Обзор</span></button>
+  <button class="navbtn" data-view="work"><span aria-hidden="true">▤</span><span>Работа</span></button>
+  <button class="navbtn" data-view="development"><span aria-hidden="true">✧</span><span>Моё развитие</span></button>
+  <button class="navbtn" data-view="treasury"><span aria-hidden="true">₽</span><span>Финансы</span></button>
+  <button class="navbtn" data-view="projects"><span aria-hidden="true">◇</span><span>Проект</span></button>
+  <button class="navbtn" data-view="personal"><span aria-hidden="true">♡</span><span>Личное</span></button>
+  <button class="navbtn" data-view="misc"><span aria-hidden="true">♧</span><span>Дом</span></button>
+  <button class="navbtn" data-view="other"><span aria-hidden="true">⋯</span><span>Прочее</span></button>
+  <button class="navbtn" data-view="settings"><span aria-hidden="true">⚙</span><span>Настройки</span></button>
+
+</nav>
+<dialog id="expenseCategoryDialog" class="week-dialog"><div class="row-between"><h2>Категории расходов</h2><button class="btn ghost" id="categoryClose" aria-label="Закрыть">×</button></div><p class="small">Названия и группы общие для всех месяцев. Удаление скрывает категорию из новых расходов, сохраняя историю.</p><div id="categoryList"></div><form id="categoryAdd" class="budget-expense-form"><label>Название<input name="name" required maxlength="120"></label><label>Группа<input name="group" maxlength="120"></label><label>План выбранного и новых месяцев, ₽<input name="plan" inputmode="decimal" value="0" required></label><button class="btn" type="submit">+ Категория</button></form></dialog>
+<dialog id="paymentExpenseDialog" class="week-dialog"><form id="paymentExpenseForm">
+<div class="row-between"><h3>Записать оплату в расходы?</h3><button id="paymentExpenseClose" class="btn ghost" type="button" aria-label="Закрыть">×</button></div>
+<p id="paymentExpenseTitle"></p><p class="small">Отметка об оплате сохранена. Расход добавится только после нажатия «Записать расход». Если уже записывала его вручную, нажми «Уже записано / пропустить».</p>
+<div class="budget-expense-form"><label>Дата<input id="paymentExpenseDate" type="date" required></label><label>Категория<select id="paymentExpenseCategory"></select></label><label>Сумма, ₽<input id="paymentExpenseAmount" type="text" inputmode="decimal" required></label></div>
+<p class="small" id="paymentExpenseMessage" role="status"></p><div class="week-transfer-actions"><button id="paymentExpenseSkip" type="button" class="btn ghost">Уже записано / пропустить</button><button type="submit" class="btn">Записать расход</button></div></form></dialog>
+<div id="toast" class="toast">Сохранено</div><div id="undoBar" class="undo-bar" hidden><span id="undoMessage"></span><button id="undoDelete" class="btn secondary">Отменить</button><button id="dismissUndo" class="icon-btn" aria-label="Закрыть">×</button></div>
+
+<script src="./review-seed.js?planner-build=36"></script>
+<script data-review-guard>
+if(window.PlannerReviewIsolation?.ready!==true){document.write('<plaintext>Не удалось включить безопасный режим примеров. Приложение не запущено.');}
+</script>
+<script src="./cabinet.js?planner-build=36"></script>
+<script src="./mindmap.js?planner-build=36"></script>
+<script src="./goal-links.js?planner-build=36"></script>
+<script src="./persistence.js?planner-build=36"></script>
+<script src="./planner.js?planner-build=36"></script>
+<script src="./appearance.js?planner-build=36"></script>
+<script src="./treasury-table.js?planner-build=36"></script>
+<script src="./development.js?planner-build=36"></script>
+<script src="./workspace.js?planner-build=36"></script>
+<script src="./planner-sections.js?planner-build=36"></script>
+<script src="./overview-floating.js?planner-build=36"></script>
+<script src="./schedule.js?planner-build=36"></script>
+<script src="./schedule-categories.js?planner-build=36"></script>
+<script src="./schedule-lesson-students.js?planner-build=36"></script>
+<script src="./schedule-students.js?planner-build=36"></script>
+<script src="./schedule-import.js?planner-build=36"></script>
+<script src="./builder-blocks.js?planner-build=36"></script>
+<script src="./sidebar-builder.js?planner-build=36"></script>
+<script src="./print.js?planner-build=36"></script>
+<script src="./shell-design.js?planner-build=36"></script>
+<script src="./work-panels.js?planner-build=36"></script>
+<script src="./dashboard.js?planner-build=36"></script>
+<script src="./workload.js?planner-build=36"></script>
+<script>
+initializeCabinet();
+initializeBudgetDashboard();
+initializeWorkspace();
+initTreasuryTable();
+initDevelopment();
+initPlannerSections();
+initOverviewFloatingWindows();
+initPlannerSchedule();
+initPlannerScheduleCategories();
+initScheduleLessonStudents();
+initScheduleStudents();
+initPlannerScheduleImport();
+initBuilderBlocks();
+initSidebarBuilder();
+initPlannerPrint();
+initPlannerAppearance();
+initPlannerShellDesign();
+initPlannerMindmap();
+initPlannerGoalLinks();
+initPlannerWorkPanels();
+initPlannerDashboard();
+initPlannerWorkload();
+renderAll();
+openPlannerView("overview");
+</script>
+
+
+<!-- Cloud authentication is excluded from this synthetic page. -->
+
+
+<!-- Service worker registration is excluded from this synthetic page. -->
+
+</body>
+</html>

@@ -1,13 +1,13 @@
-const BUILD='34';
+const BUILD='36';
 const CACHE='magic-planner-v'+BUILD;
 const scope=new URL(self.registration.scope);
 const shell=new URL('index.html?planner-build='+BUILD,scope);
 const releaseAssets=[
   [shell,'data-planner-build="'+BUILD+'"'],
   [new URL('cabinet.css?planner-build='+BUILD,scope),'/* Magic Planner build: '+BUILD+' */'],
-  ...['cabinet.js','planner.js','appearance.js','persistence.js','cloud.js','treasury-table.js','development.js','workspace.js','planner-sections.js','overview-floating.js','schedule.js','schedule-lesson-students.js','schedule-students.js','schedule-import.js','builder-blocks.js','sidebar-builder.js','print.js','appearance.css','treasury-table.css','development.css','workspace.css','planner-sections.css','overview-floating.css','schedule.css','schedule-lesson-students.css','schedule-students.css','schedule-import.css','builder-blocks.css','sidebar-builder.css','print.css'].map(path=>[new URL(path+'?planner-build='+BUILD,scope),'/* Magic Planner build: '+BUILD+' */'])
+  ...['cabinet.js','planner.js','appearance.js','persistence.js','cloud.js','treasury-table.js','development.js','workspace.js','planner-sections.js','overview-floating.js','schedule.js','schedule-lesson-students.js','schedule-students.js','schedule-import.js','builder-blocks.js','sidebar-builder.js','review-seed.js','shell-design.js','mindmap.js','schedule-categories.js','work-panels.js','dashboard.js','workload.js','goal-links.js','print.js','appearance.css','treasury-table.css','development.css','workspace.css','planner-sections.css','overview-floating.css','schedule.css','schedule-lesson-students.css','schedule-students.css','schedule-import.css','builder-blocks.css','sidebar-builder.css','shell-design.css','mindmap.css','schedule-categories.css','work-panels.css','dashboard.css','workload.css','goal-links.css','print.css'].map(path=>[new URL(path+'?planner-build='+BUILD,scope),'/* Magic Planner build: '+BUILD+' */'])
 ];
-const assets=['manifest.webmanifest?v=15','planner-icon.svg','planner-icon-192.png','planner-icon-512.png'].map(path=>new URL(path,scope));
+const assets=['assets/cozy-companions.webp','manifest.webmanifest?v=15','planner-icon.svg','planner-icon-192.png','planner-icon-512.png'].map(path=>new URL(path,scope));
 const releaseUrls=new Set(releaseAssets.map(([url])=>url.href));
 
 self.addEventListener('install', event=>{

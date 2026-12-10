@@ -1,4 +1,4 @@
-/* Magic Planner build: 34 */
+/* Magic Planner build: 36 */
 const KEY='yuliaPlannerV3';
 const OLDKEY='yuliaPlannerV2';
 const days=['Понедельник','Вторник','Среда','Четверг','Пятница','Суббота','Воскресенье'];
@@ -126,7 +126,7 @@ function ensureGoalIds(){
   const used=new Set();
   let changed=false;
   state.yearGoals.forEach((goal,index)=>{
-    if(!goal.id || used.has(goal.id)){
+    if(goal.id===undefined || goal.id===null || goal.id==='' || goal.id===false || used.has(goal.id)){
       let id='legacy-goal-'+index;
       while(used.has(id))id+='-copy';
       goal.id=id;changed=true;
