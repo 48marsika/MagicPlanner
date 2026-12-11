@@ -1,4 +1,4 @@
-/* Magic Planner build: 47 */
+/* Magic Planner build: 48 */
 /* Personal views reuse canonical tasks, events, trip preparations and shared materials. */
 (function(root){
   'use strict';
@@ -52,6 +52,7 @@
     const check=el('input');check.type='checkbox';check.checked=!!row.task.done;check.setAttribute('aria-label','Выполнено: '+row.title);check.onchange=()=>attempt(()=>complete(c,check.checked));
     const title=button(row.task.text,()=>openTask(checked(c)),'personal-task-title');
     const meta=el('p',null,'personal-task-meta'),date=effectiveDate(row),cat=categories().find(cat=>cat.id===row.task.personalCategoryId);
+    if(cat)card.dataset.personalColor=cat.color;
     meta.textContent=[date?labelDate(date):'Без даты',cat?.name||(row.task.personalCategoryId?'Категория в архиве':''),row.task.returnOn&&row.task.returnOn>today()?'Вернуться '+labelDate(row.task.returnOn):''].filter(Boolean).join(' · ');
     const actions=el('div',null,'personal-task-actions');actions.append(button('Изменить',()=>openTask(checked(c)),'btn ghost'),button('Назначить время',()=>root.PlannerLife.openTaskTime(checked(c),date||today()),'btn ghost'));
     card.append(check,title,meta,actions);card.draggable=!row.task.done;
@@ -69,7 +70,7 @@
   }
   function drawFilters(){
     const host=get('personalWorkspaceFilter');host.replaceChildren();const all=button('Все категории',()=>{category='';render();});all.dataset.personalCategory='';all.setAttribute('aria-pressed',String(!category));host.append(all);
-    const assigned=new Set(rows().map(r=>r.task.personalCategoryId).filter(Boolean));for(const cat of categories().filter(c=>!c.archived||assigned.has(c.id))){const b=button(cat.name+(cat.archived?' · архив':''),()=>{category=cat.id;render();});b.dataset.personalCategory=cat.id;b.setAttribute('aria-pressed',String(category===cat.id));host.append(b);}
+    const assigned=new Set(rows().map(r=>r.task.personalCategoryId).filter(Boolean));for(const cat of categories().filter(c=>!c.archived||assigned.has(c.id))){const b=button(cat.name+(cat.archived?' · архив':''),()=>{category=cat.id;render();});b.dataset.personalCategory=cat.id;b.dataset.personalColor=cat.color;b.setAttribute('aria-pressed',String(category===cat.id));host.append(b);}
     const count=el('span',null,'small');count.id='personalWorkspaceCount';count.setAttribute('aria-live','polite');host.append(count);host.hidden=view()!=='tasks';
   }
   function openTask(row=null){

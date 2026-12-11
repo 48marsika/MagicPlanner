@@ -1,4 +1,4 @@
-/* Magic Planner build: 47 */
+/* Magic Planner build: 48 */
 /* Review-only storage: native localStorage and account databases are never used. */
 (function(root){
   'use strict';
