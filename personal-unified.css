@@ -1,0 +1,38 @@
+/* Magic Planner build: 49 */
+/* Preserve the native Self source tree inside the single Personal workspace. */
+#personal.personal-workspace-ready #personalSelfHost { min-width:0;margin:0 }
+#personal.personal-workspace-ready #personalWorkspaceTabs { align-items:stretch }
+#personal.personal-workspace-ready #personalSelfHost[hidden],
+#personal.personal-workspace-ready #personalBalanceHost[hidden] { display:none!important }
+#personal.personal-workspace-ready #self.personal-unified-self { min-width:0;margin:0;padding:0;border:0;background:transparent;box-shadow:none }
+#personal.personal-workspace-ready #self.personal-unified-self>.dashboard-heading,
+#personal.personal-workspace-ready #self.personal-unified-self>.builder-section-toolbar,
+#personal.personal-workspace-ready #self.personal-unified-self>.planner-space-tabs,
+#personal.personal-workspace-ready #self.personal-unified-self>.personal-self-material-tools { display:none!important }
+#personal.personal-workspace-ready #self .planner-space-panels,
+#personal.personal-workspace-ready #self .planner-space-pane { min-width:0;gap:12px }
+#personal.personal-workspace-ready #self .planner-space-pane>.card,
+#personal.personal-workspace-ready #self #plannerMindmapHost,
+#personal.personal-workspace-ready #self #developmentBodyHost { margin-block:0 }
+#personal.personal-workspace-ready #self .planner-space-pane[hidden] { display:none!important }
+#personal.personal-workspace-ready #overviewWindow-personalSelfMaterials #self { display:block!important }
+#personal.personal-workspace-ready #overviewWindow-personalSelfMaterials #self>.planner-space-panels { display:none!important }
+#personal.personal-workspace-ready #overviewWindow-personalSelfMaterials #self>.personal-self-material-tools { display:flex!important;gap:8px;align-items:center;flex-wrap:wrap;margin-bottom:10px }
+#personal.personal-workspace-ready #overviewWindow-personalSelfMaterials #self>.workspace-tools-filter { margin-block:0 10px }
+#personal.personal-workspace-ready #overviewWindow-personalSelfMaterials #self>.builder-section-blocks { gap:10px;margin-top:0 }
+#personal.personal-workspace-ready #personalSelfMaterialArea { box-sizing:border-box;min-height:40px;max-width:100%;padding:8px;border:1px solid var(--line);border-radius:10px;background:var(--panel);color:var(--text);font:inherit }
+#personal.personal-workspace-ready #personalWorkspaceSearch[hidden],
+#personal.personal-workspace-ready #personalWorkspaceCategories[hidden] { display:none!important }
+#personal.personal-workspace-ready .personal-workspace-toolbar:has(#personalWorkspaceSearch[hidden]) #personalWorkspaceTitle { margin-right:auto }
+@media(max-width:650px){
+  #personal.personal-workspace-ready #personalWorkspaceTabs { gap:6px }
+  #personal.personal-workspace-ready #personalWorkspaceTabs .btn { flex:1 1 95px;min-height:44px;padding:8px }
+  #personal.personal-workspace-ready #personalSelfMaterialArea { font-size:16px;min-height:44px }
+}
+
+@media(max-width:650px){
+ #personal.personal-workspace-ready #personalWorkspaceTabs { display:grid;grid-template-columns:repeat(3,minmax(0,1fr));align-items:stretch }
+ #personal.personal-workspace-ready #personalWorkspaceTabs .btn { height:100%;margin:0;white-space:normal }
+}
+body[data-device=phone] #personal.personal-workspace-ready #personalWorkspaceTabs { display:grid;grid-template-columns:repeat(3,minmax(0,1fr));align-items:stretch }
+body[data-device=phone] #personal.personal-workspace-ready #personalWorkspaceTabs .btn { min-height:44px;height:100%;margin:0;white-space:normal }

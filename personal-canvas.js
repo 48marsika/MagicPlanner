@@ -1,4 +1,4 @@
-/* Magic Planner build: 48 */
+/* Magic Planner build: 49 */
 /* A native spatial editor using JSON Canvas text/link node and edge fields. */
 (function(root){
   'use strict';

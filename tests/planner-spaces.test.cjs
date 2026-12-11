@@ -14,7 +14,7 @@ test('profile sections move original editors once and navigation preserves all s
     const nodes=Object.fromEntries(['plannerScheduleHost','plannerWorkloadHost','planning','month','goals','monthlyGoalBox','body','habits','plannerMindmapHost','inboxForm'].map(id=>[id,f.document.getElementById(id)]));
     const before=f.state();
     for(const [section,target]of [['work','plannerScheduleHost'],['work','plannerWorkloadHost'],['personal','planning'],['personal','month'],['self','goals'],['self','developmentBodyHost'],['development','habits'],['other','plannerInboxSource'],['misc','plants'],['projects','molvaBoard'],['settings','exportBtn']]){
-      assert.equal(f.window.PlannerSpaces.open(section,target),true);assert.equal(f.document.body.dataset.view,section);
+      assert.equal(f.window.PlannerSpaces.open(section,target),true);assert.equal(f.document.body.dataset.view,section==='self'?'personal':section);
       const node=f.document.getElementById(target),pane=node.closest('.planner-space-pane');if(target==='plants')assert.equal(f.document.getElementById('overviewWindow-housePlants').open,true);else if(target==='molvaBoard'){assert.equal(node.closest('#projectWorkspaceRoot')!==null,true);assert.equal(node.hidden,false);}else assert.equal(pane.hidden,false,target+' is in the selected pane');
     }
     assert.deepEqual(f.state(),before,'reading and routing never creates records or writes preferences');
@@ -31,9 +31,9 @@ test('legacy routes open profile sections and return borrowed floating sources b
     f.run('openPlannerView("week")');assert.equal(f.document.body.dataset.view,'personal');assert.equal(f.document.getElementById('overviewWindow-cabinet').open,false);
     assert.equal(f.document.getElementById('planning').closest('.view').id,'personal');
     f.run('openPlannerView("month")');assert.equal(f.window.PlannerSpaces.currentArea('personal'),'events');
-    f.run('openPlannerView("goals")');assert.equal(f.document.body.dataset.view,'self');assert.equal(f.window.PlannerSpaces.currentArea('self'),'goals');
+    f.run('openPlannerView("goals")');assert.equal(f.document.body.dataset.view,'personal');assert.equal(f.window.PlannerSpaces.currentArea('self'),'goals');
     f.run('openPlannerView("habits")');assert.equal(f.document.body.dataset.view,'development');
-    f.run('openPlannerView("body")');assert.equal(f.document.body.dataset.view,'self');assert.equal(f.document.getElementById('developmentBodyHost').hidden,false);
+    f.run('openPlannerView("body")');assert.equal(f.document.body.dataset.view,'personal');assert.equal(f.document.getElementById('developmentBodyHost').hidden,false);
     f.run('developmentSetContext("work");renderAll()');assert.equal(f.document.getElementById('developmentBodyHost').hidden,false,'personal measurements remain visible in their own section');
   }finally{f.close();}
 });

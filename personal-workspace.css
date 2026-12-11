@@ -1,4 +1,4 @@
-/* Magic Planner build: 48 */
+/* Magic Planner build: 49 */
 #personal.personal-workspace-ready { --personal-task-columns:3;--personal-wish-columns:3;--personal-trip-columns:3 }
 #personal.personal-workspace-ready #personalWorkspaceRoot { display:grid;grid-template-columns:minmax(0,1fr);gap:12px;width:100%;min-width:0 }
 #personal.personal-workspace-ready #personalWorkspaceRoot [hidden],
