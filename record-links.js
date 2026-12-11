@@ -1,4 +1,4 @@
-/* Magic Planner build: 48 */
+/* Magic Planner build: 49 */
 (function(root){
   'use strict';
   const boards={molva:'molvaCards',lipchanka:'lipchankaCards',peresvet:'peresvetCards'},names={molva:'Молва',lipchanka:'Липчанка Онлайн',peresvet:'Пересвет'};

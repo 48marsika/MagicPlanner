@@ -38,10 +38,10 @@ test('ten sidebar routes and canonical aliases preserve the same source DOM and 
   const f=await app();try{
     const before=f.state(),ids=['overview','work','development','self','treasury','projects','personal','misc','other','settings'];
     const sources=new Map(['planning','week','month','goals','monthlyGoalBox','habits'].map(id=>[id,{node:f.document.getElementById(id),parent:f.document.getElementById(id).parentElement}]));
-    for(const id of ids){f.run(`openPlannerView('${id}')`);assert.equal(f.document.querySelector('.view.active').id,id);}
+    for(const id of ids){f.run(`openPlannerView('${id}')`);assert.equal(f.document.querySelector('.view.active').id,id==='self'?'personal':id);}
     for(const [alias,section,area,target]of [['week','personal','plans','week'],['month','personal','events','month'],['goals','self','goals','goals'],['mandatory','self','goals','monthlyGoalBox'],['habits','development','practice','habits']]){
       f.run(`openPlannerView('${alias}')`);const source=sources.get(target);
-      assert.equal(f.document.body.dataset.view,section);assert.equal(f.document.querySelector('.view.active').id,section);assert.equal(f.window.PlannerSpaces.currentArea(section),area);
+      assert.equal(f.document.body.dataset.view,section==='self'?'personal':section);assert.equal(f.document.querySelector('.view.active').id,section==='self'?'personal':section);assert.equal(f.window.PlannerSpaces.currentArea(section),area);
       assert.equal(f.document.getElementById(target),source.node);assert.equal(source.node.parentElement,source.parent);assert.equal(source.node.closest('.view').id,section);assert.equal(source.node.closest('dialog'),null);
       assert.equal(f.window.OverviewFloatingWindows.isOpen('cabinet'),false);assert.equal(f.window.OverviewFloatingWindows.isOpen('goals'),false);
       if(alias==='week'||alias==='month'){assert.equal(source.node.hidden,false);assert.equal(f.document.getElementById(alias==='week'?'month':'week').hidden,true);}

@@ -1,4 +1,4 @@
-/* Magic Planner build: 48 */
+/* Magic Planner build: 49 */
 (function(root){
   'use strict';
   const builtins=[
@@ -51,7 +51,7 @@
   }
   function moveSection(config,id,delta){
     if(id==='overview')return false;
-    const menu=config.sections.filter(section=>!floatingOnly(section.id)&&section.id!=='overview');
+    const menu=config.sections.filter(section=>!floatingOnly(section.id)&&!['overview','self'].includes(section.id));
     const index=menu.findIndex(section=>section.id===id),target=menu[index+delta];
     if(index<0||!target)return false;
     const at=config.sections.findIndex(section=>section.id===id),to=config.sections.findIndex(section=>section.id===target.id);
@@ -137,13 +137,14 @@
     const list=document.getElementById('builderMenuList');if(!list||!document.getElementById('builderMenuDialog').open)return;
     const focused=document.activeElement,focusedId=focused?.closest('[data-menu-section]')?.dataset.menuSection,focusedAction=focused?.dataset.menuAction;
     list.replaceChildren();
-    const menu=config.sections.filter(section=>!floatingOnly(section.id));
+    const menu=config.sections.filter(section=>!floatingOnly(section.id)&&section.id!=='self');
     menu.forEach((section,index)=>{
       const row=document.createElement('div');row.className='builder-menu-row';row.dataset.menuSection=section.id;
       const visibility=document.createElement('label');visibility.className='builder-menu-visible';
-      const check=document.createElement('input');check.type='checkbox';check.checked=!section.hidden;check.dataset.menuAction='visible';check.setAttribute('aria-label','Показать в меню: '+section.title);
+      const mergedSelf=section.id==='personal'?config.sections.find(item=>item.id==='self'):null;
+      const check=document.createElement('input');check.type='checkbox';check.checked=!section.hidden||!!mergedSelf&&!mergedSelf.hidden;check.dataset.menuAction='visible';check.setAttribute('aria-label','Показать в меню: '+section.title);
       const text=document.createElement('span');text.textContent=section.title;visibility.append(check,text);
-      check.onchange=()=>guarded(()=>mutateBuilder(draft=>{const target=draft.sections.find(item=>item.id===section.id);if(target)target.hidden=!check.checked;}));
+      check.onchange=()=>guarded(()=>mutateBuilder(draft=>{const target=draft.sections.find(item=>item.id===section.id);if(target)target.hidden=!check.checked;if(section.id==='personal'){const oldSelf=draft.sections.find(item=>item.id==='self');if(oldSelf)oldSelf.hidden=!check.checked;}}));
       const actions=document.createElement('div');actions.className='builder-menu-actions';
       for(const [delta,label]of [[-1,'Выше'],[1,'Ниже']]){
         const button=document.createElement('button');button.type='button';button.className='btn ghost';button.textContent=delta<0?'↑':'↓';button.dataset.menuAction=delta<0?'up':'down';button.setAttribute('aria-label',label+': '+section.title);button.disabled=section.id==='overview'||(delta<0?index<=1:index===menu.length-1);
@@ -172,7 +173,8 @@
           if(floatingOnly(section.id))continue;
           let button=nativeButtons.get(section.id)||known.get(section.id);
           if(!button){button=document.createElement('button');button.type='button';button.className='navbtn';button.dataset.view=section.id;const icon=document.createElement('span');icon.setAttribute('aria-hidden','true');icon.textContent=builtins.find(item=>item[0]===section.id)?.[2]||'▤';button.append(icon,document.createElement('span'));button.onclick=()=>openPlannerView(section.id);}
-          button.lastElementChild.textContent=section.title;button.hidden=section.hidden;button.setAttribute('aria-label',section.title);nav.append(button);
+          const mergedSelf=section.id==='personal'?config.sections.find(item=>item.id==='self'):null;
+          button.lastElementChild.textContent=section.title;button.hidden=section.id==='self'||section.hidden&&!(mergedSelf&&!mergedSelf.hidden);button.setAttribute('aria-label',section.title);nav.append(button);
         }
         let footer=document.getElementById('builderSidebarFooter');
         if(!footer){footer=document.createElement('div');footer.id='builderSidebarFooter';footer.className='builder-sidebar-footer';const add=document.createElement('button');add.type='button';add.className='btn secondary';add.textContent='+ Раздел';add.id='builderAddSection';add.onclick=()=>openSectionEditor();const settings=document.createElement('button');settings.type='button';settings.className='btn ghost';settings.textContent='Настроить меню';settings.id='builderConfigureMenu';settings.onclick=()=>{document.getElementById('builderMenuDialog').showModal();renderMenu(builderConfig());};footer.append(add,settings);}

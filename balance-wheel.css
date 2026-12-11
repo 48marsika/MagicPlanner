@@ -1,0 +1,121 @@
+/* Magic Planner build: 49 */
+/* Balance values keep their sphere colors; text follows the active theme. */
+#personalBalanceHost { min-width:0 }
+#balanceWheelRoot { display:grid;grid-template-columns:minmax(0,1fr);gap:12px;width:100%;min-width:0;color:var(--text) }
+#personalBalanceHost[hidden],#balanceWheelRoot [hidden],#balanceWheelRoot[hidden],.balance-wheel-dialog [hidden],.balance-wheel-dialog[hidden] { display:none!important }
+#balanceWheelRoot .balance-wheel-toolbar { display:flex;align-items:center;flex-wrap:wrap;gap:8px;min-width:0 }
+#balanceWheelRoot .balance-wheel-toolbar h2 { flex:1 1 190px;margin:0;font-size:17px;font-weight:650;line-height:1.4 }
+#balanceWheelRoot .balance-wheel-toolbar label { display:flex;align-items:center;gap:7px;min-width:0;font-size:13px }
+#balanceWheelRoot .balance-wheel-toolbar .btn { flex:0 0 auto;min-height:40px;padding:8px 11px;font-size:13px;white-space:nowrap }
+#balanceWheelRoot #balanceWheelMonth { box-sizing:border-box;min-width:0;max-width:180px;min-height:40px;padding:8px 9px;border:1px solid var(--line);border-radius:10px;background:var(--panel);color:var(--text);font:inherit;font-size:14px }
+#balanceWheelRoot .balance-wheel-summary { display:flex;align-items:center;flex-wrap:wrap;gap:5px 12px;min-width:0;margin:0;color:var(--muted);font-size:13px;line-height:1.45;overflow-wrap:anywhere }
+#balanceWheelRoot .balance-wheel-summary strong { color:var(--text);font-weight:650;font-variant-numeric:tabular-nums }
+#balanceWheelRoot .balance-wheel-layout { display:grid;grid-template-columns:minmax(0,1.15fr) minmax(260px,.9fr);align-items:stretch;gap:12px;min-width:0 }
+#balanceWheelRoot .balance-wheel-chart,
+#balanceWheelRoot .balance-wheel-controls { box-sizing:border-box;min-width:0;margin:0;padding:12px;border:1px solid var(--line);border-radius:14px;background:var(--panel);color:var(--text) }
+#balanceWheelRoot .balance-wheel-chart { display:flex;align-items:center;justify-content:center;overflow:hidden }
+#balanceWheelRoot #balanceWheelSvg { display:block;flex:0 1 auto;width:100%;max-width:560px;height:auto;aspect-ratio:1/1;overflow:visible;touch-action:none;user-select:none;-webkit-user-select:none }
+#balanceWheelRoot #balanceWheelSvg path[data-balance-area][data-balance-level] { stroke:var(--line);stroke:color-mix(in srgb,var(--text) 45%,var(--line));stroke-width:.85;vector-effect:non-scaling-stroke;cursor:crosshair;transition:fill-opacity .1s ease }
+#balanceWheelRoot #balanceWheelSvg path[data-balance-area][data-balance-level]:hover { stroke:var(--text);stroke-width:1.2 }
+#balanceWheelRoot #balanceWheelSvg:is(.is-painting,[data-painting=true]) path[data-balance-area] { cursor:crosshair }
+#balanceWheelRoot .balance-wheel-labels { fill:var(--text);font-family:inherit;font-size:13px;font-weight:600;pointer-events:none }
+#balanceWheelRoot .balance-wheel-labels text { fill:var(--text);font-family:inherit }
+#balanceWheelRoot .balance-wheel-labels .balance-wheel-label-score { fill:var(--muted);font-size:11px;font-weight:400 }
+#balanceWheelRoot .balance-wheel-grid,
+#balanceWheelRoot .balance-wheel-grid :is(circle,line,path) { fill:none;stroke:var(--line);stroke-width:.7;pointer-events:none }
+#balanceWheelRoot .balance-wheel-scale { fill:var(--muted);font-family:inherit;font-size:10px;font-variant-numeric:tabular-nums;pointer-events:none }
+#balanceWheelRoot .balance-wheel-controls { display:grid;align-content:start;gap:0 }
+#balanceWheelRoot .balance-wheel-row { display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center;gap:3px 9px;min-width:0;padding:8px 0;border-bottom:1px solid var(--line) }
+#balanceWheelRoot .balance-wheel-row:first-child { padding-top:0 }
+#balanceWheelRoot .balance-wheel-row:last-child { padding-bottom:0;border-bottom:0 }
+#balanceWheelRoot .balance-wheel-name { appearance:none;display:flex;align-items:center;gap:8px;min-width:0;min-height:30px;margin:0;padding:2px 0;border:0;border-radius:4px;background:transparent;color:var(--text);font:inherit;font-size:14px;font-weight:600;line-height:1.4;text-align:left;overflow-wrap:anywhere;cursor:pointer }
+#balanceWheelRoot .balance-wheel-name::before { content:'';flex:none;width:9px;height:9px;border-radius:50%;background:var(--balance-color,var(--accent)) }
+#balanceWheelRoot .balance-wheel-name:hover { text-decoration:underline;text-underline-offset:3px }
+#balanceWheelRoot .balance-wheel-score { min-width:42px;text-align:right;color:var(--text);font-size:14px;font-weight:650;line-height:1.4;font-variant-numeric:tabular-nums;white-space:nowrap }
+#balanceWheelRoot input[data-balance-range] { grid-column:1/-1;box-sizing:border-box;display:block;width:100%;min-width:0;min-height:24px;margin:0;padding:0;accent-color:var(--balance-color,var(--accent));cursor:pointer }
+#balanceWheelRoot .balance-wheel-note { box-sizing:border-box;min-width:0;margin:0;padding:11px 12px;border:1px solid var(--line);border-radius:12px;background:var(--panel);color:var(--text) }
+#balanceWheelRoot .balance-wheel-note summary { min-height:24px;font-size:14px;font-weight:600;line-height:1.5;cursor:pointer }
+#balanceWheelRoot .balance-wheel-note textarea { box-sizing:border-box;display:block;width:100%;min-width:0;min-height:90px;margin:10px 0 8px;padding:10px;border:1px solid var(--line);border-radius:9px;background:var(--panel-strong);color:var(--text);font:inherit;font-size:14px;line-height:1.5;resize:vertical }
+#balanceWheelRoot #balanceWheelStatus { margin:0;font-size:13px;line-height:1.45;color:var(--muted);overflow-wrap:anywhere }
+#balanceWheelRoot #balanceWheelStatus:empty { display:none }
+#balanceWheelRoot :is(button,input,textarea,select,summary):focus-visible { outline:2px solid var(--accent);outline-offset:3px }
+body .week-dialog.balance-wheel-dialog { box-sizing:border-box;width:min(760px,calc(100vw - 24px));max-width:calc(100vw - 24px);max-height:calc(100dvh - 28px);margin:auto;padding:20px;overflow:auto;border:1px solid var(--line);border-radius:16px;background:var(--panel-strong);color:var(--text) }
+body .balance-wheel-dialog .row-between { align-items:center;flex-wrap:wrap;gap:8px }
+body .balance-wheel-dialog :is(h2,h3) { margin:0;font-size:19px;font-weight:650;line-height:1.4 }
+body .balance-wheel-dialog .balance-area-list { display:grid;gap:0;min-width:0;margin:12px 0 }
+body .balance-wheel-dialog .balance-area-row { display:flex;align-items:center;flex-wrap:wrap;gap:6px;min-width:0;padding:9px 0;border-bottom:1px solid var(--line) }
+body .balance-wheel-dialog .balance-area-row>span:first-child { flex:1 1 170px;min-width:0;padding-inline-start:8px;font-size:14px;font-weight:600;line-height:1.4;overflow-wrap:anywhere }
+body .balance-wheel-dialog .balance-area-row .btn { flex:0 0 auto;min-height:36px;padding:6px 9px;font-size:12px }
+body .balance-wheel-dialog .balance-area-swatch { display:inline-block;flex:none;width:11px;height:11px;border:1px solid var(--line);border-radius:50%;background:var(--balance-color,var(--accent)) }
+body .balance-wheel-dialog #balanceAreaForm { display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:end;gap:10px;min-width:0;margin-top:12px }
+body .balance-wheel-dialog #balanceAreaForm label { display:grid;gap:6px;min-width:0;font-size:13px;line-height:1.4;color:var(--text) }
+body .balance-wheel-dialog #balanceAreaForm :is(input:not([type=color]),textarea,select) { box-sizing:border-box;display:block;width:100%;min-width:0;min-height:40px;margin:0;padding:9px;border:1px solid var(--line);border-radius:10px;background:var(--panel);color:var(--text);font:inherit;font-size:14px }
+body .balance-wheel-dialog #balanceAreaForm input[type=color] { box-sizing:border-box;display:block;width:52px;min-height:42px;margin:0;padding:3px;border:1px solid var(--line);border-radius:9px;background:var(--panel);color:var(--text);cursor:pointer }
+body .balance-wheel-dialog #balanceAreaForm :is(p,.helper-edit-actions,.balance-area-actions,[role=alert]) { grid-column:1/-1;margin:0 }
+body .balance-wheel-dialog :is(button,input,textarea,select,summary):focus-visible { outline:2px solid var(--accent);outline-offset:3px }
+body .balance-wheel-dialog [role=alert]:empty { display:none }
+@media(max-width:850px) {
+  #balanceWheelRoot .balance-wheel-layout { grid-template-columns:minmax(0,1fr) }
+  #balanceWheelRoot .balance-wheel-chart { padding:8px }
+}
+@media(max-width:650px) {
+  #balanceWheelRoot .balance-wheel-toolbar { gap:7px }
+  #balanceWheelRoot .balance-wheel-toolbar h2 { flex-basis:100% }
+  #balanceWheelRoot .balance-wheel-toolbar :is(.btn,input[type=month]) { min-height:44px;font-size:16px }
+  #balanceWheelRoot .balance-wheel-toolbar .btn { padding:8px 10px }
+  #balanceWheelRoot .balance-wheel-toolbar label { flex:1 1 auto }
+  #balanceWheelRoot #balanceWheelMonth { max-width:100%;width:100% }
+  #balanceWheelRoot .balance-wheel-name { min-height:44px;font-size:15px }
+  #balanceWheelRoot input[data-balance-range] { min-height:44px }
+  #balanceWheelRoot .balance-wheel-note textarea { min-height:100px;font-size:16px }
+  #balanceWheelRoot .balance-wheel-note .btn { min-height:44px }
+  body .week-dialog.balance-wheel-dialog { width:calc(100vw - 16px);max-width:calc(100vw - 16px);max-height:calc(100dvh - 20px);padding:14px }
+  body .balance-wheel-dialog .balance-area-row>span:first-child { flex-basis:100% }
+  body .balance-wheel-dialog .balance-area-row .btn { flex:1 0 auto;min-height:44px;padding:8px;font-size:13px }
+  body .balance-wheel-dialog #balanceAreaForm { grid-template-columns:minmax(0,1fr) 60px }
+  body .balance-wheel-dialog #balanceAreaForm :is(input,textarea,select),
+  body .balance-wheel-dialog .btn { min-height:44px;font-size:16px }
+}
+body[data-device=phone] #balanceWheelRoot .balance-wheel-layout { grid-template-columns:minmax(0,1fr) }
+body[data-device=phone] #balanceWheelRoot .balance-wheel-toolbar h2 { flex-basis:100% }
+body[data-device=phone] #balanceWheelRoot .balance-wheel-toolbar :is(.btn,input[type=month]),
+body[data-device=phone] #balanceWheelRoot .balance-wheel-name,
+body[data-device=phone] #balanceWheelRoot input[data-balance-range],
+body[data-device=phone] #balanceWheelRoot .balance-wheel-note .btn { min-height:44px }
+body[data-device=phone] #balanceWheelRoot .balance-wheel-note textarea,
+body[data-device=phone] #balanceWheelRoot #balanceWheelMonth { font-size:16px }
+body[data-device=phone] .week-dialog.balance-wheel-dialog { width:min(430px,calc(100vw - 16px));max-width:calc(100vw - 16px);padding:14px }
+body[data-device=phone] .balance-wheel-dialog .balance-area-row>span:first-child { flex-basis:100% }
+body[data-device=phone] .balance-wheel-dialog .balance-area-row .btn { flex:1 0 auto;min-height:44px }
+body[data-device=phone] .balance-wheel-dialog #balanceAreaForm :is(input,textarea,select),
+body[data-device=phone] .balance-wheel-dialog .btn { min-height:44px;font-size:16px }
+@media(prefers-reduced-motion:reduce) {
+  #balanceWheelRoot #balanceWheelSvg path[data-balance-area][data-balance-level] { transition:none }
+}
+@media print {
+  #plannerPrintRoot .balance-wheel-toolbar .btn,
+  #plannerPrintRoot input[data-balance-range],
+  #plannerPrintRoot .balance-wheel-note .btn,
+  #plannerPrintRoot [data-print-source-id=balanceWheelStatus] { display:none!important }
+  #plannerPrintRoot .balance-wheel-layout { display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,.9fr);gap:3mm;align-items:start }
+  #plannerPrintRoot .balance-wheel-chart,
+  #plannerPrintRoot .balance-wheel-controls { min-width:0;border:1px solid #ccc;padding:2mm;background:#fff;color:#111;break-inside:avoid }
+  #plannerPrintRoot [data-print-source-id=balanceWheelSvg] { display:block;width:100%;height:auto;max-width:130mm }
+  #plannerPrintRoot .balance-wheel-labels,
+  #plannerPrintRoot .balance-wheel-labels text { fill:#111 }
+  #plannerPrintRoot .balance-wheel-row { display:grid;grid-template-columns:minmax(0,1fr) auto;gap:2mm;padding:2mm;border-bottom:1px solid #ccc;break-inside:avoid }
+  #plannerPrintRoot :is(.balance-wheel-name,.balance-wheel-score) { color:#111 }
+}
+
+@media(max-width:650px){
+ #balanceWheelRoot .balance-wheel-toolbar { display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:6px }
+ #balanceWheelRoot .balance-wheel-toolbar>h2 { grid-column:1/-1 }
+ #balanceWheelRoot .balance-wheel-toolbar>#balanceWheelMonth { grid-column:span 4;width:100%;min-width:0;max-width:none;min-height:44px }
+ #balanceWheelRoot .balance-wheel-toolbar>.btn:nth-child(5),#balanceWheelRoot .balance-wheel-toolbar>.btn:nth-child(6) { grid-column:span 3 }
+ #balanceWheelRoot .balance-wheel-toolbar>.btn { width:100%;margin:0;padding:7px;min-height:44px }
+}
+body[data-device=phone] #balanceWheelRoot .balance-wheel-toolbar { display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:6px }
+body[data-device=phone] #balanceWheelRoot .balance-wheel-toolbar>h2 { grid-column:1/-1 }
+body[data-device=phone] #balanceWheelRoot .balance-wheel-toolbar>#balanceWheelMonth { grid-column:span 4;width:100%;min-width:0;max-width:none;min-height:44px }
+body[data-device=phone] #balanceWheelRoot .balance-wheel-toolbar>.btn:nth-child(5),body[data-device=phone] #balanceWheelRoot .balance-wheel-toolbar>.btn:nth-child(6) { grid-column:span 3 }
+body[data-device=phone] #balanceWheelRoot .balance-wheel-toolbar>.btn { width:100%;margin:0;padding:7px;min-height:44px }

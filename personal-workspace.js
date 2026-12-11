@@ -1,4 +1,4 @@
-/* Magic Planner build: 48 */
+/* Magic Planner build: 49 */
 /* Personal views reuse canonical tasks, events, trip preparations and shared materials. */
 (function(root){
   'use strict';
@@ -10,17 +10,46 @@
   const el=(tag,text,cls)=>{const n=document.createElement(tag);if(text!=null)n.textContent=text;if(cls)n.className=cls;return n;};
   const button=(text,action,cls='btn secondary')=>{const n=el('button',text,cls);n.type='button';n.onclick=()=>attempt(action);return n;};
   const labelDate=date=>date?date.slice(8)+'.'+date.slice(5,7)+'.'+date.slice(0,4):'Без даты';
-  let ready=false,rendering=false,query='',category='',ramView=null,draft=null,legacyOpening=false;
+  const views=[['tasks','Дела'],['calendar','Календарь'],['wishes','Хочу'],['trips','Поездки'],['balance','Колесо баланса'],['maps','Карты'],['goals','Цели'],['care','Самочувствие']];
+  const selfViews=new Set(['maps','goals','care']);
+  let ready=false,rendering=false,query='',category='',ramView=null,draft=null,legacyOpening=false,nativeSpaceOpen=null,nativeViewOpen=null,selfRouting=false;
   const intents=new WeakMap();
   const fail=text=>{throw new Error(text);};
   function status(text=''){get('personalWorkspaceStatus').textContent=text;}
   function attempt(action){try{return action();}catch(e){status(e.message);return false;}}
   function requireOwner(o){if(!current(o))fail('Аккаунт или данные изменились. Повтори действие.');}
-  function view(){const saved=state.settings.personalWorkspace?.view;return ramView||(['tasks','calendar','wishes','trips'].includes(saved)?saved:'tasks');}
+  function view(){const saved=state.settings.personalWorkspace?.view;return ramView||(views.some(([key])=>key===saved)?saved:'tasks');}
   function setView(value,persist=true){
-    if(!['tasks','calendar','wishes','trips'].includes(value))return;
+    if(!views.some(([key])=>key===value))return;
     if(persist){const next={...(state.settings.personalWorkspace||{}),view:value};if(!same(next,state.settings.personalWorkspace)){state.settings.personalWorkspace=next;save();}ramView=null;}else ramView=value;
+    if(selfViews.has(value))selectSelf(value);
     status();render();
+  }
+  function selfArea(target){
+    if(['goals','monthlyGoalBox','goalLinksHost'].includes(target))return 'goals';
+    if(['body','developmentBodyHost','spaceCareMonth'].includes(target))return 'care';
+    const block=builderConfig().blocks.find(b=>b.id===target);if(block)return root.PlannerSpacesCore.areaFor('self',block);
+    const pane=target&&get(target)?.closest('[data-space-section="self"]');
+    return pane?.dataset.spaceArea||(selfViews.has(view())?view():root.PlannerSpaces.currentArea('self')||'maps');
+  }
+  function selectSelf(area,target,closeMaterials=true){
+    if(!ready||!nativeSpaceOpen||!nativeViewOpen||selfRouting)return true;
+    selfRouting=true;try{
+      if(closeMaterials&&root.OverviewFloatingWindows.isOpen('personalSelfMaterials'))root.OverviewFloatingWindows.close('personalSelfMaterials');
+      nativeSpaceOpen.call(root.PlannerSpaces,'self',target||'space-pane-self-'+area);
+      nativeViewOpen.call(root,'personal');
+      get('self').classList.add('active');root.PlannerSpaces.render();root.PlannerWorkspaceTools.render();return true;
+    }finally{selfRouting=false;}
+  }
+  function openSelf(target,area=selfArea(target)){
+    ramView=selfViews.has(area)?area:'maps';const result=selectSelf(ramView,target);render();return result;
+  }
+  function openSelfMaterials(){
+    const selected=root.PlannerSpaces.currentArea('self')||'care';selectSelf(selected,undefined,false);
+    const dialog=root.OverviewFloatingWindows.open('personalSelfMaterials');
+    get('self').classList.add('active');get('personalSelfMaterialArea').value=selected;root.PlannerSpaces.render();root.PlannerWorkspaceTools.render();
+    if(dialog&&!dialog.dataset.personalSelfClose){dialog.dataset.personalSelfClose='true';dialog.addEventListener('close',()=>{if(!selfRouting&&document.body.dataset.view==='personal'&&selfViews.has(view()))selectSelf(view());render();});}
+    return dialog;
   }
   const rows=()=>life().taskRows(state).filter(row=>row.section==='personal');
   function capture(row){return {...owner(),row,raw:row.task,before:JSON.stringify(row.task),date:row.date};}
@@ -122,17 +151,21 @@
     const past=trips.filter(t=>t.endDate<today()).sort((a,b)=>b.startDate.localeCompare(a.startDate));if(past.length){const details=el('details',null,'personal-trip-past'),old=el('div',null,'personal-trip-grid');details.append(el('summary','Прошедшие поездки · '+past.length));for(const trip of past)old.append(tripCard(trip));details.append(old);host.append(details);}
   }
   function openLegacy(){
+    if(selfViews.has(view()))return openSelfMaterials();
     if(legacyOpening)return;legacyOpening=true;try{const dialog=root.OverviewFloatingWindows.open('personalLegacy');root.PlannerSpaces.render();root.PlannerWorkspaceTools.render();return dialog;}finally{legacyOpening=false;}
   }
   function openMeeting(){root.openPlannerScheduleEntry(null,today(),600);const form=get('plannerScheduleForm');if(form?.elements.kind){form.elements.kind.value='personal';form.elements.kind.dispatchEvent(new Event('change',{bubbles:true}));}}
   function render(){
     if(!ready||rendering)return;rendering=true;try{
-      if(document.body.dataset.view!=='personal'&&!root.OverviewFloatingWindows.isOpen('personalLegacy'))return;
+      if(document.body.dataset.view!=='personal'&&!root.OverviewFloatingWindows.isOpen('personalLegacy')&&!root.OverviewFloatingWindows.isOpen('personalSelfMaterials'))return;
       get('personalWorkspaceTitle').textContent=builderConfig().sections.find(s=>s.id==='personal')?.title||'Личное';
       if(document.activeElement!==get('personalWorkspaceSearch'))get('personalWorkspaceSearch').value=query;
       for(const b of get('personalWorkspaceTabs').children)b.setAttribute('aria-pressed',String(b.dataset.personalView===view()));
-      for(const [key,id]of [['tasks','personalTasksHost'],['calendar','personalCalendarHost'],['wishes','personalWishesHost'],['trips','personalTripsHost']])get(id).hidden=view()!==key;
-      drawFilters();drawTasks();drawTrips();root.PersonalWishes.render(query);root.PersonalCalendar.render();
+      for(const [key,id]of [['tasks','personalTasksHost'],['calendar','personalCalendarHost'],['wishes','personalWishesHost'],['trips','personalTripsHost'],['balance','personalBalanceHost']])get(id).hidden=view()!==key;
+      get('personalSelfHost').hidden=!selfViews.has(view());
+      get('self').classList.toggle('active',selfViews.has(view())||root.OverviewFloatingWindows.isOpen('personalSelfMaterials'));
+      get('personalWorkspaceSearch').hidden=selfViews.has(view())||view()==='balance';get('personalWorkspaceCategories').hidden=get('personalWorkspaceSearch').hidden;
+      drawFilters();drawTasks();drawTrips();root.PersonalWishes.render(query);root.PersonalCalendar.render();root.BalanceWheel?.render();
     }finally{rendering=false;}
   }
   function makeDialogs(){
@@ -145,15 +178,22 @@
     const search=el('input');search.id='personalWorkspaceSearch';search.type='search';search.maxLength=2000;search.placeholder='Найти в личном';search.setAttribute('aria-label','Поиск в личном');search.oninput=()=>{query=search.value.slice(0,2000);render();};
     const add=button('+ Добавить',()=>{get('personalAddDialog')._owner=owner();get('personalAddDialog').showModal();});add.id='personalWorkspaceAdd';add.setAttribute('aria-haspopup','dialog');
     const cats=button('Категории',()=>root.PersonalWishes.openCategories());cats.id='personalWorkspaceCategories';const notes=button('Материалы',openLegacy);notes.id='personalWorkspaceNotes';toolbar.append(heading,search,add,cats,notes);workspace.append(toolbar);
-    const tabs=el('div');tabs.id='personalWorkspaceTabs';tabs.setAttribute('role','group');tabs.setAttribute('aria-label','Режим личного раздела');for(const [id,title]of [['tasks','Дела'],['calendar','Календарь'],['wishes','Хочу'],['trips','Поездки']]){const b=button(title,()=>setView(id));b.dataset.personalView=id;tabs.append(b);}workspace.append(tabs);
-    const filter=el('div');filter.id='personalWorkspaceFilter';workspace.append(filter);for(const id of ['personalTasksHost','personalCalendarHost','personalWishesHost','personalTripsHost']){const host=el('section');host.id=id;workspace.append(host);}const message=el('p',null,'small');message.id='personalWorkspaceStatus';message.setAttribute('role','status');message.setAttribute('aria-live','polite');workspace.append(message);
+    const tabs=el('div');tabs.id='personalWorkspaceTabs';tabs.setAttribute('role','group');tabs.setAttribute('aria-label','Режим личного раздела');for(const [id,title]of views){const b=button(title,()=>setView(id));b.dataset.personalView=id;tabs.append(b);}workspace.append(tabs);
+    const filter=el('div');filter.id='personalWorkspaceFilter';workspace.append(filter);for(const id of ['personalTasksHost','personalCalendarHost','personalWishesHost','personalTripsHost','personalBalanceHost','personalSelfHost']){const host=el('section');host.id=id;workspace.append(host);}const message=el('p',null,'small');message.id='personalWorkspaceStatus';message.setAttribute('role','status');message.setAttribute('aria-live','polite');workspace.append(message);
     const oldToolbar=page.querySelector(':scope>.builder-section-toolbar');if(oldToolbar)oldToolbar.hidden=true;const source=el('div');source.id='personalLegacySource';source.hidden=true;const actions=el('div',null,'helper-edit-actions');actions.append(button('+ Блок или таблица',()=>oldToolbar?.querySelector('[data-builder-add]')?.click()),button('Все блоки',()=>root.openBlockRegistry?.()));source.append(actions);
     for(const node of [...page.children])if(node!==oldToolbar)source.append(node);page.append(workspace,source);page.classList.add('personal-workspace-ready');installGuards(page);makeDialogs();
+    const self=get('self');if(self){get('personalSelfHost').append(self);self.classList.add('personal-unified-self');
+      const tools=el('div',null,'personal-self-material-tools');tools.id='personalSelfMaterialTools';const area=el('select');area.id='personalSelfMaterialArea';area.setAttribute('aria-label','Материалы прежнего раздела Я');for(const item of root.PlannerSpaces.areas('self'))area.append(new Option(item.label,item.id));area.onchange=()=>attempt(()=>{const observed=intents.get(area);if(observed)requireOwner(observed);selectSelf(area.value,undefined,false);render();});
+      tools.append(area,button('+ Блок или таблица',()=>self.querySelector(':scope>.builder-section-toolbar [data-builder-add]')?.click()),button('Все блоки',()=>root.openBlockRegistry?.()));self.prepend(tools);
+    }
     root.OverviewFloatingWindows.register('personalLegacy',{title:'Материалы и прежние планы',source:'personalLegacySource',parent:'personal',refresh:()=>{root.PlannerSpaces.render();root.PlannerWorkspaceTools.render();}});
-    root.PersonalWishes.init(get('personalWishesHost'));root.PersonalCalendar.init(get('personalCalendarHost'),{tasks:()=>rows().filter(r=>!r.task.done),openTime:(row,date)=>root.PlannerLife.openTaskTime(row,date),query:()=>query});ready=true;
-    const oldRender=renderAll;renderAll=function(){const result=oldRender.apply(this,arguments);render();return result;};const oldOpen=openPlannerView;openPlannerView=function(value){const result=oldOpen.apply(this,arguments);if(['planning','week','month'].includes(value)){setView('calendar',false);root.PersonalCalendar.setMode(value==='month'?'month':'week');}if(value==='personal')render();return result;};
-    const oldSpaces=root.PlannerSpaces.open;root.PlannerSpaces.open=function(section,target){const result=oldSpaces.apply(this,arguments);if(section==='personal'&&target){if(['planning','month','plannerPersonalCalendar'].includes(target)){setView('calendar',false);root.PersonalCalendar.setMode(target==='month'?'month':'week');}else if(target==='plannerSectionTasks-personal')setView('tasks',false);else if(['plannerTripsList','space-pane-personal-trips'].includes(target))setView('trips',false);else{const node=get(target),block=builderConfig().blocks.find(b=>b.id===target);if(block||node&&get('personalLegacySource').contains(node))openLegacy();}}return result;};
+    root.OverviewFloatingWindows.register('personalSelfMaterials',{title:'Материалы · Я и Личное',source:'self',parent:'personal',refresh:()=>{root.PlannerSpaces.render();root.PlannerWorkspaceTools.render();}});
+    root.PersonalWishes.init(get('personalWishesHost'));root.PersonalCalendar.init(get('personalCalendarHost'),{tasks:()=>rows().filter(r=>!r.task.done),openTime:(row,date)=>root.PlannerLife.openTaskTime(row,date),query:()=>query});root.BalanceWheel?.init(get('personalBalanceHost'));ready=true;
+    const oldRender=renderAll;renderAll=function(){const result=oldRender.apply(this,arguments);render();return result;};const oldOpen=openPlannerView;nativeViewOpen=oldOpen;openPlannerView=function(value){const aliases={self:['maps','plannerMindmapHost'],goals:['goals','goals'],mandatory:['goals','monthlyGoalBox'],body:['care','developmentBodyHost']};if(aliases[value])return openSelf(aliases[value][1],aliases[value][0]);const result=oldOpen.apply(this,arguments);if(['planning','week','month'].includes(value)){setView('calendar',false);root.PersonalCalendar.setMode(value==='month'?'month':'week');}if(value==='personal'){if(selfViews.has(view()))selectSelf(view());render();}return result;};
+    const oldSpaces=root.PlannerSpaces.open;nativeSpaceOpen=oldSpaces;root.PlannerSpaces.open=function(section,target){if(section==='self'||target&&get(target)?.closest('#self'))return openSelf(target);const result=oldSpaces.apply(this,arguments);if(section==='personal'&&target){if(['planning','month','plannerPersonalCalendar'].includes(target)){setView('calendar',false);root.PersonalCalendar.setMode(target==='month'?'month':'week');}else if(target==='plannerSectionTasks-personal')setView('tasks',false);else if(['plannerTripsList','space-pane-personal-trips'].includes(target))setView('trips',false);else{const node=get(target),block=builderConfig().blocks.find(b=>b.id===target);if(block||node&&get('personalLegacySource').contains(node))openLegacy();}}return result;};
+    const oldGoTo=workspaceGoTo;workspaceGoTo=function(id){if(get(id)?.closest('#self'))return openSelf(id);return oldGoTo.apply(this,arguments);};
+    if(get('goalLinksOpen'))get('goalLinksOpen').onclick=()=>openSelf('goalLinksHost','goals');
     document.addEventListener('planner:scope-change',()=>{query='';category='';ramView=null;draft=null;get('personalWorkspaceSearch').value='';get('personalTaskDialog').close();get('personalAddDialog').close();render();});render();
   }
-  root.PersonalWorkspace={render,setView,openTask,openLegacy};root.initPersonalWorkspace=init;
+  root.PersonalWorkspace={render,setView,openTask,openLegacy,openSelf};root.initPersonalWorkspace=init;
 })(typeof globalThis!=='undefined'?globalThis:this);
