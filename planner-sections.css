@@ -1,4 +1,4 @@
-/* Magic Planner build: 44 */
+/* Magic Planner build: 45 */
 .planning-tabs { display:flex;gap:8px;margin:0 0 18px;padding:5px;width:max-content;max-width:100%;border:1px solid var(--line);border-radius:16px;background:var(--panel) }
 body #planning .planning-tabs [role="tab"] { background:transparent;color:var(--text);border:0;min-height:42px;padding:10px 20px }
 body #planning .planning-tabs [role="tab"][aria-selected="true"] { background:var(--accent-dark);color:var(--on-accent);font-weight:650 }

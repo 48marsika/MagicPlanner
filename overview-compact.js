@@ -1,4 +1,4 @@
-/* Magic Planner build: 44 */
+/* Magic Planner build: 45 */
 /* Compact overview decorates source previews without changing records or preferences. */
 (function(root){
   'use strict';
@@ -72,8 +72,8 @@
     const region=(id,className='')=>{const node=document.createElement('div');node.id=id;node.className='overview-region '+className;return node;};
     const main=region('plannerOverviewMain','overview-exact-stack'),workspace=region('plannerOverviewWorkspace'),focus=region('plannerOverviewFocusPair','overview-exact-stack');
     focus.append(region('plannerOverviewWeekFocus'),region('plannerOverviewTimer'));workspace.append(region('plannerOverviewToday'),focus);main.append(region('plannerOverviewPriorities'),workspace);
-    const side=region('plannerOverviewSide','overview-exact-stack'),tools=region('plannerOverviewTools');tools.append(region('plannerOverviewHelper'),region('plannerOverviewTime'));
-    side.append(region('plannerOverviewCalendarSlot'),tools,region('plannerOverviewGoals'),region('plannerOverviewSavings'));
+    const side=region('plannerOverviewSide','overview-exact-stack'),sideBody=region('plannerOverviewSideBody','overview-exact-stack'),tools=region('plannerOverviewTools');tools.append(region('plannerOverviewHelper'),region('plannerOverviewTime'));
+    sideBody.append(tools,region('plannerOverviewGoals'),region('plannerOverviewSavings'));side.append(region('plannerOverviewCalendarSlot'),sideBody);
     layout.append(main,side,region('plannerOverviewHabits'));host.append(layout);
     const secondary=document.createElement('div');secondary.id='plannerOverviewSecondarySources';secondary.hidden=true;host.append(secondary);
     const calendar=document.createElement('article');calendar.id='plannerOverviewCalendar';calendar.className='card overview-calendar-card';get('plannerOverviewCalendarSlot').append(calendar);
@@ -96,6 +96,7 @@
     for(const [id,target]of [['plannerFocusTimer','plannerOverviewTimer'],['plannerWeekFocus','plannerOverviewWeekFocus'],['plannerHabitsMonth','plannerOverviewHabits']]){const card=sourceCard(id);if(card){card.hidden=false;move(card,target);}}
     for(const id of Object.values(nativeRegions)){const region=get(id);region.hidden=![...region.children].some(child=>!child.hidden);}
     get('plannerOverviewTools').hidden=![...get('plannerOverviewTools').children].some(child=>!child.hidden);
+    get('plannerOverviewSideBody').hidden=![...get('plannerOverviewSideBody').children].some(child=>!child.hidden);
     renderCalendar();
   }
   function readonlyPreview(input){return [...nativeCards.values()].some(card=>card.contains(input));}
