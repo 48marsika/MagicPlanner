@@ -1,17 +1,21 @@
-/* Magic Planner build: 55 */
-.finance-workspace { display:grid;grid-template-columns:repeat(3,minmax(0,1fr));grid-auto-flow:row;align-items:stretch;gap:12px;margin:0 0 12px;min-width:0 }
+/* Magic Planner build: 56 */
+.finance-workspace { display:grid;grid-template-columns:repeat(6,minmax(0,1fr));grid-auto-flow:row;align-items:stretch;gap:8px;margin:0 0 8px;min-width:0 }
 .finance-dashboard-stack,.finance-dashboard-grid { display:contents }
 #financeDashboard-savings { grid-column:1;grid-row:1 }
 #financeDashboard-credit { grid-column:1;grid-row:2 }
-body .finance-dashboard-card { display:flex;flex-direction:column;align-items:stretch;gap:9px;min-width:0;width:100%;margin:0;padding:18px;border:1px solid var(--line);border-radius:16px;background:var(--panel);color:var(--text);font:inherit;text-align:left;cursor:pointer;box-shadow:none;transition:border-color .15s,background .15s }
+body .finance-dashboard-card { display:flex;flex-direction:column;align-items:stretch;gap:3px;min-width:0;width:100%;margin:0;padding:10px;border:1px solid var(--line);border-radius:12px;background:var(--panel);color:var(--text);font:inherit;text-align:left;cursor:pointer;box-shadow:none;transition:border-color .15s,background .15s }
+#financeWorkspaceRoot .finance-dashboard-card { min-height:84px;padding:10px }
 .finance-dashboard-card:hover { border-color:var(--accent);background:var(--theme-soft) }
 .finance-dashboard-card:focus-visible { outline:3px solid var(--accent);outline-offset:3px }
-.finance-dashboard-title { font-size:17px;font-weight:650;line-height:1.35;overflow-wrap:anywhere }
-.finance-dashboard-summary { display:flex;flex-direction:column;gap:6px;min-width:0 }
-.finance-dashboard-summary .small { color:var(--muted);line-height:1.5 }
-.finance-dashboard-value { font-size:26px;line-height:1.25;font-weight:700;overflow-wrap:anywhere }
+#financeWorkspaceRoot .finance-dashboard-title { font-size:14px;font-weight:650;line-height:1.3;overflow-wrap:anywhere }
+.finance-dashboard-summary { display:flex;flex-direction:column;gap:3px;min-width:0 }
+#financeWorkspaceRoot .finance-dashboard-summary .small { color:var(--muted);font-size:12px;line-height:1.25;overflow-wrap:anywhere }
+#financeWorkspaceRoot .finance-dashboard-value { font-size:20px;line-height:1.15;font-weight:700;overflow-wrap:anywhere }
+#financeWorkspaceRoot .finance-dashboard-card:not(#financeDashboard-savings):not(#financeDashboard-credit) .finance-dashboard-summary,
+#financeWorkspaceRoot .finance-savings-label { display:none }
+#financeWorkspaceRoot .finance-dashboard-summary progress { width:100%;height:5px;margin:0 }
 .finance-savings-label { font-size:12px;line-height:1.4;overflow-wrap:anywhere }
-.finance-dashboard-open { margin-top:auto;padding-top:4px;color:var(--accent);font-size:12px;font-weight:650 }
+.finance-dashboard-open { margin-top:auto;padding-top:2px;color:var(--accent);font-size:12px;font-weight:650 }
 #financeWorkspaceSources[hidden] { display:none!important }
 #treasury-budget { margin-block:12px }
 #financeDashboard { display:grid;gap:12px }
@@ -20,7 +24,8 @@ body .finance-dashboard-card { display:flex;flex-direction:column;align-items:st
 #financeDashboard .dashboard-heading { margin-bottom:0 }
 #financeDashboard .card :is(h2,h3) { margin-top:0 }
 #overviewWindow-financeIncome,#overviewWindow-financeExpenses,#overviewWindow-financeAnalysis,#overviewWindow-financeOfz,#overviewWindow-financePayments,#overviewWindow-financeUtilities { width:min(1000px,calc(100vw - 32px)) }
-@media(max-width:850px) { .finance-workspace { grid-template-columns:repeat(2,minmax(0,1fr)) } }
-@media(max-width:600px) { .finance-workspace { grid-template-columns:minmax(0,1fr) }#financeDashboard-savings,#financeDashboard-credit { grid-column:auto;grid-row:auto } }
-@media(max-width:430px) { body .finance-dashboard-card { padding:16px } }
+@media(max-width:1100px) { .finance-workspace { grid-template-columns:repeat(4,minmax(0,1fr)) } }
+@media(max-width:900px) { .finance-workspace { grid-template-columns:repeat(3,minmax(0,1fr)) } }
+@media(max-width:700px) { .finance-workspace { grid-template-columns:repeat(2,minmax(0,1fr)) } }
+@media(max-width:360px) { .finance-workspace { grid-template-columns:minmax(0,1fr) }#financeDashboard-savings,#financeDashboard-credit { grid-column:auto;grid-row:auto } }
 @media print { .finance-workspace { display:block }.finance-dashboard-grid { display:grid;grid-template-columns:repeat(2,minmax(0,1fr)) }.finance-dashboard-card { break-inside:avoid }.finance-dashboard-open { display:none!important } }

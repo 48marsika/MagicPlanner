@@ -1,4 +1,4 @@
-/* Magic Planner build: 55 */
+/* Magic Planner build: 56 */
 #notebookSpanish.spanish-practice { display:grid;gap:14px;min-width:0;color:var(--text);line-height:1.5 }
 #notebookSpanish[hidden],#notebookSpanish [hidden] { display:none!important }
 #notebookSpanish :is(h3,p) { margin:0 }

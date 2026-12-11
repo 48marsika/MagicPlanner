@@ -1,4 +1,4 @@
-/* Magic Planner build: 55 */
+/* Magic Planner build: 56 */
 (function(root){
   'use strict';
   const plain=v=>!!v&&typeof v==='object'&&!Array.isArray(v)&&Object.getPrototypeOf(v)===Object.prototype,clone=v=>JSON.parse(JSON.stringify(v)),same=(a,b)=>JSON.stringify(a)===JSON.stringify(b),sections=['work','personal','misc','other'],labels={work:'Работа',personal:'Личное',misc:'Дом',other:'Прочее'},weekdays=['Понедельник','Вторник','Среда','Четверг','Пятница','Суббота','Воскресенье'];

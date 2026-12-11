@@ -1,4 +1,4 @@
-/* Magic Planner build: 55 */
+/* Magic Planner build: 56 */
 /* Balance values keep their sphere colors; text follows the active theme. */
 #personalBalanceHost { min-width:0 }
 #balanceWheelRoot { display:grid;grid-template-columns:minmax(0,1fr);gap:12px;width:100%;min-width:0;color:var(--text) }
