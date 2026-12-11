@@ -1,4 +1,4 @@
-/* Magic Planner build: 47 */
+/* Magic Planner build: 48 */
 .planner-schedule-settings>.planner-schedule-import { display:block;flex:none;margin:14px 0 0;padding:14px 0 0;border-top:1px solid var(--line);width:100% }
 .planner-schedule-import label { display:grid;gap:8px;font-size:13px;font-weight:600;max-width:100% }
 .planner-schedule-import input { max-width:100%;font-size:13px }

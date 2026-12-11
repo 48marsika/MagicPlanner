@@ -1,4 +1,4 @@
-/* Magic Planner build: 47 */
+/* Magic Planner build: 48 */
 body #overview.overview-compact #cabinetBlocks { display:block }
 #plannerOverviewGrid { display:grid;grid-template-columns:minmax(0,1fr) clamp(200px,24%,300px) clamp(300px,30%,420px);grid-template-areas:"priorities priorities calendar" "today week tools" "today timer goals" "today savings savings" "habits habits habits";align-items:stretch;gap:10px;min-width:0 }
 #plannerOverviewMain,#plannerOverviewSide,#plannerOverviewWorkspace,#plannerOverviewFocusPair,#plannerOverviewSideBody { display:contents }

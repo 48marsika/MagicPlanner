@@ -1,4 +1,4 @@
-/* Magic Planner build: 47 */
+/* Magic Planner build: 48 */
 (function (root) {
   'use strict';
   const VERSION=5, PREFIX='magic-planner:v5:', LOCAL='local';

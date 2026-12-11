@@ -1,4 +1,4 @@
-/* Magic Planner build: 47 */
+/* Magic Planner build: 48 */
 #personal.personal-workspace-ready { --personal-task-columns:3;--personal-wish-columns:3;--personal-trip-columns:3 }
 #personal.personal-workspace-ready #personalWorkspaceRoot { display:grid;grid-template-columns:minmax(0,1fr);gap:12px;width:100%;min-width:0 }
 #personal.personal-workspace-ready #personalWorkspaceRoot [hidden],
@@ -191,3 +191,17 @@ body[data-device=phone] :is(.personal-workspace-dialog,.personal-wish-dialog,.pe
   #plannerPrintRoot[data-print-view=personal] .personal-calendar-day { display:block!important;min-height:0;padding:2mm;border:1px solid #ccc;background:#fff;color:#111;box-shadow:none;break-inside:avoid }
   #plannerPrintRoot[data-print-view=personal] .personal-calendar-event { display:block;margin-bottom:2mm;padding:2mm;border:1px solid #ccc;background:#fff;color:#111;break-inside:avoid }
 }
+
+/* Category colors are accents; text stays in the active theme's readable ink. */
+#personal.personal-workspace-ready [data-personal-color] { --personal-color:var(--accent) }
+#personal.personal-workspace-ready [data-personal-color=blue] { --personal-color:#4b88e8 }
+#personal.personal-workspace-ready [data-personal-color=green] { --personal-color:#40966b }
+#personal.personal-workspace-ready [data-personal-color=purple] { --personal-color:#a47bdc }
+#personal.personal-workspace-ready [data-personal-color=orange] { --personal-color:#cb913f }
+#personal.personal-workspace-ready [data-personal-color=pink] { --personal-color:#ce739c }
+#personal.personal-workspace-ready [data-personal-color=red] { --personal-color:#cf6671 }
+#personal.personal-workspace-ready [data-personal-color=teal] { --personal-color:#3e9f9e }
+#personal.personal-workspace-ready [data-personal-color=slate] { --personal-color:#8194aa }
+#personal.personal-workspace-ready :is(.personal-task-card,.personal-wish-card)[data-personal-color] { border-inline-start:3px solid var(--personal-color) }
+#personal.personal-workspace-ready [data-personal-category][data-personal-color]::before { content:'';display:inline-block;width:7px;height:7px;margin-inline-end:6px;border-radius:50%;background:var(--personal-color) }
+#personal.personal-workspace-ready .personal-wish-toolbar { display:none }
