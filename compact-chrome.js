@@ -1,4 +1,4 @@
-/* Magic Planner build: 53 */
+/* Magic Planner build: 54 */
 /* Presentation only: preserve the planner's controls, source DOM and stored preferences. */
 (function(root){
   'use strict';

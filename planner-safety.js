@@ -1,4 +1,4 @@
-/* Magic Planner build: 53 */
+/* Magic Planner build: 54 */
 (function(root){
   'use strict';
   const plain=v=>!!v&&typeof v==='object'&&!Array.isArray(v)&&Object.getPrototypeOf(v)===Object.prototype,clone=v=>JSON.parse(JSON.stringify(v)),same=(a,b)=>JSON.stringify(a)===JSON.stringify(b),bad=k=>['__proto__','constructor','prototype'].includes(k);

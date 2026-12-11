@@ -1,4 +1,4 @@
-/* Magic Planner build: 53 */
+/* Magic Planner build: 54 */
 /* Preserve the native Self source tree inside the single Personal workspace. */
 #personal.personal-workspace-ready #personalSelfHost { min-width:0;margin:0 }
 #personal.personal-workspace-ready #personalWorkspaceTabs { align-items:stretch }

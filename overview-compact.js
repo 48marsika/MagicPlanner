@@ -1,4 +1,4 @@
-/* Magic Planner build: 53 */
+/* Magic Planner build: 54 */
 /* Compact overview decorates source previews without changing records or preferences. */
 (function(root){
   'use strict';
@@ -48,6 +48,7 @@
   }
   function readonlyChecks(host){
     host.querySelectorAll('input[type="checkbox"]').forEach(input=>{
+      if(input.closest('#petCareToday'))return;
       const status=document.createElement('span');status.className='overview-readonly-check';status.textContent=input.checked?'✓':'○';status.setAttribute('role','img');status.setAttribute('aria-label',input.checked?'Выполнено':'Не выполнено');status.title=input.checked?'Выполнено':'Не выполнено';input.onchange=null;input.onclick=null;input.disabled=true;input.replaceWith(status);
     });
   }
@@ -99,7 +100,7 @@
     get('plannerOverviewSideBody').hidden=![...get('plannerOverviewSideBody').children].some(child=>!child.hidden);
     renderCalendar();
   }
-  function readonlyPreview(input){return [...nativeCards.values()].some(card=>card.contains(input));}
+  function readonlyPreview(input){return !input.closest('#petCareToday')&&[...nativeCards.values()].some(card=>card.contains(input));}
   function beginBatch(){
     batchDepth++;if(batchDepth!==1)return;observer?.disconnect();
     const node=document.activeElement;batchFocus={node,owner:owner(),selection:node?.selectionStart!==undefined?{start:node.selectionStart,end:node.selectionEnd}:null};
@@ -160,7 +161,7 @@
       bindLegacyHelpers();document.addEventListener('planner:scope-change',bindLegacyHelpers);
     }
     observer=new MutationObserver(records=>{
-      const independent='#plannerFocusTimer,#plannerWeekFocus,#plannerHabitsMonth,#plannerOverviewCalendar,#plannerClock,#plannerCalendarDate,#plannerTodaySchedule,#plannerAttention';
+      const independent='#plannerFocusTimer,#plannerWeekFocus,#plannerHabitsMonth,#plannerOverviewCalendar,#plannerClock,#plannerCalendarDate,#plannerTodaySchedule,#plannerAttention,#petCareToday';
       if(records.length&&records.every(record=>(record.target.nodeType===1?record.target:record.target.parentElement)?.closest(independent)))return;
       queue();
     });

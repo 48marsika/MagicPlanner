@@ -1,4 +1,4 @@
-/* Magic Planner build: 53 */
+/* Magic Planner build: 54 */
 .personal-canvas-launch { display:flex;align-items:center;gap:12px;flex-wrap:wrap }
 .personal-canvas-launch h2 { margin:0;font-size:19px }.personal-canvas-launch p { flex:1;margin:0 }
 .personal-canvas-source { display:flex;flex-direction:column;min-width:0;gap:8px;padding:12px;height:100%;color:var(--text);background:var(--panel) }

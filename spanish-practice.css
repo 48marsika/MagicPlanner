@@ -1,0 +1,32 @@
+/* Magic Planner build: 54 */
+#notebookSpanish.spanish-practice { display:grid;gap:14px;min-width:0;color:var(--text);line-height:1.5 }
+#notebookSpanish[hidden],#notebookSpanish [hidden] { display:none!important }
+#notebookSpanish :is(h3,p) { margin:0 }
+#notebookSpanish .small { color:var(--muted);font-size:13px }
+#notebookSpanish .spanish-practice-intro { display:grid;gap:7px }
+#notebookSpanish .spanish-practice-badge { justify-self:start;padding:4px 9px;border-radius:20px;background:var(--theme-soft);color:var(--text);font-size:12px;font-weight:650 }
+#notebookSpanish :is(.spanish-practice-card,.spanish-practice-quiz) { display:grid;gap:12px;min-width:0;padding:14px;border:1px solid var(--line);border-radius:14px;background:var(--panel) }
+#notebookSpanish h3 { font-size:16px;line-height:1.4 }
+#notebookSpanish .spanish-practice-row { display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap }
+#notebookSpanish .spanish-practice-count { color:var(--muted);font-size:12px }
+#notebookSpanish .spanish-practice-phrase { padding:7px 0;font-size:21px;font-weight:600;line-height:1.5;overflow-wrap:anywhere }
+#notebookSpanish .spanish-practice-translation { padding:10px;border-left:3px solid var(--accent);border-radius:0 8px 8px 0;background:var(--theme-soft);color:var(--text);font-size:16px;overflow-wrap:anywhere }
+#notebookSpanish .spanish-practice-actions { display:flex;align-items:center;flex-wrap:wrap;gap:8px;min-width:0 }
+#notebookSpanish .btn { box-sizing:border-box;min-height:44px;margin:0;padding:9px 12px;font:inherit;font-size:14px;line-height:1.4;white-space:normal }
+#notebookSpanish #spanishPracticeQuiz { display:grid;gap:14px;min-width:0;margin:0 }
+#notebookSpanish .spanish-practice-question-grid { display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;min-width:0 }
+#notebookSpanish .spanish-practice-question { display:grid;align-content:start;gap:8px;min-width:0;padding:11px;border:1px solid var(--line);border-radius:10px;background:var(--panel-strong) }
+#notebookSpanish label { display:grid;gap:8px;min-width:0;font-size:14px;line-height:1.5;overflow-wrap:anywhere }
+#notebookSpanish select { box-sizing:border-box;width:100%;min-width:0;max-width:100%;min-height:44px;padding:8px;border:1px solid var(--line);border-radius:9px;background:var(--panel-strong);color:var(--text);font:inherit;font-size:14px }
+#notebookSpanish .spanish-practice-feedback { padding-top:7px;border-top:1px solid var(--line);color:var(--text);font-size:13px;overflow-wrap:anywhere }
+#notebookSpanish .spanish-practice-feedback[data-correct=true] { border-color:var(--accent) }
+#notebookSpanish .spanish-practice-result { padding:10px;border-radius:10px;background:var(--theme-soft);color:var(--text);font-size:13px;overflow-wrap:anywhere }
+#notebookSpanish .spanish-practice-status { margin:0;padding:10px;border:1px solid var(--danger,#b44545);border-radius:9px;background:var(--panel-strong);color:var(--text);font-size:13px;overflow-wrap:anywhere }
+#notebookSpanish .spanish-practice-status:empty { display:none }
+#notebookSpanish :is(button,select):focus-visible { outline:2px solid var(--accent);outline-offset:3px }
+@media(max-width:600px) {
+  #notebookSpanish .spanish-practice-question-grid { grid-template-columns:minmax(0,1fr) }
+  #notebookSpanish :is(.spanish-practice-card,.spanish-practice-quiz) { padding:11px }
+  #notebookSpanish .spanish-practice-phrase { font-size:19px }
+  #notebookSpanish .spanish-practice-actions>.btn { flex:1 1 120px }
+}

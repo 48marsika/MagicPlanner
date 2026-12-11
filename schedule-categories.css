@@ -1,4 +1,4 @@
-/* Magic Planner build: 53 */
+/* Magic Planner build: 54 */
 .schedule-category-filters { display:flex;flex-wrap:wrap;align-items:end;gap:12px;padding:12px 0;margin:0 0 8px; }
 .schedule-category-filters>label,.schedule-category-create>label,.schedule-category-row>label { display:grid;gap:6px;font-size:12px;font-weight:600; }
 .schedule-category-filters select { min-width:155px;min-height:42px; }

@@ -1,4 +1,4 @@
-/* Magic Planner build: 53 */
+/* Magic Planner build: 54 */
 /* Review-only storage: native localStorage and account databases are never used. */
 (function(root){
   'use strict';
@@ -14,7 +14,7 @@
     const event=(id,title,offset,startMinute,kind,color)=>({id,title,date:add(monday,offset),startMinute,durationMinutes:50,kind,color,recurrence:'weekly',status:'scheduled',notes:'Пример события. Его можно изменить или удалить.',revision:0,createdAt:now,updatedAt:now});
     const task=(id,title,stage,offset,note='Пример задачи проекта')=>({id,title,stage,note,planning:{milestone:offset===0,deadline:offset===null?null:add(monday,offset),dependsOn:[]}});
     return {
-      notebookAdditions:{projects:{molva:{calendar:{[today]:'Пробная тема МОЛВЫ'},groups:[{id:'review-original-group',name:'Прежние идеи',items:[{id:'review-original-item',title:'Исходная заметка',note:'Тест сохранности'}]}]},lipchanka:{calendar:{[today]:'Пробная тема Липчанки'}}}},
+      notebookAdditions:{pets:[{id:'review-pet-barsik',name:'Барсик (пример)',species:'Кот/кошка',weight:'4,5',visit:add(today,1),files:[],careDates:[{id:'review-pet-food',title:'Купить корм (пример)',date:add(today,3),kind:'food',done:false}]},{id:'review-pet-rys',name:'Рыся (пример)',species:'Кот/кошка',weight:'3,8',visit:'',files:[]}],projects:{molva:{calendar:{[today]:'Пробная тема МОЛВЫ'},groups:[{id:'review-original-group',name:'Прежние идеи',items:[{id:'review-original-item',title:'Исходная заметка',note:'Тест сохранности'}]}]},lipchanka:{calendar:{[today]:'Пробная тема Липчанки'}}}},
       settings:{appearance:'cozy',theme:'emerald',monthlyTheme:false,device:'auto',title:'MagicPlanner · Режим примеров',quote:'Синтетические данные для проверки интерфейса',opacity:93,customBg:'',sidebarCollapsed:false,overviewWidgets:{titles:{moment:'Время и календарь',countdown:'До маленькой цели'},countdown:{title:'Завершить пробный план',date:add(today,14)}}},
       week:Object.fromEntries(['Понедельник','Вторник','Среда','Четверг','Пятница','Суббота','Воскресенье'].map((day,index)=>[day,[{text:index===0?'Попробовать новую доску':'',done:false},{text:'',done:false}]])),
       weekStart:monday,yearGoals:[{text:'Прочитать 12 книг',done:false}],weeklyFocus:{[monday]:'Сделать важное и оставить время для отдыха'},habits:[{name:'Прогулка',checks:{[today]:true}},{name:'Чтение',checks:{}}],
