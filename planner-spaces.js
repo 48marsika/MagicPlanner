@@ -1,4 +1,4 @@
-/* Magic Planner build: 46 */
+/* Magic Planner build: 47 */
 /* Profile pages share their original editors and records; no migration on read. */
 (function(root){
   'use strict';

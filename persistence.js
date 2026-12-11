@@ -1,4 +1,4 @@
-/* Magic Planner build: 46 */
+/* Magic Planner build: 47 */
 (function (root) {
   'use strict';
   const VERSION=5, PREFIX='magic-planner:v5:', LOCAL='local';
@@ -13,6 +13,7 @@
   function validatePlannerExtensions(value){
     const taskExtras=[...Object.values(value.week||{}).flat(),...(value.inbox||[]),...(value.scheduledWeekTasks||[]).map(x=>x.task)],cardExtras=['molvaCards','lipchankaCards','peresvetCards'].flatMap(k=>value[k]||[]),expenseExtras=Object.values(value.expenseBudgets||{}).flatMap(x=>x.expenses||[]);
     const extensionChecks=[['QuarterlyBudgetCore','quarterly-budget',Object.values(value.expenseBudgets||{}).some(record=>record.quarterlyBudget!==undefined)],['PlannerSafetyCore','planner-safety',value.recoveryBin!==undefined],['PlannerLifeCore','planner-life',value.lifePlan!==undefined||taskExtras.some(x=>x&&(x.plannerSection!==undefined||x.returnOn!==undefined))],['PlannerUxCore','planner-ux',value.settings?.uiDensity!==undefined],['WorkCoachCore','work-coach',value.workCoach!==undefined||(value.scheduleEntries||[]).some(e=>e.lessonReview!==undefined||Object.values(e.exceptions||{}).some(x=>x.lessonReview!==undefined))],['ProjectPlanningCore','project-planning',value.projectPlanning!==undefined||cardExtras.some(c=>c.planning!==undefined)],['LearningWorkspaceCore','learning-workspace',value.learningWorkspace!==undefined],['FinancePlanningCore','finance-planning',value.financePlanning!==undefined||(value.treasury?.payments||[]).some(x=>x.planning!==undefined)||expenseExtras.some(x=>x.review!==undefined)||(value.treasury?.funds||[]).some(x=>x.planning!==undefined)||value.savings52?.active?.planning!==undefined||[...(value.savings52?.pots||[]),...(value.savings52?.history||[])].some(x=>x.planning!==undefined)],['HomeRoutinesCore','home-routines',value.homeRoutines!==undefined],['PlannerFocusHabitsCore','focus-habits',(value.habits||[]).some(x=>x.frequency!==undefined||x.skips!==undefined)]];
+    extensionChecks.push(['PersonalWishesCore','personal-wishes',value.personalLife!==undefined||taskExtras.some(x=>x&&(x.personalCategoryId!==undefined||x.personalWaiting!==undefined))],['PersonalCalendarCore','personal-calendar',value.settings?.personalCalendar!==undefined]);
     for(const [name,file,needed]of extensionChecks){if(!needed)continue;const core=root[name]||(typeof module!=='undefined'&&typeof require==='function'?require('./'+file+'.js'):null);if(!core?.validateState)throw new Error('Не загружена проверка новых разделов: '+file);core.validateState(value);}
 
     if(value.settings?.customColors!==undefined){

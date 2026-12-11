@@ -1,4 +1,4 @@
-/* Magic Planner build: 46 */
+/* Magic Planner build: 47 */
 /* Planning metadata extends canonical records. Reading never posts an expense or creates a month. */
 (function(root){
   'use strict';
