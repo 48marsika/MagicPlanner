@@ -1,4 +1,4 @@
-/* Magic Planner build: 49 */
+/* Magic Planner build: 52 */
 /* Native DOM nodes and SVG connections; no external runtime or remote data. */
 (function(root){
   'use strict';

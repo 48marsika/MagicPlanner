@@ -1,4 +1,4 @@
-/* Magic Planner build: 49 */
+/* Magic Planner build: 52 */
 /* Account-owned color choices extend the selected theme without changing it. */
 (function(root){
   'use strict';

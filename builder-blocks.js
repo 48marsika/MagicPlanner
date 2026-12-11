@@ -1,4 +1,4 @@
-/* Magic Planner build: 49 */
+/* Magic Planner build: 52 */
 /* Registry records are shared; a section stores only their stable IDs. */
 const BuilderBlocksCore = (() => {
   const fieldTypes = ['text','number','date','checkbox'];
@@ -299,6 +299,7 @@ function renderSectionBlocks(section,host) {
     const block = blocks.get(id);
     let content = '';
     if (block.type === 'widget') content = builderWidgetHTML(block);
+    else if (block.marketing && globalThis.MarketingWorkspace) content = globalThis.MarketingWorkspace.placeholder(block);
     else if (block.type === 'note') content = (block.image && BuilderBlocksCore.safeImage(block.image,1400000) ? '<img class="builder-note-image" src="' + builderEscape(block.image) + '" alt="' + builderEscape(block.title) + '">' : '') + '<div class="builder-note-body">' + builderEscape(block.body || 'Пока пусто. Нажми «Изменить», чтобы добавить запись.') + '</div>';
     else if (block.type === 'table') {
       const data = block.table || {columns:[],rows:[]};
@@ -316,6 +317,7 @@ function renderSectionBlocks(section,host) {
     builderRowVersions.set(button,BuilderBlocksCore.clone(row));
   });
   host.querySelectorAll('input,button').forEach(element => builderRenderScopes.set(element,builderBlocksScope()));
+  globalThis.MarketingWorkspace?.bind(host);
 }
 function builderTablePrintSnapshot(id) {
   const block = builderBlocksAPI().config().blocks.find(block => block.id === id);

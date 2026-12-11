@@ -1,4 +1,4 @@
-const BUILD='51';
+const BUILD='52';
 const CACHE='magic-planner-v'+BUILD;
 const scope=new URL(self.registration.scope);
 const shell=new URL('index.html?planner-build='+BUILD,scope);
@@ -14,9 +14,7 @@ releaseAssets.push(...['quarterly-budget.js','quarterly-budget.css','today-sched
 releaseAssets.push(...['project-week.js','project-workspace.js','project-workspace.css'].map(path=>[new URL(path+'?planner-build='+BUILD,scope),'/* Magic Planner build: '+BUILD+' */']));
 releaseAssets.push(...['personal-wishes.js','personal-calendar.js','personal-workspace.js','personal-workspace.css'].map(path=>[new URL(path+'?planner-build='+BUILD,scope),'/* Magic Planner build: '+BUILD+' */']));
 releaseAssets.push(...['balance-wheel.js','balance-wheel.css','personal-unified.css'].map(path=>[new URL(path+'?planner-build='+BUILD,scope),'/* Magic Planner build: '+BUILD+' */']));
-const updatedPaths=new Set(['development.js','planner.js','sidebar-builder.js','persistence.js','notebook-additions.css']);
-for(let i=1;i<releaseAssets.length;i++){const [url]=releaseAssets[i];const name=url.pathname.split('/').pop(),version=updatedPaths.has(name)?'50':'49';url.searchParams.set('planner-build',version);releaseAssets[i]=[url,'/* Magic Planner build: '+version+' */'];}
-releaseAssets.push([new URL('notebook-additions.js?planner-build=51',scope),'/* Magic Planner build: 51 */'],[new URL('notebook-additions.css?planner-build=50',scope),'/* Magic Planner build: 50 */']);
+releaseAssets.push(...['notebook-additions.js','notebook-additions.css','marketing-template-core.js','marketing-workspace.js','marketing-workspace.css'].map(path=>[new URL(path+'?planner-build='+BUILD,scope),'/* Magic Planner build: '+BUILD+' */']));
 const releaseUrls=new Set(releaseAssets.map(([url])=>url.href));
 
 self.addEventListener('install', event=>{

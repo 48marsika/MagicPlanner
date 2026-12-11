@@ -17,7 +17,7 @@ test('saved views validate bounded plain values and preserve legacy absence',()=
   const data=C.clone(valid);C.removeView(data,valid.views[0]);data.views.push({id:'later',name:'Другой',sectionId:'work',query:'',type:'all'});C.restoreView(data,valid.views[0],0);assert.equal(data.views.length,2);assert.throws(()=>C.restoreView(data,valid.views[0],0));
 });
 test('template preview definitions stay pure and explicit create uses shared builder records',()=>{
-  const s=seed(),before=JSON.stringify(s);assert.equal(C.templates.length,7);assert.equal(C.recommendedTemplate('misc','shopping'),'shopping-list');assert.equal(C.recommendedTemplate('personal','trips'),'trip-note');assert.equal(C.recommendedTemplate('self','care'),'reflection-note');assert.equal(JSON.stringify(s),before);
+  const s=seed(),before=JSON.stringify(s);assert.equal(C.templates.length,8);assert.equal(C.recommendedTemplate('misc','shopping'),'shopping-list');assert.equal(C.recommendedTemplate('personal','trips'),'trip-note');assert.equal(C.recommendedTemplate('self','care'),'reflection-note');assert.equal(JSON.stringify(s),before);
   for(const template of C.templates){const config={version:1,sections:[{id:'work',title:'Работа',blocks:[]}],blocks:[]};const block=C.createTemplate(config,'work',template.key,template.title,B);assert.equal(config.blocks.length,1);assert.deepEqual(config.sections[0].blocks,[block.id]);assert.equal(block.templateKey,template.key);if(template.type==='table'){assert.equal(block.table.rows.length,template.rows);assert.deepEqual(block.table.columns.map(c=>[c.label,c.type]),template.columns);}}
 });
 

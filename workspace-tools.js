@@ -1,4 +1,4 @@
-/* Magic Planner build: 49 */
+/* Magic Planner build: 52 */
 /* Search and filters read existing records; templates create one explicit shared block. */
 (function(root){
   'use strict';
@@ -61,6 +61,7 @@
       (record.locator.collection==='workspaceBuilder'?blockMatches(blocks.get(record.locator.id)||{},{query}):terms.every(term=>norm(record.title+'\n'+record.text).includes(term)))).slice(0,Math.max(1,Math.min(200,limit)));
   }
   const templates=[
+    {key:'smm-marketing',title:'SMM и маркетинг',type:'note',body:'12 пустых блоков: Срочно; фокус недели, месяца, квартала и года; аудитория; контент-стратегия; крупный контент-календарь; воронка; аналитика; банк идей; конкуренты. Названия, размеры и содержание можно менять.'},
     {key:'meeting-note',title:'Конспект',type:'note',body:'Тема\n\nКлючевые мысли\n\nСледующий шаг'},
     {key:'project-note',title:'Идея проекта',type:'note',body:'Цель\n\nИдея\n\nЧто проверить\n\nПервый шаг'},
     {key:'task-table',title:'План задач',type:'table',columns:[['Задача','text'],['Срок','date'],['Готово','checkbox']],rows:3},
@@ -72,6 +73,7 @@
   function recommendedTemplate(sectionId,areaId){return {shopping:'shopping-list',trips:'trip-note',care:'reflection-note',notes:'meeting-note',decisions:'project-note',reference:'measurement-table',materials:'task-table',routines:'task-table',plans:'task-table',ideas:'project-note'}[areaId]||'meeting-note';}
   function createTemplate(config,sectionId,key,title,B){
     const template=templates.find(item=>item.key===key);if(!template)fail('Выбери существующий шаблон.');
+    if(key==='smm-marketing'){const M=root.MarketingTemplateCore||(typeof require==='function'?require('./marketing-template-core.js'):null);if(!M)fail('Шаблон SMM ещё не загружен.');const block=M.make(B);block.title=B.title(title||template.title);config.blocks.push(block);B.attach(config,sectionId,block.id);return block;}
     const block=B.make(template.type,{title:title||template.title,body:template.body});block.templateKey=template.key;
     config.blocks.push(block);
     if(template.columns){template.columns.forEach(([label,type],index)=>{if(index<block.table.columns.length)B.editColumn(config,block.id,block.table.columns[index].id,label,type);else B.addColumn(config,block.id,label,type);});for(let i=0;i<template.rows;i++)B.addRow(config,block.id);}
@@ -172,8 +174,8 @@
   function saveTemplate(event){
     event.preventDefault();const context=templateContext;try{
       requireOwner(context);const title=BuilderBlocksCore.title(get('workspaceTemplateTitle').value),key=get('workspaceTemplateSelect').value;let created;
-      const result=root.PlannerBuilder.mutate(data=>{requireOwner(context);const block=createTemplate(data,context.sectionId,key,title,BuilderBlocksCore);if(context.areaId){const areas=root.PlannerSpaces?.areas?.(context.sectionId)||[];if(!areas.some(area=>area.id===context.areaId))fail('Секция уже недоступна. Открой шаблоны заново.');block.workspaceAreas={[context.sectionId]:context.areaId};}created=clone(block);},{scope:context.scope});if(result?.ok===false||!created)fail('Блок не сохранён. Открой шаблоны заново.');get('workspaceTemplateDialog').close();
-      remember('Шаблон добавлен',()=>root.PlannerBuilder.mutate(data=>{const currentBlock=BuilderBlocksCore.find(data,created.id),placements=data.sections.filter(section=>section.blocks.includes(created.id)).map(section=>section.id);if(!equal(currentBlock,created)||!equal(placements,[context.sectionId]))fail('Блок уже изменён или размещён ещё где-то. Отмена сохранит эти изменения.');BuilderBlocksCore.remove(data,created.id);},{scope:context.scope}),context.scope);setFilter(context.sectionId,{});renderPlannerWorkspaceTools();
+      const mutate=callback=>key==='smm-marketing'&&root.MarketingWorkspace?.mutateBuilder?root.MarketingWorkspace.mutateBuilder(context,callback):root.PlannerBuilder.mutate(callback,{scope:context.scope});const result=mutate(data=>{requireOwner(context);const block=createTemplate(data,context.sectionId,key,title,BuilderBlocksCore);if(context.areaId){const areas=root.PlannerSpaces?.areas?.(context.sectionId)||[];if(!areas.some(area=>area.id===context.areaId))fail('Секция уже недоступна. Открой шаблоны заново.');block.workspaceAreas={[context.sectionId]:context.areaId};}created=clone(block);});if(result?.ok===false||!created)fail('Блок не сохранён. Открой шаблоны заново.');get('workspaceTemplateDialog').close();
+      remember('Шаблон добавлен',()=>mutate(data=>{const currentBlock=BuilderBlocksCore.find(data,created.id),placements=data.sections.filter(section=>section.blocks.includes(created.id)).map(section=>section.id);if(!equal(currentBlock,created)||!equal(placements,[context.sectionId]))fail('Блок уже изменён или размещён ещё где-то. Отмена сохранит эти изменения.');BuilderBlocksCore.remove(data,created.id);}),context.scope);setFilter(context.sectionId,{});renderPlannerWorkspaceTools();
     }catch(error){get('workspaceTemplateError').textContent=error.message;}
   }
   function initPlannerWorkspaceTools(){
