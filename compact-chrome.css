@@ -1,4 +1,4 @@
-/* Magic Planner build: 44 */
+/* Magic Planner build: 45 */
 body[data-compact-chrome] #cabinetHome { display:none!important }
 body[data-compact-chrome] .app { padding-top:10px }
 body[data-compact-chrome] .app>.planner-masthead { min-height:38px;margin-bottom:8px;padding:0 0 8px;gap:8px;flex-wrap:wrap }
@@ -24,6 +24,20 @@ body[data-compact-chrome] .app>.view>.planner-space-panels>.planner-space-pane>.
 body[data-compact-chrome] .app>.view>.planner-space-panels>.planner-space-pane>.card>.row-between :is(h2,h3) { margin:0 }
 body[data-compact-chrome] .app>.view>.builder-section-blocks { gap:12px;margin-top:10px }
 body[data-compact-chrome] .app>.view>.workspace-tools-filter { margin-block:8px;gap:6px;padding:8px }
+@media screen {
+  body[data-compact-chrome] .app>#settings #space-pane-settings-appearance { grid-template-columns:repeat(2,minmax(0,1fr)) }
+  body[data-compact-chrome] .app>#settings #space-pane-settings-appearance>.setting:first-child { grid-column:1/-1 }
+  body[data-compact-chrome] .app>#settings>.planner-space-panels>.planner-space-pane>.setting { align-self:stretch }
+  body[data-compact-chrome] .app>#settings #space-pane-settings-appearance>.btn { grid-column:1/-1;justify-self:start }
+  body[data-compact-chrome] .app>#settings #space-pane-settings-appearance>.setting:has(.theme-chips) { grid-column:1/-1 }
+  body[data-compact-chrome] .app>#work #space-pane-work-materials>#workCoachMessage:empty,
+  body[data-compact-chrome] .app>#projects #space-pane-projects-tasks>#projectPlanningMessage:empty { display:none }
+  body[data-compact-chrome] .app>#self #space-pane-self-maps>#plannerMindmapHost,
+  body[data-compact-chrome] .app>#self #space-pane-self-care>#developmentBodyHost { margin-block:0 }
+  body[data-compact-chrome] .app>.view:not(#overview):not(#treasury) .builder-section-blocks { gap:12px;margin-block:10px 0 }
+  body[data-compact-chrome] .app>.view:not(#overview):not(#treasury) .builder-section-blocks>.builder-block { margin-block:0 }
+  body[data-compact-chrome] .app>#projects #space-pane-projects-tasks .molva-board-columns { align-items:stretch }
+}
 @media(min-width:761px) {
   body[data-compact-chrome] .app>.view>.planner-space-panels>.planner-space-pane>.card>.row-between>.btn,
   body[data-compact-chrome] .app>.view>.planner-space-panels>.planner-space-pane>.work-coach>.work-coach-heading>.btn { width:auto;flex:0 0 auto;white-space:nowrap }
@@ -36,8 +50,12 @@ body[data-compact-chrome] .app>.view>.workspace-tools-filter { margin-block:8px;
   body[data-compact-chrome] .app>.view>.compact-section-toolbar { padding:6px 8px;gap:6px;flex-wrap:wrap }
   body[data-compact-chrome] .app>.view>.compact-section-toolbar>.builder-section-label { flex:1 1 90px;width:auto }
   body[data-compact-chrome] .app>.view>.planner-space-tabs { margin:4px 0 8px;gap:4px }
+  body[data-compact-chrome] .app>.view:not(#overview):not(#treasury) .builder-section-blocks { gap:10px }
   body[data-compact-chrome] .app>.view>.compact-control-heading,
   body[data-compact-chrome] .app>.view>#cabinet>.compact-control-heading { flex-wrap:wrap;margin-bottom:8px }
+}
+@media screen and (max-width:650px) {
+  body[data-compact-chrome] .app>#settings #space-pane-settings-appearance { grid-template-columns:minmax(0,1fr) }
 }
 @media print {
   body[data-compact-chrome] .app>.view>.compact-heading-only,

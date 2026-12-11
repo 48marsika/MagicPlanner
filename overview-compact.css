@@ -1,13 +1,21 @@
-/* Magic Planner build: 44 */
+/* Magic Planner build: 45 */
 body #overview.overview-compact #cabinetBlocks { display:block }
-#plannerOverviewGrid { display:grid;grid-template-columns:minmax(0,2fr) minmax(280px,1fr);align-items:start;gap:12px;min-width:0 }
+#plannerOverviewGrid { display:grid;grid-template-columns:minmax(0,1fr) clamp(200px,24%,300px) clamp(300px,30%,420px);grid-template-areas:"priorities priorities calendar" "today week tools" "today timer goals" "today savings savings" "habits habits habits";align-items:stretch;gap:10px;min-width:0 }
+#plannerOverviewMain,#plannerOverviewSide,#plannerOverviewWorkspace,#plannerOverviewFocusPair,#plannerOverviewSideBody { display:contents }
+#plannerOverviewPriorities { grid-area:priorities }
+#plannerOverviewCalendarSlot { grid-area:calendar }
+#plannerOverviewToday { grid-area:today }
+#plannerOverviewWeekFocus { grid-area:week }
+#plannerOverviewTimer { grid-area:timer }
+#plannerOverviewGoals { grid-area:goals }
+#plannerOverviewSavings { grid-area:savings }
 .overview-exact-stack { display:flex;flex-direction:column;gap:10px;min-width:0 }
-#plannerOverviewWorkspace { display:grid;grid-template-columns:minmax(0,1.8fr) minmax(200px,1fr);align-items:start;gap:10px;min-width:0 }
-#plannerOverviewHabits { grid-column:1/-1 }
-.overview-region { min-width:0 }
+#plannerOverviewHabits { grid-area:habits;grid-column:1/-1 }
+.overview-region { display:flex;flex-direction:column;align-self:stretch;min-width:0 }
 .overview-region[hidden],#plannerOverviewSecondarySources[hidden],body #overview.overview-compact [data-cabinet-block][hidden] { display:none!important }
-body #overview.overview-compact .overview-region > .card { width:100%;max-width:100%;min-width:0;margin:0;padding:14px;border-radius:16px }
-#plannerOverviewTools { display:grid;grid-template-columns:repeat(2,minmax(0,1fr));align-items:start;gap:8px;min-width:0;max-width:100% }
+body #overview.overview-compact .overview-region > .card { flex:1;width:100%;max-width:100%;min-width:0;margin:0;padding:14px;border-radius:16px }
+body #overview.overview-compact #plannerOverviewPriorities > [data-cabinet-block="priorities"] { display:flex;flex-direction:column;flex:1;min-height:0 }
+#plannerOverviewTools { grid-area:tools;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));align-items:stretch;gap:10px;min-width:0;max-width:100% }
 body #overview.overview-compact #plannerOverviewFocusPair > .overview-region > .card { min-height:0;height:auto }
 body #overview.overview-compact #plannerOverviewFocusPair .row-between { gap:6px;flex-wrap:wrap }
 body #overview.overview-compact #plannerFocusCountdown { font-size:42px;line-height:1.2;margin:8px 0 }
@@ -68,7 +76,7 @@ body #overview.overview-compact .workspace-goal-list li { margin:6px 0;font-size
 body #overview.overview-compact .workspace-savings-progress { padding:7px 0 }
 body #overview.overview-compact .workspace-savings-progress .row-between { font-size:12px }
 body #overview.overview-compact .workspace-savings-progress p { font-size:11px }
-body #overview.overview-compact .month-priority-grid { grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;align-items:start }
+body #overview.overview-compact .month-priority-grid { flex:1;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px;align-items:stretch }
 body #overview.overview-compact .month-priority { border-radius:12px }
 body #overview.overview-compact .month-priority-top { padding:7px 8px;min-height:40px;flex-wrap:wrap }
 body #overview.overview-compact .month-priority-placeholder { display:none!important }
@@ -76,15 +84,18 @@ body #overview.overview-compact .month-priority-image { height:96px }
 body #overview.overview-compact .month-priority-text { padding:8px;font-size:12px;line-height:1.4 }
 body #overview.overview-compact .month-priority.is-empty .month-priority-text { display:none }
 body #overview.overview-compact .month-priority.is-empty .cabinet-link { font-weight:650 }
+body #overview.overview-compact #plannerOverviewCalendar { padding:10px }
 body #overview.overview-compact .overview-calendar-card > h2 { margin:0 0 7px;text-transform:capitalize;font-size:15px }
 .overview-month-calendar { width:100%;table-layout:fixed;border-collapse:collapse;font-size:12px;text-align:center }
 .overview-month-calendar th { padding:3px 0 5px;color:var(--muted);font-size:10px;font-weight:650 }
-.overview-month-calendar td { padding:1px 0;height:25px;border:0 }
-.overview-month-calendar time { display:inline-flex;align-items:center;justify-content:center;width:25px;height:25px;border-radius:50%;font-variant-numeric:tabular-nums }
+.overview-month-calendar td { padding:1px 0;height:22px;border:0 }
+.overview-month-calendar time { display:inline-flex;align-items:center;justify-content:center;width:22px;height:22px;border-radius:50%;font-variant-numeric:tabular-nums }
 .overview-month-calendar .is-today time { background:var(--accent-dark);color:var(--on-accent);font-weight:750 }
-@media(max-width:1100px) { #plannerOverviewGrid { grid-template-columns:minmax(0,1fr) }body #overview.overview-compact .month-priority-grid { grid-template-columns:repeat(2,minmax(0,1fr)) } }
-@media(max-width:600px) { #plannerOverviewWorkspace { grid-template-columns:minmax(0,1fr) }body #overview.overview-compact #plannerFocusCountdown { font-size:34px } }
-body[data-device="phone"] #plannerOverviewGrid,body[data-device="phone"] #plannerOverviewWorkspace { grid-template-columns:minmax(0,1fr) }
+@media(max-width:1100px) { #plannerOverviewGrid { grid-template-columns:minmax(0,1.3fr) minmax(240px,1fr);grid-template-areas:"priorities calendar" "today tools" "today week" "today timer" "goals savings" "habits habits" }body #overview.overview-compact .month-priority-grid { grid-template-columns:repeat(2,minmax(0,1fr)) } }
+body[data-device="tablet"] #plannerOverviewGrid { grid-template-columns:minmax(0,1.3fr) minmax(240px,1fr);grid-template-areas:"priorities calendar" "today tools" "today week" "today timer" "goals savings" "habits habits" }
+body[data-device="tablet"] #overview.overview-compact .month-priority-grid { grid-template-columns:repeat(2,minmax(0,1fr)) }
+@media(max-width:600px) { #plannerOverviewGrid,body[data-device] #plannerOverviewGrid { grid-template-columns:minmax(0,1fr);grid-template-areas:"priorities" "calendar" "tools" "today" "week" "timer" "goals" "savings" "habits" }body #overview.overview-compact #plannerFocusCountdown { font-size:34px } }
+body[data-device="phone"] #plannerOverviewGrid { grid-template-columns:minmax(0,1fr);grid-template-areas:"priorities" "calendar" "tools" "today" "week" "timer" "goals" "savings" "habits" }
 body[data-device="phone"] #overview.overview-compact .month-priority-grid { grid-template-columns:repeat(2,minmax(0,1fr)) }
 body[data-overview-presentation="exact"] #cabinetLayoutDialog :is(.cabinet-layout-handle,[data-layout-move]) { display:none }
 body[data-overview-presentation="exact"] #cabinetLayoutDialog :is([data-layout-key="nextEvent"],[data-layout-key="countdown"],[data-layout-key="monthlyGoals"],[data-layout-key="development"],[data-layout-key="habits"]) { display:none }

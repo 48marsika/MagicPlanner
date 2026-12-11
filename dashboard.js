@@ -1,4 +1,4 @@
-/* Magic Planner build: 44 */
+/* Magic Planner build: 45 */
 /* Account-owned dashboard preferences; all task/event views use existing records. */
 (function(root){
   'use strict';

@@ -1,4 +1,4 @@
-/* Magic Planner build: 44 */
+/* Magic Planner build: 45 */
 /* A second entry point to the existing, account-scoped student balance panel. */
 (function(root){
   'use strict';
