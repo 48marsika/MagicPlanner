@@ -1,4 +1,4 @@
-/* Magic Planner build: 49 */
+/* Magic Planner build: 52 */
 /* Generic private-file import. No personal roster is embedded in this module. */
 (function(root){
   'use strict';

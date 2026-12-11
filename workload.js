@@ -1,4 +1,4 @@
-/* Magic Planner build: 49 */
+/* Magic Planner build: 52 */
 (function(root) {
   'use strict';
   const schedule = () => typeof PlannerScheduleCore !== 'undefined' ? PlannerScheduleCore : require('./schedule.js');
