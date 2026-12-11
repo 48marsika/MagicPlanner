@@ -1,4 +1,4 @@
-/* Magic Planner build: 54 */
+/* Magic Planner build: 55 */
 /* Dashboard previews and movable windows share the existing source DOM and state. */
 (function(root){
   'use strict';

@@ -1,4 +1,4 @@
-/* Magic Planner build: 54 */
+/* Magic Planner build: 55 */
 /* Passports and dependencies extend existing project cards without copying them. */
 (function(root){
  'use strict';

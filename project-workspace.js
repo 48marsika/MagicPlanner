@@ -1,4 +1,4 @@
-/* Magic Planner build: 54 */
+/* Magic Planner build: 55 */
 /* A compact board and a week are views of the same project cards. */
 (function(root){
   'use strict';

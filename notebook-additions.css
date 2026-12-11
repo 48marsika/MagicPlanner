@@ -1,4 +1,4 @@
-/* Magic Planner build: 54 */
+/* Magic Planner build: 55 */
 .notebook-panel{margin:14px 0;padding:16px}
 .notebook-strategy-grid,.notebook-pet-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(250px,1fr));gap:12px;margin:12px 0}
 .notebook-branch{border:1px solid var(--line);border-radius:16px;padding:12px;background:var(--panel)}
