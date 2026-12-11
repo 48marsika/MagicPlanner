@@ -1,4 +1,4 @@
-/* Magic Planner build: 55 */
+/* Magic Planner build: 56 */
 #annualHealthSource.annual-health{display:grid;gap:14px;min-width:0;color:var(--text);font:inherit;line-height:1.45}
 #annualHealthSource[hidden]{display:none!important}#annualHealthSource :is(p,h3){margin:0}#annualHealthSource :is(button,input,textarea){box-sizing:border-box;font:inherit}
 #annualHealthSource .annual-health-notice{padding:10px 12px;border-left:3px solid var(--accent);border-radius:0 10px 10px 0;background:var(--theme-soft);color:var(--text);font-size:13px}
