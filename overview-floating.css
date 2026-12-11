@@ -1,4 +1,4 @@
-/* Magic Planner build: 53 */
+/* Magic Planner build: 54 */
 body #overview #cabinetBlocks {grid-template-columns:repeat(2,minmax(0,1fr))}
 body #overview #cabinetBlocks>[data-cabinet-block] {grid-column:auto}
 body #overview #cabinetBlocks>[data-cabinet-block=priorities],body #overview #cabinetBlocks>[data-cabinet-block=schedule] {grid-column:1/-1}
