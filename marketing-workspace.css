@@ -1,4 +1,4 @@
-/* Magic Planner build: 52 */
+/* Magic Planner build: 53 */
 /* Scoped presentation for independent SMM template instances and their shared floating editor. */
 .smm-dashboard {
   display:grid;grid-template-columns:minmax(0,1fr);gap:12px;width:100%;min-width:0;white-space:normal;
@@ -141,6 +141,7 @@
   .smm-dashboard .smm-card[data-role=calendar] { grid-column:1/-1 }
 }
 @media(max-width:650px) {
+  .smm-dashboard .smm-card[data-role=urgent]>.smm-card-body { max-height:max(180px,calc(var(--smm-card-height,260px) - 74px)) }
   .smm-dashboard .smm-grid { grid-template-columns:minmax(0,1fr);gap:10px }
   .smm-dashboard .smm-card,.smm-dashboard .smm-card:is([data-width=full],[data-width=half],[data-width=third],[data-width=quarter],[data-role=calendar]) { grid-column:1/-1;padding:10px;resize:none }
   .smm-dashboard .smm-card[data-role=urgent] { padding:9px }

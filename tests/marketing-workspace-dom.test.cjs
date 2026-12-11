@@ -181,3 +181,48 @@ test('a failed SMM creation Undo preserves templates, state and revision and rem
     assert.ok(block(f,existing.id));assert.equal(block(f,created.id),undefined);assert.equal(f.run('undoStack.length'),undoCount-1);assert.ok(f.window.MagicPlannerPersistence.getRecord().revision>revision);assert.deepEqual(f.errors,[]);
   }finally{f.run('if(globalThis.smmOriginalSave)save=globalThis.smmOriginalSave;');f.close();}
 });
+
+test('a custom sidebar can add an independent SMM template through its actual Add and Templates buttons',async()=>{
+  const f=await createApp();try{
+    const sectionId='custom-qa-smm-template';f.run(`PlannerBuilder.mutate(config=>config.sections.push({id:'${sectionId}',title:'Тестовый маркетинг',builtin:false,hidden:false,blocks:[]}));`);
+    click(f,'.navbtn[data-view="'+sectionId+'"]');assert.equal(f.document.body.dataset.view,sectionId);
+    const before=f.state(),revision=f.window.MagicPlannerPersistence.getRecord().revision;
+    click(f,'#'+sectionId+' [data-builder-add]');assert.equal(get(f,'builderBlockPicker').open,true);click(f,'#builderBlockPicker [data-builder-open-templates]');assert.equal(get(f,'builderBlockPicker').open,false);assert.equal(get(f,'workspaceTemplateDialog').open,true);
+    assert.deepEqual(f.state(),before);assert.equal(f.window.MagicPlannerPersistence.getRecord().revision,revision);
+    const select=get(f,'workspaceTemplateSelect');select.value='smm-marketing';change(f,select);get(f,'workspaceTemplateTitle').value='SMM через кнопку раздела';submit(f,get(f,'workspaceTemplateForm'));
+    assert.equal(get(f,'workspaceTemplateError').textContent,'');const created=f.state().workspaceBuilder.blocks.find(b=>b.title==='SMM через кнопку раздела');assert.ok(created);
+    assert.deepEqual(f.state().workspaceBuilder.sections.filter(s=>s.blocks.includes(created.id)).map(s=>s.id),[sectionId]);assert.equal(mount(f,created.id).closest('.builder-custom-view').id,sectionId);assert.equal(mount(f,created.id).querySelectorAll('.smm-card[data-smm-section]').length,12);
+    for(const input of mount(f,created.id).querySelectorAll('textarea[data-smm-date],textarea[data-smm-note],input[data-smm-row]'))assert.equal(input.value,'');assert.equal(f.state().notebookAdditions?.projects?.molva?.marketing,undefined);assert.equal(f.state().notebookAdditions?.projects?.lipchanka?.marketing,undefined);assert.deepEqual(f.errors,[]);
+  }finally{f.close();}
+});
+
+test('named custom project sidebars expose twelve read-only SMM cards and edit the existing independent canonical calendars',async()=>{
+  const f=await createApp();let reloaded=null;try{
+    const d=date(f),molvaId='custom-qa-molva',lipchankaId='custom-qa-lipchanka';
+    f.run(`state.notebookAdditions={projects:{molva:{calendar:{'${d}':'Прежний контент МОЛВЫ'},extension:{keep:'molva'}},lipchanka:{calendar:{'${d}':'Прежний контент Липчанки'},extension:{keep:'lipchanka'}}}};PlannerBuilder.mutate(config=>{config.sections.find(s=>s.id==='projects').hidden=true;config.sections.push({id:'${molvaId}',title:'МОЛВÁ',builtin:false,hidden:false,blocks:[]},{id:'${lipchankaId}',title:'Липчанка Онлайн',builtin:false,hidden:false,blocks:[]});});`);
+    const before=f.state(),revision=f.window.MagicPlannerPersistence.getRecord().revision;assert.equal(f.document.querySelector('.navbtn[data-view="projects"]').hidden,true);
+    const custom=(app,id,board)=>get(app,id).querySelector('.smm-project-custom[data-smm-sidebar="'+id+'"][data-smm-project="'+board+'"]');
+    click(f,'.navbtn[data-view="'+molvaId+'"]');let host=custom(f,molvaId,'molva');assert.ok(host);assert.equal(host.closest('.builder-custom-view').id,molvaId);assert.equal(host.querySelectorAll('.smm-card[data-smm-section]').length,12);assert.equal(host.querySelector('textarea[data-smm-date="'+d+'"]').value,'Прежний контент МОЛВЫ');
+    host.querySelector('[data-smm-action="legacy"]').click();assert.equal(get(f,'overviewWindow-smmLegacy').open,true);assert.equal(get(f,'overviewWindow-smmLegacy').querySelector('textarea[aria-label="Задачи '+d+'"]').value,'Прежний контент МОЛВЫ');f.window.OverviewFloatingWindows.close('smmLegacy');
+    click(f,'.navbtn[data-view="'+lipchankaId+'"]');assert.equal(custom(f,lipchankaId,'lipchanka').querySelectorAll('.smm-card[data-smm-section]').length,12);assert.equal(custom(f,lipchankaId,'lipchanka').querySelector('textarea[data-smm-date="'+d+'"]').value,'Прежний контент Липчанки');
+    custom(f,lipchankaId,'lipchanka').querySelector('[data-smm-action="legacy"]').click();assert.equal(get(f,'overviewWindow-smmLegacy').open,true);assert.equal(get(f,'overviewWindow-smmLegacy').querySelector('textarea[aria-label="Задачи '+d+'"]').value,'Прежний контент Липчанки');f.window.OverviewFloatingWindows.close('smmLegacy');
+    assert.deepEqual(f.state(),before);assert.equal(f.window.MagicPlannerPersistence.getRecord().revision,revision);assert.equal(f.state().notebookAdditions.projects.molva.marketing,undefined);assert.equal(f.state().notebookAdditions.projects.lipchanka.marketing,undefined);
+    click(f,'.navbtn[data-view="'+molvaId+'"]');edit(f,custom(f,molvaId,'molva').querySelector('textarea[data-smm-date="'+d+'"]'),'Правка из своего sidebar');
+    assert.equal(f.state().notebookAdditions.projects.molva.calendar[d],'Правка из своего sidebar');assert.equal(f.state().notebookAdditions.projects.molva.marketing.sidebarSectionId,molvaId);assert.doesNotMatch(JSON.stringify(f.state().notebookAdditions.projects.molva.marketing),/Правка из своего sidebar|Прежний контент МОЛВЫ/);assert.deepEqual(f.state().notebookAdditions.projects.lipchanka,before.notebookAdditions.projects.lipchanka);assert.equal(f.state().workspaceBuilder.blocks.length,before.workspaceBuilder.blocks.length);
+    reloaded=await createApp(f.state());click(reloaded,'.navbtn[data-view="'+molvaId+'"]');assert.equal(custom(reloaded,molvaId,'molva').querySelector('textarea[data-smm-date="'+d+'"]').value,'Правка из своего sidebar');click(reloaded,'.navbtn[data-view="'+lipchankaId+'"]');assert.equal(custom(reloaded,lipchankaId,'lipchanka').querySelector('textarea[data-smm-date="'+d+'"]').value,'Прежний контент Липчанки');assert.deepEqual(f.errors,[]);assert.deepEqual(reloaded.errors,[]);
+  }finally{f.close();reloaded?.close();}
+});
+
+test('custom project names and saved section IDs keep ownership while renamed, switched or removed controls cannot write',async()=>{
+  const f=await createApp();try{
+    const molvaId='custom-qa-molva-owner',lipchankaId='custom-qa-lipchanka-owner',unrelatedId='custom-qa-molva-unrelated',d=date(f);
+    f.run(`PlannerBuilder.mutate(config=>{config.sections.find(s=>s.id==='projects').hidden=true;config.sections.push({id:'${molvaId}',title:'MOLVA',builtin:false,hidden:false,blocks:[]},{id:'${lipchankaId}',title:'Липчанка Онлайн',builtin:false,hidden:false,blocks:[]},{id:'${unrelatedId}',title:'Молва заметки',builtin:false,hidden:false,blocks:[]});});`);
+    const custom=id=>get(f,id)?.querySelector('.smm-project-custom[data-smm-sidebar="'+id+'"]');assert.equal(custom(unrelatedId),null);assert.equal(f.state().notebookAdditions?.projects?.molva?.marketing,undefined);
+    click(f,'.navbtn[data-view="'+molvaId+'"]');const beforeRename=custom(molvaId).querySelector('textarea[data-smm-date="'+d+'"]');f.run(`PlannerBuilder.mutate(config=>{config.sections.find(s=>s.id==='${molvaId}').title='Другие заметки';});`);assert.equal(custom(molvaId),null);
+    let before=f.state(),revision=f.window.MagicPlannerPersistence.getRecord().revision;edit(f,beforeRename,'Ввод после переименования без связи');assert.deepEqual(f.state(),before);assert.equal(f.window.MagicPlannerPersistence.getRecord().revision,revision);
+    f.run(`PlannerBuilder.mutate(config=>{config.sections.find(s=>s.id==='${molvaId}').title='МОЛВÁ';});`);click(f,'.navbtn[data-view="'+molvaId+'"]');edit(f,card(custom(molvaId),'focus-week').querySelector('textarea[data-smm-note]'),'Фокус из личного раздела');assert.equal(f.state().notebookAdditions.projects.molva.marketing.sidebarSectionId,molvaId);
+    f.run(`PlannerBuilder.mutate(config=>{config.sections.find(s=>s.id==='${molvaId}').title='Мой маркетинг';});`);assert.equal(custom(molvaId).dataset.smmProject,'molva');assert.equal(card(custom(molvaId),'focus-week').querySelector('textarea[data-smm-note]').value,'Фокус из личного раздела');
+    const beforeSwitch=custom(molvaId).querySelector('textarea[data-smm-date="'+d+'"]');click(f,'.navbtn[data-view="'+lipchankaId+'"]');before=f.state();revision=f.window.MagicPlannerPersistence.getRecord().revision;edit(f,beforeSwitch,'Запоздавший ввод другой страницы');assert.deepEqual(f.state(),before);assert.equal(f.window.MagicPlannerPersistence.getRecord().revision,revision);assert.equal(f.state().notebookAdditions.projects.lipchanka?.calendar?.[d],undefined);
+    click(f,'.navbtn[data-view="'+molvaId+'"]');const beforeDelete=custom(molvaId).querySelector('textarea[data-smm-date="'+d+'"]');f.run(`PlannerBuilder.mutate(config=>{config.sections=config.sections.filter(s=>s.id!=='${molvaId}');});`);assert.equal(get(f,molvaId),null);before=f.state();revision=f.window.MagicPlannerPersistence.getRecord().revision;edit(f,beforeDelete,'Ввод удалённой страницы');assert.deepEqual(f.state(),before);assert.equal(f.window.MagicPlannerPersistence.getRecord().revision,revision);assert.deepEqual(f.errors,[]);
+  }finally{f.close();}
+});
