@@ -1,4 +1,4 @@
-/* Magic Planner build: 46 */
+/* Magic Planner build: 47 */
 /* Home records are optional; shopping rows remain in the shared table registry. */
 (function(root){
  'use strict';

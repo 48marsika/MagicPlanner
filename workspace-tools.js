@@ -1,4 +1,4 @@
-/* Magic Planner build: 46 */
+/* Magic Planner build: 47 */
 /* Search and filters read existing records; templates create one explicit shared block. */
 (function(root){
   'use strict';
