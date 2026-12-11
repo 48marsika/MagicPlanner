@@ -28,7 +28,8 @@ async function createApp(seed) {
   run('initializeCabinet();initializeBudgetDashboard();initializeWorkspace();initTreasuryTable();initDevelopment();initPlannerSections();initOverviewFloatingWindows();initPlannerSchedule();initPlannerScheduleCategories();initScheduleLessonStudents();initScheduleStudents();initPlannerScheduleImport();initBuilderBlocks();initSidebarBuilder();initPlannerPrint();initPlannerAppearance();initPlannerShellDesign();initPlannerMindmap();initPlannerGoalLinks();initPlannerWorkPanels();initPlannerDashboard();initPlannerWorkload();initPlannerFinanceWorkspace();initPlannerSpaces();initPlannerWorkspaceTools();initPlannerPersonalCanvas();initPlannerRecordLinks();initPlannerSafety();initPlannerLife();initPlannerFinancePlanning();initPlannerHomeRoutines();initPlannerWorkCoach();initPlannerProjectPlanning();initPlannerLearningWorkspace();initPlannerUx();initPlannerQuarterlyBudget();initPlannerTodaySchedule();initPlannerCompactChrome();initPlannerFocusHabits();initPlannerOverviewCompact();renderAll();openPlannerView("overview");');
   run(fs.readFileSync(path.join(repo,'project-week.js'),'utf8'));
   run(fs.readFileSync(path.join(repo,'project-workspace.js'),'utf8'));
-  run('initPlannerProjectWorkspace();initPersonalWorkspace();renderAll();');
+  run(fs.readFileSync(path.join(repo,'notebook-additions.js'),'utf8'));
+  run('initPlannerProjectWorkspace();initPersonalWorkspace();initNotebookAdditions();renderAll();');
   await w.MagicPlannerPersistence.ready;
   await new Promise(resolve=>setTimeout(resolve,0));
   return {dom,window:w,document:w.document,run,errors,state:()=>JSON.parse(JSON.stringify(w.MagicPlannerBridge.getState())),close:()=>dom.window.close()};

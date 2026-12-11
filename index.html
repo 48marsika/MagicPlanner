@@ -716,8 +716,9 @@ body input[type=file]:focus-visible{outline:2px solid var(--accent);outline-offs
 <link rel="stylesheet" href="./quarterly-budget.css?planner-build=49">
 <link rel="stylesheet" href="./today-schedule.css?planner-build=49">
 <link rel="stylesheet" href="./compact-chrome.css?planner-build=49">
+<link rel="stylesheet" href="./notebook-additions.css?planner-build=50">
 </head>
-<body data-planner-build="49" data-theme="emerald" data-device="auto">
+<body data-planner-build="50" data-theme="emerald" data-device="auto">
 <div class="app">
   <div class="planner-masthead">
     <button id="cabinetHome" class="brand-button" type="button"><span aria-hidden="true">✦</span> Magic Planner</button>
@@ -1176,6 +1177,7 @@ body input[type=file]:focus-visible{outline:2px solid var(--accent);outline-offs
 <div class="plant-form-grid"><label>Название<input type="text" id="plantField-name" maxlength="200" required></label><label>Вид / сорт<input type="text" id="plantField-botanical" maxlength="200"></label><label>Кратко о растении<textarea id="plantField-about" rows="2" maxlength="2000"></textarea></label><label>Свет<textarea id="plantField-light" rows="2" maxlength="2000"></textarea></label><label>Полив<textarea id="plantField-water" rows="2" maxlength="2000"></textarea></label><label>Температура и воздух<textarea id="plantField-climate" rows="2" maxlength="2000"></textarea></label><label>Подкормка<textarea id="plantField-feeding" rows="2" maxlength="2000"></textarea></label><label>Грунт и пересадка<textarea id="plantField-repot" rows="2" maxlength="2000"></textarea></label><label>Мои заметки<textarea id="plantField-notes" rows="2" maxlength="2000"></textarea></label>
 <label>Своё фото (необязательно)<input id="plantPhoto" type="file" accept="image/*"></label></div><p class="small" id="plantFormMessage" role="status"></p><div class="week-transfer-actions"><button id="cancelPlantDialog" class="btn ghost" type="button">Отмена</button><button class="btn" id="savePlant" type="submit">Сохранить</button></div></form></dialog>
 </div></section>
+  <section id="pets" class="view" aria-label="Питомцы"></section>
   <section id="development" class="view" aria-label="Моё развитие"></section>
   <section id="projects" class="view" aria-label="Проекты"></section>
   <section id="settings" class="view">
@@ -1293,11 +1295,11 @@ body input[type=file]:focus-visible{outline:2px solid var(--accent);outline-offs
 <script src="./personal-calendar.js?planner-build=49"></script>
 <script src="./personal-workspace.js?planner-build=49"></script>
 <script src="./balance-wheel.js?planner-build=49"></script>
-<script src="./persistence.js?planner-build=49"></script>
-<script src="./planner.js?planner-build=49"></script>
+<script src="./persistence.js?planner-build=50"></script>
+<script src="./planner.js?planner-build=50"></script>
 <script src="./appearance.js?planner-build=49"></script>
 <script src="./treasury-table.js?planner-build=49"></script>
-<script src="./development.js?planner-build=49"></script>
+<script src="./development.js?planner-build=50"></script>
 <script src="./workspace.js?planner-build=49"></script>
 <script src="./planner-sections.js?planner-build=49"></script>
 <script src="./overview-floating.js?planner-build=49"></script>
@@ -1307,7 +1309,7 @@ body input[type=file]:focus-visible{outline:2px solid var(--accent);outline-offs
 <script src="./schedule-students.js?planner-build=49"></script>
 <script src="./schedule-import.js?planner-build=49"></script>
 <script src="./builder-blocks.js?planner-build=49"></script>
-<script src="./sidebar-builder.js?planner-build=49"></script>
+<script src="./sidebar-builder.js?planner-build=50"></script>
 <script src="./print.js?planner-build=49"></script>
 <script src="./shell-design.js?planner-build=49"></script>
 <script src="./work-panels.js?planner-build=49"></script>
@@ -1315,6 +1317,7 @@ body input[type=file]:focus-visible{outline:2px solid var(--accent);outline-offs
 <script src="./workload.js?planner-build=49"></script>
 <script src="./finance-workspace.js?planner-build=49"></script>
 <script src="./overview-compact.js?planner-build=49"></script>
+<script src="./notebook-additions.js?planner-build=50"></script>
 <script>
 initializeCabinet();
 initializeBudgetDashboard();
@@ -1359,6 +1362,7 @@ initPlannerFocusHabits();
 initPlannerOverviewCompact();
 initPlannerProjectWorkspace();
 initPersonalWorkspace();
+initNotebookAdditions();
 renderAll();
 openPlannerView("overview");
 </script>

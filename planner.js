@@ -1,4 +1,4 @@
-/* Magic Planner build: 49 */
+/* Magic Planner build: 50 */
 const KEY='yuliaPlannerV3';
 const OLDKEY='yuliaPlannerV2';
 const days=['Понедельник','Вторник','Среда','Четверг','Пятница','Суббота','Воскресенье'];
@@ -15,6 +15,7 @@ function monthlyDates(startY,startM,endY,endM){
 const bodyDates=monthlyDates(2026,8,2027,11);
 
 const defaults={
+  notebookAdditions:null,
   settings:{theme:'halloween',appearance:'emerald',device:'auto',title:'Мой волшебный планер',quote:'Большие перемены складываются из маленьких шагов ✦',opacity:93,customBg:''},
   week:Object.fromEntries(days.map(d=>[d,Array.from({length:5},()=>({text:'',done:false}))])),
   habits:[{name:'Чтение',checks:{}},{name:'Английский',checks:{}},{name:'Испанский',checks:{}}],

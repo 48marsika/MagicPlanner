@@ -1,9 +1,9 @@
-/* Magic Planner build: 49 */
+/* Magic Planner build: 50 */
 (function(root){
   'use strict';
   const builtins=[
     ['overview','Обзор','◈'],['planning','Кабинет','▦'],['work','Работа','◫'],['development','Моё развитие','✧'],
-    ['self','Я','◉'],['treasury','Финансы','₽'],['projects','Проект','▤'],['personal','Личное','♡'],['misc','Дом','♧'],['other','Прочее','▧'],['settings','Настройки','⚙']
+    ['self','Я','◉'],['treasury','Финансы','₽'],['projects','Проект','▤'],['personal','Личное','♡'],['misc','Дом','♧'],['pets','Питомцы','🐾'],['other','Прочее','▧'],['settings','Настройки','⚙']
   ];
   const builtinIds=new Set(builtins.map(item=>item[0]));
   // Cabinet keeps its shared block references, but opens from Overview as a window.

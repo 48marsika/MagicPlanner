@@ -1,4 +1,4 @@
-/* Magic Planner build: 49 */
+/* Magic Planner build: 50 */
 (function (root) {
   'use strict';
   const VERSION=5, PREFIX='magic-planner:v5:', LOCAL='local';
@@ -114,7 +114,7 @@
     const fail=message=>{throw new Error('Некорректный конструктор разделов: '+message);};
     const safeId=value=>typeof value==='string'&&value.length<=160&&/^[A-Za-z0-9][A-Za-z0-9_.:-]*$/.test(value)&&!['__proto__','prototype','constructor'].includes(value);
     const text=(value,max)=>typeof value==='string'&&value.length<=max;
-    const builtins=new Set(['overview','planning','work','self','development','treasury','projects','personal','misc','other','settings','week','month','cabinet']);
+    const builtins=new Set(['overview','planning','work','self','development','treasury','projects','personal','misc','pets','other','settings','week','month','cabinet']);
     const sources=new Set(['today','goals','monthPlans','savings','credit','development','finance','priorities']);
     const unique=(list,label)=>{const ids=new Set();for(const item of list){if(!plain(item)||!safeId(item.id)||ids.has(item.id))fail(label+' содержит повторяющийся или недопустимый ID.');ids.add(item.id);}return ids;};
     const list=(value,max,label)=>{if(!Array.isArray(value)||value.length>max)fail(label+' должен быть списком допустимого размера.');return value;};
