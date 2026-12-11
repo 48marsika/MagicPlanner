@@ -1,4 +1,4 @@
-/* Magic Planner build: 52 */
+/* Magic Planner build: 53 */
 (function(root){
   'use strict';
   const LIMIT=100000000000, MAX_CATEGORIES=500, bad=['__proto__','prototype','constructor'];
