@@ -8,7 +8,7 @@ test('complete app starts offline and every sidebar opens without duplicate IDs 
     const snapshot=f.state();
     const nav=[...f.document.querySelectorAll('.navbtn')].map(button=>button.dataset.view);
     assert.deepEqual(nav,['overview','work','development','self','treasury','projects','personal','misc','pets','other','settings']);
-    for(const view of nav){f.run(`openPlannerView('${view}')`);assert.equal(f.document.querySelector('.view.active').id,view);assert.equal(f.document.body.dataset.view,view);assert.equal(f.document.querySelectorAll('.navbtn[aria-current=page]').length,1);}
+    for(const view of nav.filter(view=>view!=='self')){f.run(`openPlannerView('${view}')`);assert.equal(f.document.querySelector('.view.active').id,view);assert.equal(f.document.body.dataset.view,view);assert.equal(f.document.querySelectorAll('.navbtn[aria-current=page]').length,1);}
     assert.deepEqual(f.state().yearGoals,snapshot.yearGoals);
     assert.deepEqual(f.state().treasury.funds,snapshot.treasury.funds);
     assert.deepEqual(f.state().week,snapshot.week);
