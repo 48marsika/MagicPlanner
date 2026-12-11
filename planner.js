@@ -1,4 +1,4 @@
-/* Magic Planner build: 45 */
+/* Magic Planner build: 46 */
 const KEY='yuliaPlannerV3';
 const OLDKEY='yuliaPlannerV2';
 const days=['Понедельник','Вторник','Среда','Четверг','Пятница','Суббота','Воскресенье'];

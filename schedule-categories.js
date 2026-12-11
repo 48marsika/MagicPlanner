@@ -1,4 +1,4 @@
-/* Magic Planner build: 45 */
+/* Magic Planner build: 46 */
 const PlannerScheduleCategoriesCore = (() => {
   const colors = ['accent','blue','green','purple','orange','pink','red','teal','slate'];
   const clone = value => JSON.parse(JSON.stringify(value));

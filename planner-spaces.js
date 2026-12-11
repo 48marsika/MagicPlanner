@@ -1,4 +1,4 @@
-/* Magic Planner build: 45 */
+/* Magic Planner build: 46 */
 /* Profile pages share their original editors and records; no migration on read. */
 (function(root){
   'use strict';
@@ -172,7 +172,7 @@
     const dialog=document.createElement('dialog');dialog.id='plannerProjectArchive';dialog.className='week-dialog';dialog.innerHTML='<div class="row-between"><h2 id="plannerProjectArchiveTitle">Архив проекта</h2><button class="btn ghost" type="button" aria-label="Закрыть архив">×</button></div><div id="plannerProjectArchiveList"></div><p id="plannerProjectArchiveError" class="small" role="status"></p>';dialog.querySelector('button').onclick=()=>dialog.close();document.body.append(dialog);
     const clone=v=>JSON.parse(JSON.stringify(v)),same=(a,b)=>JSON.stringify(a)===JSON.stringify(b);
     function source(board){return state[projectBoards[board].cards];}
-    function locate(board,card,index){const list=source(board);return card.id!=null?list.findIndex(x=>x.id===card.id):list[index]===card?index:-1;}
+    function locate(board,card,index){const list=source(board);if(card.id!=null){const matches=list.map((item,at)=>({item,at})).filter(row=>row.item.id===card.id);return matches.length===1?matches[0].at:-1;}return list[index]===card&&list.indexOf(card)===list.lastIndexOf(card)?index:-1;}
     function remember(label,restore,observed){undoStack.push({label,restore:()=>{if(!current(observed))return {ok:false,message:'Открой нужный аккаунт.'};try{restore();renderMolvaBoard();draw();return {ok:true};}catch(e){return {ok:false,message:e.message};}}});if(undoStack.length>20)undoStack.shift();updateUndoBar();}
     function action(board,card,index,type,observed,snapshot){
       try{
