@@ -1,4 +1,4 @@
-/* Magic Planner build: 45 */
+/* Magic Planner build: 46 */
 /* Dashboard previews and movable windows share the existing source DOM and state. */
 (function(root){
   'use strict';
@@ -52,7 +52,7 @@
     const minimize=document.createElement('button');minimize.type='button';minimize.className='btn ghost';minimize.textContent='−';minimize.title='Свернуть';minimize.setAttribute('aria-label','Свернуть окно');minimize.dataset.windowMinimize='';
     const maximize=document.createElement('button');maximize.type='button';maximize.className='btn ghost';maximize.textContent='□';maximize.title='Развернуть';maximize.setAttribute('aria-label','Развернуть окно');maximize.dataset.windowMaximize='';
     const exit=document.createElement('button');exit.type='button';exit.className='btn ghost';exit.textContent='×';exit.title='Закрыть';exit.setAttribute('aria-label','Закрыть окно');exit.dataset.windowClose='';
-    controls.append(minimize,maximize,exit);bar.append(title,controls);const content=document.createElement('div');content.className='overview-window-content';dialog.append(bar,content);document.body.append(dialog);
+    controls.append(minimize,maximize,exit);bar.append(title,controls);const content=document.createElement('div');content.className='overview-window-content';dialog.append(bar,content);(get(definition.parent)||document.body).append(dialog);
     const entry={key,dialog,bar,content,lease:null,opener:null};windows.set(key,entry);
     exit.onclick=()=>close(entry);
     minimize.onclick=()=>{const minimized=dialog.classList.toggle('is-minimized');minimize.setAttribute('aria-label',minimized?'Восстановить окно':'Свернуть окно');minimize.title=minimized?'Восстановить':'Свернуть';front(entry);};

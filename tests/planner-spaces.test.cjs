@@ -15,7 +15,7 @@ test('profile sections move original editors once and navigation preserves all s
     const before=f.state();
     for(const [section,target]of [['work','plannerScheduleHost'],['work','plannerWorkloadHost'],['personal','planning'],['personal','month'],['self','goals'],['self','developmentBodyHost'],['development','habits'],['other','plannerInboxSource'],['misc','plants'],['projects','molvaBoard'],['settings','exportBtn']]){
       assert.equal(f.window.PlannerSpaces.open(section,target),true);assert.equal(f.document.body.dataset.view,section);
-      const node=f.document.getElementById(target),pane=node.closest('.planner-space-pane');if(target==='plants')assert.equal(f.document.getElementById('overviewWindow-housePlants').open,true);else assert.equal(pane.hidden,false,target+' is in the selected pane');
+      const node=f.document.getElementById(target),pane=node.closest('.planner-space-pane');if(target==='plants')assert.equal(f.document.getElementById('overviewWindow-housePlants').open,true);else if(target==='molvaBoard'){assert.equal(node.closest('#projectWorkspaceRoot')!==null,true);assert.equal(node.hidden,false);}else assert.equal(pane.hidden,false,target+' is in the selected pane');
     }
     assert.deepEqual(f.state(),before,'reading and routing never creates records or writes preferences');
     for(const [id,node]of Object.entries(nodes)){assert.equal(f.document.getElementById(id),node);assert.equal(f.document.querySelectorAll('#'+id).length,1);}

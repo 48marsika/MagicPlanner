@@ -76,7 +76,7 @@ test('actual review scripts and inline boot use only explicit examples and the i
     assert.equal(state.settings.appearance,'cozy');assert.match(state.settings.title,/Режим примеров/);assert.equal(f.w.MagicPlannerPersistence.getScope(),'local');
     assert.equal(state.scheduleEntries.length,3);assert.ok(state.scheduleEntries.every(item=>item.recurrence==='weekly'));
     assert.equal(state.mindmaps.maps.length,1);assert.equal(state.mindmaps.maps[0].nodes.length,3);
-    assert.equal(state.workspaceBuilder.blocks.filter(block=>block.type==='note').length,1);assert.equal(state.workspaceBuilder.blocks.filter(block=>block.purpose==='readiness').length,1);
+    assert.equal(state.workspaceBuilder.blocks.filter(block=>block.type==='note').length,2);assert.equal(state.workspaceBuilder.blocks.filter(block=>block.purpose==='readiness').length,1);
     assert.ok(state.settings.overviewWidgets.countdown.date);assert.ok(f.w.document.getElementById('plannerClock'));assert.ok(f.w.document.getElementById('plannerReviewBadge'));
     assert.equal(f.w.document.getElementById('authEmail').value,'');assert.equal(f.w.document.getElementById('authOverlay').hidden,true);
     f.run('PlannerPersistenceCore.validateState(state,defaults)');assertNativeUntouched(f);

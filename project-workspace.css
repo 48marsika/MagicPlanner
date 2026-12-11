@@ -1,0 +1,168 @@
+/* Magic Planner build: 46 */
+#projects.project-workspace-ready {
+  --project-summary-columns:4;
+  --project-stage-columns:3;
+  --project-week-columns:7;
+  --project-column-min-height:320px;
+  --project-mobile-picker:none;
+}
+#projects.project-workspace-ready #projectWorkspaceRoot {
+  display:grid;grid-template-columns:minmax(0,1fr);gap:12px;width:100%;min-width:0;
+}
+#projects.project-workspace-ready #projectWorkspaceRoot [hidden],
+#projects.project-workspace-ready #projectWorkspaceRoot[hidden],
+#projects.project-workspace-ready #projectMaterialsSource[hidden] { display:none!important }
+#projects.project-workspace-ready .project-workspace-toolbar {
+  display:flex;align-items:center;flex-wrap:wrap;gap:8px;min-width:0;
+}
+#projects.project-workspace-ready #projectWorkspaceTitle { flex:0 0 auto;margin:0;font-size:16px;font-weight:650;line-height:1.4 }
+#projects.project-workspace-ready .project-week-card-title { appearance:none;border:0;border-radius:0;background:transparent;padding:0;width:100%;text-align:left;color:var(--text);cursor:pointer }
+#projects.project-workspace-ready #molvaColumns .molva-card>select { display:none }
+#projects.project-workspace-ready .project-workspace-toolbar :is(input,select) {
+  box-sizing:border-box;min-width:0;min-height:40px;padding:8px 10px;border:1px solid var(--line);border-radius:10px;background:var(--panel);color:var(--text);font:inherit;font-size:14px;
+}
+#projects.project-workspace-ready #projectWorkspaceSelect { flex:0 1 190px;width:190px }
+#projects.project-workspace-ready #projectWorkspaceSearch { flex:1 1 180px;width:auto;min-width:140px }
+#projects.project-workspace-ready .project-workspace-toolbar .btn {
+  flex:0 0 auto;min-height:40px;padding:8px 11px;font-size:13px;white-space:nowrap;
+}
+#projects.project-workspace-ready #projectWorkspaceSummary {
+  display:grid;grid-template-columns:repeat(var(--project-summary-columns),minmax(0,1fr));align-items:stretch;gap:10px;min-width:0;
+}
+#projects.project-workspace-ready .project-summary-tile {
+  appearance:none;display:flex;flex-direction:column;align-items:stretch;gap:6px;min-width:0;width:100%;margin:0;padding:12px;text-align:left;font:inherit;line-height:1.4;color:var(--text);background:var(--panel);border:1px solid var(--line);border-radius:13px;box-shadow:none;cursor:pointer;
+}
+#projects.project-workspace-ready .project-summary-tile:hover { border-color:var(--accent);background:color-mix(in srgb,var(--accent) 5%,var(--panel)) }
+#projects.project-workspace-ready .project-summary-label { color:var(--muted);font-size:12px;font-weight:600 }
+#projects.project-workspace-ready .project-summary-tile>strong {
+  display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:3;overflow:hidden;font-size:16px;font-weight:650;line-height:1.4;overflow-wrap:anywhere;white-space:pre-wrap;
+}
+#projects.project-workspace-ready .project-summary-detail {
+  display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;overflow:hidden;font-size:12px;line-height:1.45;color:var(--muted);overflow-wrap:anywhere;
+}
+#projects.project-workspace-ready .project-summary-tile progress { display:block;width:100%;height:6px;flex:none;margin-top:auto;accent-color:var(--accent) }
+#projects.project-workspace-ready #projectWorkspaceViewbar {
+  display:flex;align-items:center;flex-wrap:wrap;gap:7px;min-width:0;
+}
+#projects.project-workspace-ready #projectWorkspaceViewbar [data-project-view] {
+  min-height:38px;padding:7px 12px;border:1px solid var(--line);border-radius:10px;background:var(--panel);color:var(--text);font:inherit;font-size:13px;cursor:pointer;
+}
+#projects.project-workspace-ready #projectWorkspaceViewbar :is([aria-pressed=true],[aria-selected=true],.active)[data-project-view] {
+  border-color:var(--accent);background:var(--accent-dark);color:var(--on-accent);font-weight:650;
+}
+#projects.project-workspace-ready #projectWorkspaceDoneToggle {
+  display:flex;align-items:center;gap:6px;margin-left:auto;font-size:13px;line-height:1.4;color:var(--text);
+}
+#projects.project-workspace-ready #projectWorkspaceDoneToggle input { flex:none;width:18px;height:18px;margin:0;accent-color:var(--accent) }
+#projects.project-workspace-ready :is(#projectWorkspaceStage,#projectWorkspaceDay),
+#projects.project-workspace-ready #projectWorkspaceViewbar label:has(#projectWorkspaceStage),
+#projects.project-workspace-ready .project-week-toolbar label:has(#projectWorkspaceDay) { display:var(--project-mobile-picker) }
+#projects.project-workspace-ready :is(#projectWorkspaceStage,#projectWorkspaceDay) {
+  min-width:140px;max-width:100%;min-height:40px;padding:8px;border:1px solid var(--line);border-radius:10px;background:var(--panel);color:var(--text);font:inherit;font-size:14px;
+}
+#projects.project-workspace-ready #molvaBoard { min-width:0;width:100%;margin:0 }
+#projects.project-workspace-ready #molvaBoard>.molva-board-heading:empty { display:none }
+#projects.project-workspace-ready #molvaBoard>#workspaceProjectTitle { margin:0 0 10px;font-size:18px;line-height:1.4 }
+#projects.project-workspace-ready #molvaColumns {
+  display:grid;grid-template-columns:repeat(var(--project-stage-columns),minmax(0,1fr));align-items:stretch;gap:12px;min-width:0;
+}
+#projects.project-workspace-ready #molvaColumns>.molva-column {
+  min-width:0;min-height:var(--project-column-min-height);margin:0;padding:12px;border:1px solid var(--line);border-radius:14px;background:color-mix(in srgb,var(--accent) 4%,var(--panel));color:var(--text);
+}
+#projects.project-workspace-ready #molvaColumns>[data-molva-stage=next] { background:color-mix(in srgb,var(--theme-soft) 60%,var(--panel)) }
+#projects.project-workspace-ready #molvaColumns>[data-molva-stage=doing] {
+  background:color-mix(in srgb,var(--accent) 9%,var(--panel));border-color:var(--accent);box-shadow:inset 0 0 0 1px var(--accent);
+}
+#projects.project-workspace-ready #molvaColumns>[data-molva-stage=done] { background:color-mix(in srgb,var(--accent) 3%,var(--panel-strong)) }
+#projects.project-workspace-ready #molvaColumns>.molva-column>h3 {
+  display:flex;align-items:center;justify-content:space-between;gap:8px;margin:0 0 10px;font-size:15px;font-weight:650;line-height:1.4;color:var(--text);
+}
+#projects.project-workspace-ready .molva-column>h3>span {
+  flex:none;padding:2px 6px;border:1px solid var(--line);border-radius:7px;background:var(--panel);color:var(--muted);font-size:12px;font-weight:500;
+}
+#projects.project-workspace-ready #molvaColumns .molva-card {
+  min-width:0;margin:0 0 10px;padding:11px;border:1px solid var(--line);border-radius:11px;background:var(--panel-strong);color:var(--text);box-shadow:none;
+}
+#projects.project-workspace-ready #molvaColumns .molva-card:last-child { margin-bottom:0 }
+#projects.project-workspace-ready #molvaColumns .molva-title {
+  display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:3;overflow:hidden;width:100%;padding:0;text-align:left;font-size:15px;font-weight:650;line-height:1.4;color:var(--text);overflow-wrap:anywhere;white-space:normal;
+}
+#projects.project-workspace-ready #molvaColumns .molva-title:hover { color:var(--accent) }
+#projects.project-workspace-ready #molvaColumns .molva-card>p {
+  display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;overflow:hidden;margin:6px 0 0;color:var(--muted);font-size:13px;line-height:1.45;white-space:pre-wrap;overflow-wrap:anywhere;
+}
+#projects.project-workspace-ready #molvaColumns .molva-card>select {
+  box-sizing:border-box;width:100%;min-width:0;min-height:34px;margin-top:8px;padding:6px 7px;border:1px solid var(--line);border-radius:8px;background:var(--panel);color:var(--text);font-size:12px;
+}
+#projects.project-workspace-ready #molvaColumns .project-planning-card-tools { display:flex;flex-direction:row;align-items:center;flex-wrap:wrap;gap:5px;margin-top:7px }
+#projects.project-workspace-ready #molvaColumns .project-planning-card-tools>:is(span,p) { margin:0;font-size:12px;line-height:1.4;overflow-wrap:anywhere }
+#projects.project-workspace-ready #molvaColumns .project-planning-card-tools>p { flex-basis:100% }
+#projects.project-workspace-ready #molvaColumns .project-planning-card-tools>.btn { min-height:30px;padding:4px 7px;font-size:12px }
+#projects.project-workspace-ready #projectWorkspaceWeek { display:grid;gap:10px;min-width:0 }
+#projects.project-workspace-ready .project-week-toolbar { display:flex;align-items:center;flex-wrap:wrap;gap:7px;min-width:0 }
+#projects.project-workspace-ready .project-week-toolbar .btn { min-height:38px;padding:7px 10px;font-size:13px }
+#projects.project-workspace-ready .project-week-toolbar input[type=date] {
+  width:auto;max-width:175px;min-width:0;min-height:40px;padding:8px;border:1px solid var(--line);border-radius:10px;background:var(--panel);color:var(--text);font:inherit;font-size:14px;
+}
+#projects.project-workspace-ready .project-week-grid { display:grid;grid-template-columns:repeat(var(--project-week-columns),minmax(118px,1fr));align-items:stretch;gap:8px;min-width:0;overflow-x:auto }
+#projects.project-workspace-ready .project-week-day {
+  min-width:0;min-height:180px;padding:8px;border:1px solid var(--line);border-radius:12px;background:color-mix(in srgb,var(--theme-soft) 60%,var(--panel));color:var(--text);
+}
+#projects.project-workspace-ready .project-week-day[data-today=true] { border-color:var(--accent);box-shadow:inset 0 0 0 1px var(--accent);background:color-mix(in srgb,var(--accent) 8%,var(--panel)) }
+#projects.project-workspace-ready .project-week-day>header { display:flex;align-items:baseline;justify-content:space-between;gap:4px;flex-wrap:wrap;margin-bottom:8px }
+#projects.project-workspace-ready .project-week-day h3 { margin:0 0 7px;font-size:13px;font-weight:650;line-height:1.4;overflow-wrap:anywhere }
+#projects.project-workspace-ready .project-week-day>header h3 { margin:0 }
+#projects.project-workspace-ready .project-week-day :is(time,.project-week-date) { color:var(--muted);font-size:12px }
+#projects.project-workspace-ready .project-week-card {
+  appearance:none;display:block;box-sizing:border-box;width:100%;min-width:0;margin:0 0 8px;padding:8px;border:1px solid var(--line);border-radius:9px;background:var(--panel-strong);color:var(--text);font:inherit;font-size:13px;line-height:1.4;text-align:left;white-space:normal;overflow-wrap:anywhere;box-shadow:none;cursor:pointer;
+}
+#projects.project-workspace-ready .project-week-card:last-child { margin-bottom:0 }
+#projects.project-workspace-ready .project-week-card:hover { border-color:var(--accent) }
+#projects.project-workspace-ready .project-week-card[data-stage=doing] { background:color-mix(in srgb,var(--accent) 8%,var(--panel-strong)) }
+#projects.project-workspace-ready .project-week-card[data-stage=done] { background:color-mix(in srgb,var(--theme-soft) 55%,var(--panel-strong)) }
+#projects.project-workspace-ready .project-week-card-title { display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:3;overflow:hidden;font-size:13px;font-weight:650;line-height:1.4 }
+#projects.project-workspace-ready .project-week-card-detail { display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;overflow:hidden;margin-top:4px;font-size:12px;line-height:1.4;color:var(--muted) }
+#projects.project-workspace-ready .project-week-badges { display:flex;align-items:center;flex-wrap:wrap;gap:4px;margin-top:6px;font-size:11px;line-height:1.35;color:var(--muted) }
+#projects.project-workspace-ready .project-week-badges>span { max-width:100%;padding:2px 4px;border-radius:5px;background:var(--theme-soft);overflow-wrap:anywhere }
+#projects.project-workspace-ready .project-week-unscheduled { margin:0;padding:10px 12px;border:1px solid var(--line);border-radius:12px;background:var(--panel);min-width:0 }
+#projects.project-workspace-ready .project-week-unscheduled>summary { cursor:pointer;font-size:13px;font-weight:600;line-height:1.45 }
+#projects.project-workspace-ready .project-week-unscheduled .project-week-card { margin-top:8px }
+#projects.project-workspace-ready #projectWorkspaceStatus { margin:0;font-size:13px;line-height:1.45;color:var(--muted);overflow-wrap:anywhere }
+#projects.project-workspace-ready #projectWorkspaceStatus:empty { display:none }
+#projects.project-workspace-ready .project-materials-note { margin:0 0 10px;font-size:13px;line-height:1.5;color:var(--muted) }
+#projects.project-workspace-ready #projectWorkspaceRoot :is(button,input,select,summary):focus-visible { outline:2px solid var(--accent);outline-offset:3px }
+@media(max-width:650px) {
+  #projects.project-workspace-ready { --project-summary-columns:2;--project-stage-columns:1;--project-week-columns:1;--project-column-min-height:0;--project-mobile-picker:block }
+  #projects.project-workspace-ready .project-workspace-toolbar { gap:7px }
+  #projects.project-workspace-ready #projectWorkspaceSelect { flex:1 1 150px;width:auto }
+  #projects.project-workspace-ready #projectWorkspaceSearch { flex-basis:100% }
+  #projects.project-workspace-ready .project-workspace-toolbar :is(input,select),
+  #projects.project-workspace-ready :is(#projectWorkspaceStage,#projectWorkspaceDay),
+  #projects.project-workspace-ready .project-week-toolbar input[type=date] { font-size:16px }
+  #projects.project-workspace-ready .project-workspace-toolbar .btn { flex:1 1 auto }
+  #projects.project-workspace-ready .project-week-day { min-height:0;padding:10px }
+  #projects.project-workspace-ready .project-week-card-title { font-size:14px }
+  #projects.project-workspace-ready .project-summary-tile { padding:10px }
+  #projects.project-workspace-ready .project-summary-tile>strong { -webkit-line-clamp:2;font-size:14px }
+  #projects.project-workspace-ready .project-summary-detail { -webkit-line-clamp:1 }
+}
+body[data-device=phone] #projects.project-workspace-ready { --project-summary-columns:2;--project-stage-columns:1;--project-week-columns:1;--project-column-min-height:0;--project-mobile-picker:block }
+body[data-device=phone] #projects.project-workspace-ready #projectWorkspaceSelect { flex:1 1 150px;width:auto }
+body[data-device=phone] #projects.project-workspace-ready #projectWorkspaceSearch { flex-basis:100% }
+body[data-device=phone] #projects.project-workspace-ready .project-workspace-toolbar .btn { flex:1 1 auto }
+body[data-device=phone] #projects.project-workspace-ready .project-workspace-toolbar :is(input,select),
+body[data-device=phone] #projects.project-workspace-ready :is(#projectWorkspaceStage,#projectWorkspaceDay),
+body[data-device=phone] #projects.project-workspace-ready .project-week-toolbar input[type=date] { font-size:16px }
+body[data-device=phone] #projects.project-workspace-ready .project-week-day { min-height:0;padding:10px }
+body[data-device=phone] #projects.project-workspace-ready .project-summary-tile>strong { -webkit-line-clamp:2;font-size:14px }
+body[data-device=phone] #projects.project-workspace-ready .project-summary-detail { -webkit-line-clamp:1 }
+@media print {
+  #plannerPrintRoot[data-print-view=projects] :is(.project-workspace-toolbar,.project-week-toolbar,[data-print-source-id=projectWorkspaceViewbar],[data-print-source-id=projectWorkspaceStatus],.project-materials-note) { display:none!important }
+  #plannerPrintRoot[data-print-view=projects] [data-print-source-id=projectWorkspaceSummary] { display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:3mm;margin-bottom:4mm }
+  #plannerPrintRoot[data-print-view=projects] .project-summary-tile { padding:3mm;border:1px solid #ccc;border-radius:2mm;text-align:left }
+  #plannerPrintRoot[data-print-view=projects] [data-print-source-id=molvaColumns] { display:grid;grid-template-columns:repeat(3,minmax(0,1fr));align-items:stretch;gap:3mm }
+  #plannerPrintRoot[data-print-view=projects] .project-week-grid { display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:2mm }
+  #plannerPrintRoot[data-print-view=projects] :is(.molva-column,.project-week-day) { display:block!important;min-height:0;padding:2mm;border:1px solid #ccc;border-radius:2mm;background:#fff;color:#111;box-shadow:none }
+  #plannerPrintRoot[data-print-view=projects] :is(.molva-title,.molva-card>p,.project-summary-tile>strong,.project-summary-detail,.project-week-card-title,.project-week-card-detail) { display:block;-webkit-line-clamp:unset;max-height:none;overflow:visible;white-space:pre-wrap }
+  #plannerPrintRoot[data-print-view=projects] .project-week-card { display:block;width:100%;margin:0 0 2mm;padding:2mm;text-align:left;break-inside:avoid }
+}

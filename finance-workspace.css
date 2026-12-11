@@ -1,4 +1,4 @@
-/* Magic Planner build: 45 */
+/* Magic Planner build: 46 */
 .finance-workspace { display:grid;grid-template-columns:repeat(3,minmax(0,1fr));grid-auto-flow:row;align-items:stretch;gap:12px;margin:0 0 12px;min-width:0 }
 .finance-dashboard-stack,.finance-dashboard-grid { display:contents }
 #financeDashboard-savings { grid-column:1;grid-row:1 }

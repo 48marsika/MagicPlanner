@@ -1,4 +1,4 @@
-/* Magic Planner build: 45 */
+/* Magic Planner build: 46 */
 (function(root){
   'use strict';
   function validateState(snapshot){if(snapshot.settings?.uiDensity!==undefined&&!['compact','comfortable'].includes(snapshot.settings.uiDensity))throw new Error('Некорректная плотность интерфейса.');}

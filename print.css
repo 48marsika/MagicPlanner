@@ -1,4 +1,4 @@
-/* Magic Planner build: 45 */
+/* Magic Planner build: 46 */
 #plannerPrintRoot { display:none!important }
 .planner-toolbar #plannerPrintButton { font-size:12px;line-height:1.2;white-space:nowrap;width:auto!important;min-width:104px;padding:9px 10px }
 @page planner-portrait { size:A4 portrait;margin:13mm 12mm 15mm }

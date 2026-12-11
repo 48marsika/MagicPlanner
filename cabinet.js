@@ -1,4 +1,4 @@
-/* Magic Planner build: 45 */
+/* Magic Planner build: 46 */
 /* Dashboard and the shared monthly plans table. */
 let cabinetPeriod;
 let cabinetDate;
@@ -580,114 +580,177 @@ function renderMolvaBoard() {
 function molvaStageOptions(current) {
   return molvaStages.map(([stage,label]) => `<option value="${stage}" ${stage === current ? 'selected' : ''}>${label}</option>`).join('');
 }
-function moveMolvaCard(id, stage) {
-  const index = projectCards().findIndex(card => card.id === id);
-  if (index < 0 || !molvaStages.some(([key]) => key === stage)) return;
-  const card = projectCards()[index];
-  if (card.stage === stage) return;
-  projectCards().splice(index,1);
-  card.stage = stage;
-  projectCards().unshift(card);
-  save();
-  renderMolvaBoard();
-  cabinetElement('molvaColumns').querySelector('[data-molva-card="0"] select')?.focus({preventScroll:true});
+function moveMolvaCard(id, stage, observedLease) {
+  const safety = initializeMolvaBoard.safety;
+  try {
+    if (!safety) throw new Error('Открой проект заново.');
+    if (!molvaStages.some(([key]) => key === stage)) throw new Error('Выбери корректный этап.');
+    const lease = observedLease || safety.byId(id);
+    const {list,card,index} = safety.resolve(lease);
+    if (card.archived) throw new Error('Сначала верни карточку из архива.');
+    if (card.stage === stage) return true;
+    list.splice(index,1);
+    card.stage = stage;
+    list.unshift(card);
+    save();
+    renderMolvaBoard();
+    cabinetElement('molvaColumns').querySelector('[data-molva-card="0"] select')?.focus({preventScroll:true});
+    return true;
+  } catch (error) {
+    toast(error.message || 'Не удалось переместить карточку.');
+    renderMolvaBoard();
+    return false;
+  }
 }
 
 function initializeMolvaBoard() {
   const host = cabinetElement('molvaColumns');
   const dialog = cabinetElement('molvaCardDialog');
   const form = cabinetElement('molvaCardForm');
-  if (!form) return;
+  if (!form || initializeMolvaBoard.safety?.host === host) return;
   const title = form.elements.namedItem('title');
   const note = form.elements.namedItem('note');
   const stage = form.elements.namedItem('stage');
   const remove = cabinetElement('molvaCardDelete');
-  const edit = card => {
-    editingMolvaId = card?.id ?? null;
-    cabinetElement('molvaCardDialogTitle').textContent = card ? 'Карточка · ' + projectBoardName(activeProjectBoard) : 'Новая карточка';
-    title.value = card?.title || '';
-    note.value = card?.note || '';
-    stage.innerHTML = molvaStageOptions(card?.stage || 'next');
-    remove.hidden = !card;
-    dialog.showModal();
-    title.focus();
+  let deadline = form.elements.namedItem('deadline');
+  if (!deadline) {
+    const label = document.createElement('label');label.textContent = 'Срок';
+    deadline = document.createElement('input');deadline.name = 'deadline';deadline.type = 'date';deadline.className = 'text-input';deadline.min = '1900-01-01';deadline.max = '9998-12-31';label.append(deadline);
+    form.lastElementChild.before(label);
+  }
+  const copy = value => JSON.parse(JSON.stringify(value));
+  const same = (a,b) => window.PlannerPersistenceCore?.equal ? window.PlannerPersistenceCore.equal(a,b) : JSON.stringify(a) === JSON.stringify(b);
+  const scope = () => window.MagicPlannerPersistence?.getScope?.() || 'local';
+  const owner = () => ({state,scope:scope()});
+  const current = observed => observed && observed.state === state && observed.scope === scope();
+  const entityId = id => typeof id === 'string' && id.length > 0 && id.length <= 160 && /^[A-Za-z0-9][A-Za-z0-9_.:-]*$/.test(id) && !['__proto__','prototype','constructor'].includes(id) || Number.isSafeInteger(id) && id >= 0;
+  const source = board => Object.hasOwn(projectBoards,board) && Array.isArray(state[projectBoards[board].cards]) ? state[projectBoards[board].cards] : null;
+  const leases = new WeakMap();
+  let context = null, dragLease = null, epoch = 0, lastOwner = owner(), lastBoard = activeProjectBoard;
+  const invalidate = () => {
+    context = null;dragLease = null;editingMolvaId = null;draggedMolvaId = null;
+    form.reset();if (dialog.open) dialog.close();
   };
-  const getCard = element => {
-    const item = element.closest('[data-molva-card]');
-    return item && projectCards()[Number(item.dataset.molvaCard)];
+  const capture = (card,index) => {
+    const list = source(activeProjectBoard);
+    if (!list || !card || list[index] !== card) throw new Error('Карточка недоступна.');
+    if (card.id != null && (!entityId(card.id) || list.filter(item => item.id === card.id).length !== 1)) throw new Error('ID карточки неоднозначен. Открой другую запись или восстанови копию.');
+    return {...owner(),board:activeProjectBoard,list,card,index,snapshot:copy(card),epoch};
+  };
+  const resolve = lease => {
+    if (!current(lease) || lease.epoch !== epoch || lease.board !== activeProjectBoard || source(lease.board) !== lease.list) throw new Error('Проект или аккаунт изменился. Открой карточку заново.');
+    let index;
+    if (lease.snapshot.id != null) {
+      const matches = lease.list.map((card,index) => ({card,index})).filter(item => item.card.id === lease.snapshot.id);
+      if (matches.length !== 1) throw new Error('Карточка удалена или её ID неоднозначен.');
+      index = matches[0].index;
+    } else {
+      const matches = lease.list.map((card,index) => ({card,index})).filter(item => item.card === lease.card);
+      if (matches.length !== 1) throw new Error('Карточка удалена или заменена.');
+      index = matches[0].index;
+    }
+    const card = lease.list[index];
+    if (!same(card,lease.snapshot)) throw new Error('Карточка изменилась в другом окне. Открой её заново.');
+    return {list:lease.list,card,index};
+  };
+  const leaseFor = element => {
+    const item = element?.closest?.('[data-molva-card]');
+    const lease = item && leases.get(item);
+    if (!lease) throw new Error('Карточка устарела. Открой проект заново.');
+    resolve(lease);return lease;
+  };
+  const byId = id => {
+    if (!entityId(id)) throw new Error('Для перемещения нужна однозначная карточка.');
+    const list = source(activeProjectBoard),matches = (list || []).map((card,index) => ({card,index})).filter(item => item.card.id === id);
+    if (matches.length !== 1) throw new Error('Карточка удалена или её ID неоднозначен.');
+    return capture(matches[0].card,matches[0].index);
+  };
+  const bind = () => {
+    if (!current(lastOwner) || lastBoard !== activeProjectBoard) {epoch++;invalidate();lastOwner = owner();lastBoard = activeProjectBoard;}
+    if (cabinetElement('molvaBoard').hidden) return;
+    const list = source(activeProjectBoard);
+    for (const item of host.querySelectorAll('[data-molva-card]')) {
+      const index = Number(item.dataset.molvaCard),card = list?.[index];
+      try {leases.set(item,capture(card,index));} catch {leases.delete(item);}
+    }
+  };
+  initializeMolvaBoard.safety = {host,resolve,byId,leaseFor};
+  const previousRender = renderMolvaBoard;
+  renderMolvaBoard = function() {const result = previousRender.apply(this,arguments);bind();return result;};
+  const report = error => {toast(error.message || 'Не удалось изменить карточку.');renderMolvaBoard();};
+  const validateContext = observed => {
+    if (context !== observed || !current(observed) || observed.epoch !== epoch || observed.board !== activeProjectBoard || source(observed.board) !== observed.list) throw new Error('Проект или аккаунт изменился. Открой карточку заново.');
+    return observed.lease ? resolve(observed.lease) : {list:observed.list,card:null,index:-1};
+  };
+  const edit = lease => {
+    try {
+      const found = lease ? resolve(lease) : {list:source(activeProjectBoard),card:null,index:-1};
+      if (!found.list) throw new Error('Проект недоступен.');
+      const card = found.card;
+      context = {...owner(),board:activeProjectBoard,list:found.list,epoch,lease:lease || null};
+      const observed = context;
+      editingMolvaId = card?.id ?? null;
+      cabinetElement('molvaCardDialogTitle').textContent = card ? 'Карточка · ' + projectBoardName(observed.board) : 'Новая карточка';
+      title.value = card?.title || '';note.value = card?.note || '';
+      stage.innerHTML = molvaStageOptions(card?.stage || 'next');
+      deadline.value = card?.planning?.deadline || '';
+      remove.hidden = !card;
+      form.onsubmit = event => {
+        event.preventDefault();
+        try {
+          const {list,card:existing,index} = validateContext(observed),name = title.value.trim(),notes = note.value.trim(),selected = stage.value;
+          if (!name || name.length > 160 || notes.length > 1000 || !molvaStages.some(([key]) => key === selected)) throw new Error('Проверь задачу, заметку и этап карточки.');
+          const core = window.ProjectPlanningCore;
+          if (!core?.validateState || deadline.value && !core.validDate(deadline.value) || !deadline.checkValidity()) throw new Error('Проверь срок карточки.');
+          const id = existing?.id ?? crypto.randomUUID();
+          if (!entityId(id) || list.some((item,at) => at !== index && item.id === id)) throw new Error('ID карточки уже занят.');
+          const updated = {...existing,id,title:name,note:notes,stage:selected};
+          if (deadline.value !== (existing?.planning?.deadline || '')) updated.planning = {...existing?.planning,milestone:existing?.planning?.milestone === true,dependsOn:existing?.planning?.dependsOn || [],deadline:deadline.value || null};
+          const nextList = list.slice();
+          if (existing?.stage === selected) nextList[index] = updated;
+          else {if (index >= 0) nextList.splice(index,1);nextList.unshift(updated);}
+          core.validateState({...state,[projectBoards[observed.board].cards]:nextList});
+          validateContext(observed);
+          if (existing?.stage === selected) list[index] = updated;
+          else {if (index >= 0) list.splice(index,1);list.unshift(updated);}
+          save();dialog.close();renderMolvaBoard();cabinetElement('molvaAdd').focus({preventScroll:true});
+        } catch (error) {report(error);}
+      };
+      remove.onclick = () => {
+        try {
+          const {list,card:existing,index} = validateContext(observed);
+          if (!existing || index < 0) throw new Error('Карточка уже удалена.');
+          const deleted = deleteWithUndo(list,index,renderMolvaBoard,'Карточка удалена');
+          if (deleted === false) return;
+          dialog.close();cabinetElement('molvaAdd').focus({preventScroll:true});
+        } catch (error) {report(error);}
+      };
+      dialog.showModal();title.focus();
+    } catch (error) {report(error);}
   };
   cabinetElement('molvaAdd').onclick = () => edit();
   cabinetElement('molvaCardClose').onclick = () => dialog.close();
-  form.onsubmit = event => {
-    event.preventDefault();
-    const name = title.value.trim();
-    if (!name) {
-      title.value = '';
-      title.reportValidity();
-      return;
-    }
-    const index = projectCards().findIndex(card => card.id === editingMolvaId);
-    if (editingMolvaId && index < 0) {
-      dialog.close();
-      return;
-    }
-    const existing = projectCards()[index];
-    const card = {...existing,id:existing?.id ?? crypto.randomUUID(), title:name, note:note.value.trim(), stage:stage.value};
-    if (existing?.stage === card.stage) projectCards()[index] = card;
-    else {
-      if (existing) projectCards().splice(index,1);
-      projectCards().unshift(card);
-    }
-    save();
-    dialog.close();
-    renderMolvaBoard();
-    cabinetElement('molvaAdd').focus({preventScroll:true});
-  };
-  remove.onclick = () => {
-    const index = projectCards().findIndex(card => card.id === editingMolvaId);
-    dialog.close();
-    deleteWithUndo(projectCards(),index,renderMolvaBoard,'Карточка удалена');
-    cabinetElement('molvaAdd').focus({preventScroll:true});
-  };
-  host.onclick = event => {
-    if (event.target.closest('.molva-title')) edit(getCard(event.target));
-  };
-  host.onchange = event => {
-    if (event.target.matches('select')) moveMolvaCard(getCard(event.target)?.id,event.target.value);
-  };
-  const highlightColumn = column => {
-    host.querySelector('.molva-drop-target')?.classList.remove('molva-drop-target');
-    column?.classList.add('molva-drop-target');
-  };
+  dialog.addEventListener('close',() => {context = null;editingMolvaId = null;});
+  document.addEventListener('planner:scope-change',() => {epoch++;invalidate();lastOwner = owner();lastBoard = activeProjectBoard;bind();});
+  host.onclick = event => {if (event.target.closest('.molva-title')) {try {edit(leaseFor(event.target));} catch (error) {report(error);}}};
+  host.onchange = event => {if (event.target.matches('select')) {try {const lease = leaseFor(event.target);moveMolvaCard(lease.snapshot.id,event.target.value,lease);} catch (error) {report(error);}}};
+  const highlightColumn = column => {host.querySelector('.molva-drop-target')?.classList.remove('molva-drop-target');column?.classList.add('molva-drop-target');};
   host.ondragstart = event => {
-    const card = getCard(event.target);
-    if (!card) return;
-    draggedMolvaId = card.id;
-    event.dataTransfer.effectAllowed = 'move';
-    event.dataTransfer.setData('text/plain',projectBoardName(activeProjectBoard));
+    try {dragLease = leaseFor(event.target);draggedMolvaId = dragLease.snapshot.id ?? null;if (event.dataTransfer) {event.dataTransfer.effectAllowed = 'move';event.dataTransfer.setData('text/plain',projectBoardName(dragLease.board));}}
+    catch (error) {event.preventDefault();dragLease = null;draggedMolvaId = null;report(error);}
   };
   host.ondragover = event => {
-    const column = event.target.closest('[data-molva-stage]');
-    if (!draggedMolvaId || !column) return;
-    event.preventDefault();
-    event.dataTransfer.dropEffect = 'move';
-    highlightColumn(column);
+    const column = event.target.closest('[data-molva-stage]');if (!dragLease || !column || !host.contains(column)) return;
+    try {resolve(dragLease);event.preventDefault();if (event.dataTransfer) event.dataTransfer.dropEffect = 'move';highlightColumn(column);} catch (error) {dragLease = null;draggedMolvaId = null;highlightColumn(null);report(error);}
   };
-  host.ondragleave = event => {
-    if (!host.contains(event.relatedTarget)) highlightColumn(null);
-  };
+  host.ondragleave = event => {if (!host.contains(event.relatedTarget)) highlightColumn(null);};
   host.ondrop = event => {
-    const column = event.target.closest('[data-molva-stage]');
-    if (!draggedMolvaId || !column) return;
-    event.preventDefault();
-    moveMolvaCard(draggedMolvaId,column.dataset.molvaStage);
-    draggedMolvaId = null;
-    highlightColumn(null);
+    const column = event.target.closest('[data-molva-stage]');if (!dragLease || !column || !host.contains(column)) return;
+    event.preventDefault();const lease = dragLease;dragLease = null;draggedMolvaId = null;
+    moveMolvaCard(lease.snapshot.id,column.dataset.molvaStage,lease);highlightColumn(null);
   };
-  host.ondragend = () => {
-    draggedMolvaId = null;
-    highlightColumn(null);
-  };
+  host.ondragend = () => {dragLease = null;draggedMolvaId = null;highlightColumn(null);};
+  bind();
 }
 
 /* The student journal publishes encrypted records. Each personal link provides
