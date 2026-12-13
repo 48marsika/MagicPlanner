@@ -1,4 +1,4 @@
-/* Magic Planner build: 56 */
+/* Magic Planner build: 57 */
 /* One SMM blueprint; native project calendars remain in their original records. */
 (function(root){
  'use strict';if(typeof document==='undefined')return;

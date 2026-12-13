@@ -1,4 +1,4 @@
-/* Magic Planner build: 56 */
+/* Magic Planner build: 57 */
 /* A personal view of the shared schedule and existing task/time links. */
 (function(root){
   'use strict';

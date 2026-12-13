@@ -1,4 +1,4 @@
-/* Magic Planner build: 56 */
+/* Magic Planner build: 57 */
 /* Student context, lesson reflection and availability share canonical records. */
 (function(root){
   'use strict';
