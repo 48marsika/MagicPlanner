@@ -3,9 +3,9 @@ const test=require('node:test'),assert=require('node:assert/strict');
 const {createApp,click,change,submit}=require('./app-fixture.cjs');
 const row=(f,id='qa-food')=>f.document.querySelector('#dashRows [data-qb-category="'+id+'"]');
 const trigger=(f,field,id='qa-food')=>row(f,id).querySelector('[data-qb-cell="'+field+'"]');
-const control=f=>f.document.querySelector('#quarterBudgetCellForm input');
+const control=f=>f.document.querySelector('#quarterBudgetCellForm input,#quarterBudgetExpenseForm input[name=amount]');
 function type(f,element,value){element.value=value;element.dispatchEvent(new f.window.Event('input',{bubbles:true}));}
-function open(f,field,id='qa-food'){trigger(f,field,id).click();return control(f);}
+function open(f,field,id='qa-food'){trigger(f,field,id).click();if(field==='actual')click(f,'#quarterExpenseCorrect');return control(f);}
 function edit(f,field,value,id='qa-food'){const input=open(f,field,id);assert.ok(input);type(f,input,value);submit(f,input.form);}
 function validate(f){f.run('PlannerPersistenceCore.validateState(state,defaults)');assert.deepEqual(f.errors,[]);}
 function unique(f){const ids=[...f.document.querySelectorAll('[id]')].map(e=>e.id);assert.equal(ids.length,new Set(ids).size,'all app IDs remain unique');}

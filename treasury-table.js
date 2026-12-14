@@ -1,4 +1,4 @@
-/* Magic Planner build: 57 */
+/* Magic Planner build: 58 */
 /* A single editable savings register, backed by the existing pots and funds. */
 const TreasurySavingsCore = (() => {
   const limit = 100000000000000;
@@ -91,8 +91,10 @@ const TreasurySavingsCore = (() => {
     const activeRows = rows.filter(row => !row.archived);
     const activeTotal = activeRows.reduce((sum,row) => sum + row.totalCents,0);
     const activeTarget = activeRows.reduce((sum,row) => sum + row.targetCents,0);
-    return {rows, total, target, progress:target ? Math.max(0,Math.min(100,total / target * 100)) : null,
-      activeRows,activeTotal,activeTarget,activeProgress:activeTarget ? Math.max(0,Math.min(100,activeTotal / activeTarget * 100)) : null};
+    // Balances stay intact. Only the funded part of each goal contributes to readiness.
+    const funded = list => list.reduce((sum,row) => sum + (row.targetCents > 0 ? Math.max(0,Math.min(row.totalCents,row.targetCents)) : 0),0);
+    return {rows, total, target, progress:target ? funded(rows) * 100 / target : null,
+      activeRows,activeTotal,activeTarget,activeProgress:activeTarget ? funded(activeRows) * 100 / activeTarget : null};
   }
   function find(model, key) { return rowsFrom(model).find(row => row.key === key); }
   function addEntry(row, amountCents, date, type, note) {

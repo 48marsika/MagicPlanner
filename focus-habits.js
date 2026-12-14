@@ -1,4 +1,4 @@
-/* Magic Planner build: 57 */
+/* Magic Planner build: 58 */
 (function(root){
   'use strict';
   const plain=v=>!!v&&typeof v==='object'&&!Array.isArray(v)&&Object.getPrototypeOf(v)===Object.prototype;
@@ -59,6 +59,9 @@
   function tick(now=Date.now()){
     if(!ready||!runtime)return;const value=remaining(runtime,now),formatted=clock(value);if(get('plannerFocusCountdown').textContent!==formatted)get('plannerFocusCountdown').textContent=formatted;get('plannerFocusProgress').value=runtime.duration?1-value/runtime.duration:0;
     if(runtime.running&&value===0){runtime.running=false;runtime.remaining=0;runtime.finished=true;storeTimer();get('plannerFocusStatus').textContent=sound()?'Время фокуса завершено. Можно отдохнуть.':'Время завершено. Нажми «Проверить звук», чтобы включить звучание.';get('plannerFocusTimer').dataset.finished='true';}
+    for(const [i,b]of Array.from(get('plannerFocusTimer').querySelectorAll('.focus-presets button')).entries()){
+      b.disabled=runtime.running;b.setAttribute('aria-pressed',String(runtime.duration===[15,25,45][i]*60000));
+    }
     get('plannerFocusStart').textContent=runtime.running?'Пауза':runtime.remaining===0?'Начать заново':'Старт';get('plannerFocusStart').setAttribute('aria-label',runtime.running?'Приостановить таймер':'Запустить таймер');
     const info=dateInfo();if(lastDate!==info.date){lastDate=info.date;renderHabitsMonth();renderWeekFocus();root.PlannerOverviewCompact?.renderCalendar?.();}
   }
@@ -84,6 +87,18 @@
   function frequencyFields(){const mode=get('plannerHabitFrequencyForm').elements.mode.value;get('plannerHabitWeekdays').hidden=mode!=='weekdays';get('plannerHabitTimes').hidden=mode!=='weekly';}
   function saveFrequency(event){event.preventDefault();try{const draft=frequencyDraft,form=event.currentTarget;if(!current(draft)||state.habits[draft.index]!==draft.habit||JSON.stringify(draft.habit.frequency??null)!==draft.before)throw new Error('Привычка или аккаунт изменились. Открой расписание заново.');const next={mode:form.elements.mode.value};if(next.mode==='weekdays')next.weekdays=[...form.querySelectorAll('[name="weekday"]:checked')].map(n=>+n.value);if(next.mode==='weekly')next.times=Number(form.elements.times.value);validateFrequency(next);const previous=draft.habit.frequency===undefined?undefined:JSON.parse(JSON.stringify(draft.habit.frequency));draft.habit.frequency=next;rememberHabit('Расписание привычки',draft,()=>{if(state.habits[draft.index]!==draft.habit||JSON.stringify(draft.habit.frequency)!==JSON.stringify(next))throw new Error('Расписание уже изменилось.');if(previous===undefined)delete draft.habit.frequency;else draft.habit.frequency=previous;});save();get('plannerHabitFrequencyDialog').close();habitsToken='';renderHabits();renderHabitsMonth();}catch(e){get('plannerHabitFrequencyError').textContent=e.message;}}
   function skipHabit(index,habit,key,observed,before){try{if(!current(observed)||state.habits[index]!==habit||JSON.stringify([habit.checks?.[key]??false,habit.skips?.[key]??false])!==before)throw new Error('Отметка уже изменилась. Обнови таблицу.');const prior=habit.skips?.[key]===true,hadSkips=habit.skips!==undefined,next=!prior;habit.skips={...(habit.skips||{})};if(next)habit.skips[key]=true;else delete habit.skips[key];rememberHabit('Пропуск привычки',observed,()=>{if(state.habits[index]!==habit||(habit.skips?.[key]===true)!==next||habit.checks?.[key]===true)throw new Error('Отметка уже изменилась.');if(prior)habit.skips[key]=true;else delete habit.skips[key];if(!hadSkips&&!Object.keys(habit.skips).length)delete habit.skips;});save();renderHabits();renderHabitsMonth();}catch(e){get('plannerHabitsMessage').textContent=e.message;}}
+  let shortWeek=null;
+  function showHabitRange(){
+    const card=get('plannerHabitsMonth'),button=get('habitRange');if(!card||!button)return;
+    const info=monthInfo(),current=info.date.slice(0,7)===info.month;
+    const week=(shortWeek??(root.innerWidth<=600))&&current;
+    const day=Number(info.date.slice(-2)),start=Math.min(info.days-6,Math.max(1,day-((new Date(info.date+'T12:00Z').getUTCDay()+6)%7)));
+    for(const row of card.querySelectorAll('tr'))for(const [index,cell]of Array.from(row.cells).entries()){
+      cell.hidden=week&&index>0&&index<=info.days&&(index<start||index>=start+7);
+    }
+    button.hidden=!current;button.textContent=week?'Весь месяц':'7 дней';button.setAttribute('aria-pressed',String(week));
+    card.classList.toggle('habit-short-week',week);
+  }
   function renderHabitsMonth(){
     if(habitsRendering)return;habitsRendering=true;try{return drawHabitsMonth();}finally{habitsRendering=false;}
   }
@@ -106,7 +121,7 @@
       const cell=document.createElement('td'),stats=readiness(habit,info.month,info.date);cell.className='month-habit-readiness';cell.textContent=stats.percent+'%';const detail=document.createElement('small');detail.textContent=stats.done+' / '+stats.planned+' по сегодня';const plan=document.createElement('small');plan.textContent='План месяца: '+stats.plannedMonth+(frequency(habit).mode==='weekly'?' · квоты недель с Пн в месяце':'');cell.append(detail,plan);if(stats.extra){const extra=document.createElement('small');extra.textContent='Вне плана: '+stats.extra;cell.append(extra);}row.append(cell);rows.append(row);
     }
     get('plannerHabitsEmpty').hidden=!!state.habits?.length;
-    habitsToken=token;habitsOwner=owner();
+    habitsToken=token;habitsOwner=owner();showHabitRange();
     if(restoreFocus)get('plannerHabitsMonthRows').querySelector(restoreFocus)?.focus({preventScroll:true});
   }
   function render(){if(!ready||rendering)return;rendering=true;try{configure();renderWeekFocus();renderHabitsMonth();tick();}finally{rendering=false;}}
@@ -130,11 +145,26 @@
     const scheduleDialog=document.createElement('dialog');scheduleDialog.id='plannerHabitFrequencyDialog';scheduleDialog.className='week-dialog habit-frequency-dialog';scheduleDialog.innerHTML='<form id="plannerHabitFrequencyForm"><div class="row-between"><h2 id="plannerHabitFrequencyTitle">Расписание привычки</h2><button class="btn ghost" type="button" data-habit-frequency-close aria-label="Закрыть">×</button></div><label>Периодичность<select name="mode"><option value="daily">Ежедневно</option><option value="weekdays">По дням недели</option><option value="weekly">Несколько раз за неделю</option></select></label><fieldset id="plannerHabitWeekdays"><legend>Дни недели</legend>'+['Пн','Вт','Ср','Чт','Пт','Сб','Вс'].map((day,i)=>'<label><input type="checkbox" name="weekday" value="'+(i+1)+'">'+day+'</label>').join('')+'</fieldset><label id="plannerHabitTimes">Сколько раз за неделю<input name="times" type="number" min="1" max="7" step="1" value="3"></label><p class="small">Отметки сохраняются. Расписание меняет расчёт готовности во всех месяцах. Готовность учитывает плановые дни по сегодня; недельная цель считается за неделю целиком. Внеплановые выполненные дни видны отдельно.</p><p id="plannerHabitFrequencyError" class="small" role="status"></p><div class="row-between"><button class="btn ghost" type="button" data-habit-frequency-close>Отмена</button><button class="btn" type="submit">Сохранить расписание</button></div></form>';document.body.append(scheduleDialog);scheduleDialog.querySelectorAll('[data-habit-frequency-close]').forEach(button=>button.onclick=()=>scheduleDialog.close());scheduleDialog.addEventListener('close',()=>{frequencyDraft=null;});get('plannerHabitFrequencyForm').onsubmit=saveFrequency;get('plannerHabitFrequencyForm').elements.mode.onchange=frequencyFields;
     renderHabits=drawTodayHabits;drawTodayHabits();
     const practice=get('space-pane-development-practice');if(practice&&root.OverviewFloatingWindows?.register){root.OverviewFloatingWindows.register('habitSchedule',{title:'Привычки по месяцам',source:'plannerHabitsMonth',refresh:renderHabitsMonth});const open=document.createElement('button');open.id='plannerDevelopmentHabits';open.type='button';open.className='btn secondary';open.textContent='Привычки по месяцам';open.onclick=()=>root.OverviewFloatingWindows.open('habitSchedule');practice.prepend(open);}
+    const range=document.createElement('button');range.id='habitRange';range.type='button';range.className='btn ghost';
+    get('plannerHabitsMonthCurrent').after(range);
+    range.onclick=()=>{shortWeek=!get('plannerHabitsMonth').classList.contains('habit-short-week');showHabitRange();};
+    root.matchMedia?.('(max-width: 600px)').addEventListener?.('change',()=>{shortWeek=null;showHabitRange();});
+    const presets=document.createElement('div');presets.className='focus-presets';
+    for(const value of [15,25,45]){
+      const b=document.createElement('button');b.type='button';b.textContent=value+' мин';
+      b.onclick=()=>{
+        if(!runtime||runtime.running)return;
+        runtime.duration=runtime.remaining=value*60000;runtime.finished=false;runtime.deadline=0;
+        delete timer.dataset.finished;get('plannerFocusStatus').textContent='';storeTimer();tick();
+      };presets.append(b);
+    }
+    get('plannerFocusProgress').after(presets);
+    timer.querySelector('details').append(get('plannerFocusTestSound'));
     get('plannerFocusSettings').onsubmit=saveConfig;get('plannerFocusSettings').addEventListener('focusin',()=>{if(!current(configDraft))configure();});get('plannerFocusStart').onclick=startPause;get('plannerFocusReset').onclick=reset;get('plannerFocusTestSound').onclick=()=>{try{const config=readConfig();validateSettings(config);prepareAudio();get('plannerFocusStatus').textContent=sound(config)?'Звук включён':'Этот браузер не смог включить звук';}catch(e){get('plannerFocusStatus').textContent=e.message;}};
     get('plannerWeekFocusForm').onsubmit=saveFocus;get('plannerWeekFocusText').onfocus=()=>{if(!current(focusDraft))renderWeekFocus();};
     get('plannerHabitsMonthPicker').onchange=e=>{if(validDate(e.target.value+'-01')){monthMode=e.target.value;renderHabitsMonth();}else e.target.value=monthInfo().month;};get('plannerHabitsMonthCurrent').onclick=()=>{monthMode='';renderHabitsMonth();};get('plannerHabitsMonthAdd').onclick=()=>{get('addHabitBtn').click();renderHabitsMonth();const inputs=get('plannerHabitsMonthRows').querySelectorAll('[data-month-habit-name]');inputs[inputs.length-1]?.focus();};
     const previousRender=renderAll,previousRefresh=refreshOpenCabinet,previousSave=save;renderAll=function(){const result=previousRender.apply(this,arguments);render();return result;};refreshOpenCabinet=function(){const result=previousRefresh.apply(this,arguments);render();return result;};save=function(){const result=previousSave.apply(this,arguments);queue();return result;};
-    document.addEventListener('planner:scope-change',()=>{runtime=null;audioAllowed=false;if(audio){audio.close?.().catch(()=>{});audio=null;}frequencyDraft=null;scheduleDialog.close();focusDraft=null;configDraft=null;monthMode='';get('plannerWeekFocusForm').reset();get('plannerFocusSettings').reset();get('plannerFocusStatus').textContent='';get('plannerWeekFocusMessage').textContent='';get('plannerHabitsMessage').textContent='';restoreTimer();drawTodayHabits();queue();});
+    document.addEventListener('planner:scope-change',()=>{shortWeek=null;runtime=null;audioAllowed=false;if(audio){audio.close?.().catch(()=>{});audio=null;}frequencyDraft=null;scheduleDialog.close();focusDraft=null;configDraft=null;monthMode='';get('plannerWeekFocusForm').reset();get('plannerFocusSettings').reset();get('plannerFocusStatus').textContent='';get('plannerWeekFocusMessage').textContent='';get('plannerHabitsMessage').textContent='';restoreTimer();drawTodayHabits();queue();});
     ready=true;restoreTimer();render();setInterval(()=>tick(),250);root.addEventListener('focus',()=>{render();tick();});
   }
   root.initPlannerFocusHabits=init;root.PlannerFocusHabits={render,renderHabitsMonth,renderWeekFocus,tick,remaining:()=>remaining(runtime,Date.now())};

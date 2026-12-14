@@ -1,4 +1,4 @@
-/* Magic Planner build: 57 */
+/* Magic Planner build: 58 */
 (function (root) {
   'use strict';
   const VERSION=5, PREFIX='magic-planner:v5:', LOCAL='local';
@@ -95,6 +95,7 @@
       records(value.scheduleEntries,'Расписание');
       for(const item of value.scheduleEntries){
         scheduleValues(item);
+        if(item.weeklyUntil!==undefined&&(item.recurrence!=='weekly'||!date(item.weeklyUntil)||item.weeklyUntil<item.date||(Date.parse(item.weeklyUntil)-Date.parse(item.date))%604800000!==0))throw new Error('Проверь окончание серии.');
         if(!Number.isSafeInteger(item.revision)||item.revision<0)throw new Error('Некорректная версия события.');
         for(const key of ['createdAt','updatedAt'])if(item[key]!=null&&(!text(item[key],64)||!Number.isFinite(Date.parse(item[key]))))throw new Error('Некорректная дата изменения расписания.');
         for(const key of ['importSource','importKey'])if(item[key]!==undefined&&(!text(item[key],160)||!item[key].trim()))throw new Error('Некорректная метка импорта расписания.');
@@ -103,6 +104,7 @@
         if(item.exceptions!==undefined){
           if(!plain(item.exceptions)||Object.keys(item.exceptions).length>10000||Object.keys(item.exceptions).length&&item.recurrence!=='weekly')throw new Error('Исключения допустимы только для еженедельной серии.');
           for(const [anchor,override]of Object.entries(item.exceptions)){
+            if(item.weeklyUntil&&anchor>item.weeklyUntil)throw new Error('Исключение после окончания серии.');
             if(!date(anchor)||anchor<item.date||new Date(anchor+'T12:00:00Z').getUTCDay()!==new Date(item.date+'T12:00:00Z').getUTCDay()||!plain(override)||!Number.isSafeInteger(override.revision)||override.revision<0||override.deleted!==undefined&&typeof override.deleted!=='boolean')throw new Error('Некорректное исключение повторяющегося события.');
             scheduleValues({...item,date:anchor,...override});
             if(override.updatedAt!==undefined&&(!text(override.updatedAt,64)||!Number.isFinite(Date.parse(override.updatedAt))))throw new Error('Некорректная дата изменения исключения.');
@@ -246,7 +248,67 @@
   function makeRecord(scope,state,options={}){
     return {format:'magic-planner-state',schemaVersion:VERSION,scope,revision:0,dirty:false,baseToken:null,updatedAt:new Date().toISOString(),state:copy(state),...options};
   }
-  const core={VERSION,copy,plain,canonical,equal,validateState,parseBackup,summary,decision,makeRecord};
+  // Compare actual values, including edits that leave record counts unchanged.
+  // Only surface known field names and formatted dates. Never display raw JSON.
+  function compareVersions(local,other){
+    const appearance=[],records=[],examples=[];
+    const group=(name,keys,output=records)=>{
+      for(const key of keys)seen.add(key);
+      if(keys.some(key=>!equal(local[key],other[key])))output.push(name);
+    };
+    const seen=new Set();
+    group('Расписание',['scheduleEntries','scheduleStudents','scheduleCategories']);
+    group('Недельные задачи',['week','inbox','scheduledWeekTasks','weekStart']);
+    group('Бюджет и платежи',[...new Set([...Object.keys(local),...Object.keys(other)])].filter(k=>/^(expense|salary|budget|utilit|credit|debt|ofz|income|finance)/i.test(k)));
+    group('Копилки и казна',['treasury','savings52']);
+    group('Развитие',['developmentItems','learningWorkspace','developmentTraining']);
+    group('Привычки и цели',['habits','yearGoals','monthlyGoals']);
+    group('Проекты',['peresvetCards','molvaCards','lipchankaCards','projectPlanning']);
+    group('Дом',['homeRoutines','houseplants']);
+    group('Личное',['personalLife','mindmaps','balanceWheel']);
+    group('Расположение окон',['cabinetLayout','dashboardLayout','sidebarCollapsed'],appearance);
+    for(const key of ['settings','workspaceBuilder']){
+      seen.add(key);
+      const a=local[key]||{},b=other[key]||{};
+      const changed=[...new Set([...Object.keys(a),...Object.keys(b)])].filter(k=>!equal(a[k],b[k]));
+      if(key==='settings'){
+        const view=/^(accent|theme|appearance|background|sidebar|uiDensity|font|settingsTab|palette|workspaceArea|activeView|device)/i;
+        if(changed.some(k=>view.test(k)))appearance.push('Цвета, вид или навигация');
+        if(changed.some(k=>!view.test(k)))records.push('Другие настройки');
+      }else{
+        if(changed.includes('sections'))appearance.push('Меню и расположение блоков');
+        if(changed.some(k=>k!=='sections'))records.push('Содержимое или настройки блоков');
+      }
+    }
+    if([...new Set([...Object.keys(local),...Object.keys(other)])].some(k=>!seen.has(k)&&!equal(local[k],other[k])))records.push('Другие данные');
+    const money=n=>(n/100).toLocaleString('ru-RU',{maximumFractionDigits:2})+' ₽';
+    const expenses=s=>new Map(Object.values(s.expenseBudgets||{}).flatMap(m=>(m.expenses||[]).map(e=>[e.id,e])));
+    const left=expenses(local),right=expenses(other);
+    let count=0;const payments=[];
+    for(const id of new Set([...left.keys(),...right.keys()])){
+      const a=left.get(id),b=right.get(id);if(equal(a,b))continue;
+      count++;
+      if(payments.length<3){
+        const describe=e=>!e?'нет записи':e.date+' · '+money(e.amountCents);
+        payments.push(describe(a)+' → '+describe(b)+(a&&b&&a.amountCents===b.amountCents&&a.date===b.date?' (различаются детали)':''));
+      }
+    }
+    if(count)records.push('Расходы с различиями — '+count);
+    const fmt=e=>[e.date,Number.isInteger(e.startMinute)?String(Math.floor(e.startMinute/60)).padStart(2,'0')+':'+String(e.startMinute%60).padStart(2,'0'):''].join(' ');
+    const byId=new Map((other.scheduleEntries||[]).map(e=>[e.id,e]));
+    for(const a of local.scheduleEntries||[]){
+      const b=byId.get(a.id);if(!b)continue;
+      if(fmt(a)!==fmt(b))examples.push(fmt(a)+' → '+fmt(b));
+      for(const anchor of new Set([...Object.keys(a.exceptions||{}),...Object.keys(b.exceptions||{})])){
+        const left={...a,date:anchor,...a.exceptions?.[anchor]},right={...b,date:anchor,...b.exceptions?.[anchor]};
+        if(!left.deleted&&!right.deleted&&fmt(left)!==fmt(right))examples.push(fmt(left)+' → '+fmt(right));
+        if(examples.length>=3)break;
+      }
+      if(examples.length>=3)break;
+    }
+    return {appearance,records,payments,examples:examples.slice(0,3)};
+  }
+  const core={VERSION,copy,plain,canonical,equal,validateState,parseBackup,summary,decision,makeRecord,compareVersions};
   if(typeof module!=='undefined'&&module.exports)module.exports=core;
   root.PlannerPersistenceCore=core;
   if(typeof document==='undefined')return;
@@ -419,6 +481,15 @@
   function showConflict(){
     if(!initialized||!remoteCandidate)return;
     const dialog=document.getElementById('plannerConflictDialog');
+    const diff=compareVersions(bridge.getState(),remoteCandidate.state);
+    let panel=document.getElementById('plannerConflictDiff');
+    if(!panel){panel=document.createElement('div');panel.id='plannerConflictDiff';dialog.querySelector('h2').after(panel);}
+    panel.replaceChildren();
+    for(const [title,lines]of [['Записи и настройки',diff.records],['Оформление',diff.appearance],['Расписание · здесь → в другой версии',diff.examples],['Расходы · здесь → в другой версии',diff.payments]]){
+      if(!lines.length)continue;
+      const heading=document.createElement('h3'),description=document.createElement('p');
+      heading.textContent=title;description.textContent=lines.join(' · ');panel.append(heading,description);
+    }
     document.getElementById('plannerConflictMessage').textContent='Локально: '+summary(bridge.getState())+'. Другая версия: '+summary(remoteCandidate.state)+'. Обе версии сохранятся в истории перед выбором.';
     if(!dialog.open)dialog.showModal();
   }

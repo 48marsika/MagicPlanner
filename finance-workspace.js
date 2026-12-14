@@ -1,4 +1,4 @@
-/* Magic Planner build: 57 */
+/* Magic Planner build: 58 */
 /* Read-only finance dashboards lease the existing editors; the native budget stays in place. */
 (function(root){
   'use strict';
@@ -40,8 +40,35 @@
   }
   function money(value){return typeof budgetMoney==='function'?budgetMoney(value):new Intl.NumberFormat('ru-RU',{style:'currency',currency:'RUB'}).format(value/100);}
   function text(node,tag,value,className){const child=document.createElement(tag);child.textContent=value;if(className)child.className=className;node.append(child);return child;}
+  function summaries(){
+    const now=monthlyFocusPeriod().key;
+    const key=typeof dashboardPeriod==='string'&&dashboardPeriod||now;
+    const year=key.slice(0,4);
+    const date=key.slice(5)+'.'+year;
+    const income=state.salaryMonths?.[key]?.sources||[];
+    const expenses=state.expenseBudgets?.[key]?.expenses||[];
+    const ofz=state.ofzYears?.[year]?.holdings||[];
+    const months=new Set([...Object.keys(state.salaryMonths||{}),...Object.keys(state.expenseBudgets||{})].filter(m=>m.slice(0,4)===year));
+    const students=get('studentBalanceRows');
+    const count=students?.rows.length||0;
+    const low=students?.querySelectorAll('.student-balance-low').length||0;
+    const rows=root.PlannerFinancePlanning?.monthRows?.(key)||[];
+    const status=kind=>{
+      const items=rows.filter(r=>r.ref.kind===kind);
+      return date+' · '+(items.length?items.filter(r=>r.confirmed).length+' из '+items.length:'нет записей');
+    };
+    return {
+      salary:'Источников за '+date+' · '+income.length,
+      expenses:'Записей за '+date+' · '+expenses.length,
+      payments:status('payment'),utilities:status('utility'),helper:status('helper'),
+      ofz:year+' · выпусков '+ofz.length,
+      students:low?'Без остатка · '+low:'Связано · '+count,
+      analysis:year+' · месяцев '+months.size
+    };
+  }
   function renderPlannerFinanceWorkspace(){
     if(!ready)return;
+    const stats=summaries();
     for(const [action,definition]of Object.entries(definitions)){
       const button=get('financeDashboard-'+action);if(!button)continue;
       const content=button.querySelector('[data-finance-summary]');content.replaceChildren();
@@ -49,7 +76,7 @@
         const summary=typeof getUnifiedSavingsSummary==='function'?getUnifiedSavingsSummary():null;
         if(summary){
           text(content,'strong',money(summary.activeTotal),'finance-dashboard-value');
-          text(content,'span',summary.activeRows.length+' накоплений'+(summary.activeProgress==null?'':' · '+Math.round(summary.activeProgress)+'% готовности'),'small');
+          text(content,'span',summary.activeProgress==null?'Копилок · '+summary.activeRows.length:'Готовность целей · '+Math.floor(summary.activeProgress)+'%','small');
           if(summary.activeProgress!=null){const progress=document.createElement('progress');progress.max=100;progress.value=summary.activeProgress;progress.setAttribute('aria-label','Готовность накоплений');content.append(progress);}
           for(const row of summary.activeRows.slice(0,4))text(content,'span',row.name+(row.progress==null?'':' · '+Math.round(row.progress)+'%'),'finance-savings-label');
         }
@@ -58,8 +85,7 @@
         if(totals&&state.creditTracker.initialCents!=null){text(content,'strong',money(totals.remaining),'finance-dashboard-value');text(content,'span','Осталось погасить · '+Math.round(totals.percent)+'% погашено','small');}
         else text(content,'span','Добавь сумму кредита и отмечай платежи','small');
       }else{
-        const descriptions={salary:'Источники и история доходов',expenses:'Запись и история расходов',payments:'Платежи и отметки по месяцам',utilities:'Услуги, объекты и даты оплаты',helper:'План распределения выплат',ofz:'Выпуски и купоны',students:'Таблица балансов и синхронизация',analysis:'Сохранённые месяцы и подробная аналитика'};
-        text(content,'span',descriptions[action]||definition.title,'small');
+        text(content,'span',stats[action]||definition.title,'small');
       }
     }
   }
@@ -79,6 +105,17 @@
     }else root.OverviewFloatingWindows?.open(next.window);
     return true;
   }
+  function openSavings(key){
+    if(typeof key!=='string'||!getUnifiedSavingsSummary().rows.some(row=>row.key===key))return false;
+    if(!open('savings'))return false;
+    const table=get('unifiedSavingsHost');
+    const row=[...table.querySelectorAll('[data-savings-row]')].find(el=>el.dataset.savingsRow===key);
+    if(!row)return false;
+    const group=row.closest('details');if(group)group.open=true;
+    row.tabIndex=-1;row.focus({preventScroll:true});row.scrollIntoView?.({block:'center',inline:'nearest'});
+    return true;
+  }
+  function openExpense(){if(!open('budget'))return false;get('dashExpense')?.click();return true;}
   function card(action){
     const definition=definitions[action],button=document.createElement('button');button.type='button';button.id='financeDashboard-'+action;button.className='card finance-dashboard-card';button.dataset.financeOpen=action;button.dataset.printKeep='';button.setAttribute('aria-haspopup','dialog');
     button.setAttribute('aria-controls',definition.native==='credit'?'cabinetDebtDialog':definition.native==='students'?'cabinetFloating':'overviewWindow-'+definition.window);
@@ -96,10 +133,23 @@
       if(definition.window&&!['savings','helper'].includes(definition.window))root.OverviewFloatingWindows.register(definition.window,{title:definition.title,source:definition.source});
     }
     sources.set('budget',get('treasury-budget'));sources.set('students',get('studentBalancePanel'));
-    const budget=get('treasury-budget');budget.before(host);page.append(home);
+    const budget=get('treasury-budget');budget.after(host);page.append(home);
+    const dashboard=get('financeDashboard'),summary=budget.querySelector(':scope > summary');
+    summary.id='financeBudgetSummary';dashboard.setAttribute('aria-labelledby',summary.id);
+    const tablePanel=get('dashRows').closest('article');
+    get('dashKpis').after(tablePanel);
+    tablePanel.classList.add('finance-budget-panel');
+    const analytics=get('dashIncome').closest('.budget-dashboard-grid');
+    host.after(analytics,get('treasury-annual'));
+    analytics.classList.add('finance-budget-charts');
+    const links=tablePanel.querySelector('.helper-edit-actions');
+    const jump=text(links,'button','Окна финансов','btn ghost');
+    jump.type='button';jump.onclick=()=>goTo('financeWorkspaceRoot');
+    const students=get('studentBalanceRows');
+    if(students&&root.MutationObserver)new root.MutationObserver(renderPlannerFinanceWorkspace).observe(students,{childList:true});
     const oldLinks=page.querySelector(':scope > .workspace-section-links');if(oldLinks){oldLinks.hidden=true;oldLinks.dataset.printIgnore='';}
     const studentButton=get('treasuryStudentBalance');if(studentButton){studentButton.hidden=true;home.append(studentButton);}
-    const hint=[...page.children].find(node=>node.matches('p.small[data-print-ignore]'));if(hint){hint.textContent='Открой нужный блок, чтобы изменить записи или посмотреть историю.';host.after(hint);}
+    const hint=[...page.children].find(node=>node.matches('p.small[data-print-ignore]'));if(hint)hint.hidden=true;
     const helperHint=[...get('salaryPaymentHelper')?.querySelectorAll('p.small')||[]].find(node=>node.textContent.includes('Сами расходы записывай'));if(helperHint)helperHint.textContent='Это список распределения выплат. Сами расходы записывай в окне «Расходы».';
     const previousOpen=root.openPlannerView,previousSelect=root.selectTreasuryPanel,previousRender=root.renderAll,previousRefresh=root.refreshOpenCabinet,previousSave=root.save;
     root.workspaceGoTo=function(id,...args){const next=destination(id,false);if(next&&!navigating){const result=open(next.action);if(next.action==='budget'&&id!==next.source)goTo(id);return result;}return previousGoTo?.(id,...args);};
@@ -109,9 +159,15 @@
     if(typeof previousRender==='function')root.renderAll=function(...args){const result=previousRender(...args);renderPlannerFinanceWorkspace();return result;};
     if(typeof previousRefresh==='function')root.refreshOpenCabinet=function(...args){const result=previousRefresh(...args);renderPlannerFinanceWorkspace();return result;};
     if(typeof previousSave==='function')root.save=function(...args){const result=previousSave(...args);renderPlannerFinanceWorkspace();return result;};
+    const previousDashboard=root.renderBudgetDashboard;
+    if(typeof previousDashboard==='function')root.renderBudgetDashboard=function(...args){
+      const result=previousDashboard(...args);
+      renderPlannerFinanceWorkspace();
+      return result;
+    };
     document.addEventListener('planner:scope-change',()=>{reclaimSources();active='budget';renderPlannerFinanceWorkspace();});
     ready=true;renderPlannerFinanceWorkspace();return true;
   }
   root.initPlannerFinanceWorkspace=initPlannerFinanceWorkspace;root.renderPlannerFinanceWorkspace=renderPlannerFinanceWorkspace;
-  root.PlannerFinanceWorkspace={open,render:renderPlannerFinanceWorkspace,active:()=>active};
+  root.PlannerFinanceWorkspace={open,openSavings,openExpense,render:renderPlannerFinanceWorkspace,active:()=>active};
 })(typeof globalThis!=='undefined'?globalThis:this);

@@ -1,4 +1,4 @@
-/* Magic Planner build: 57 */
+/* Magic Planner build: 58 */
 /* Personal views reuse canonical tasks, events, trip preparations and shared materials. */
 (function(root){
   'use strict';
@@ -84,6 +84,7 @@
     if(cat)card.dataset.personalColor=cat.color;
     meta.textContent=[date?labelDate(date):'Без даты',cat?.name||(row.task.personalCategoryId?'Категория в архиве':''),row.task.returnOn&&row.task.returnOn>today()?'Вернуться '+labelDate(row.task.returnOn):''].filter(Boolean).join(' · ');
     const actions=el('div',null,'personal-task-actions');actions.append(button('Изменить',()=>openTask(checked(c)),'btn ghost'),button('Назначить время',()=>root.PlannerLife.openTaskTime(checked(c),date||today()),'btn ghost'));
+    const picker=root.PersonalCalendar?.slotPicker(row,date||today());if(picker)actions.append(picker);
     card.append(check,title,meta,actions);card.draggable=!row.task.done;
     card.ondragstart=e=>{try{checked(c);root.PersonalCalendar.dragTask(row);e.dataTransfer?.setData('text/x-planner-personal-task',row.key);}catch(error){e.preventDefault();status(error.message);}};
     card.ondragend=()=>root.PersonalCalendar.endTaskDrag();return card;

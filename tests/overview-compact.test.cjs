@@ -107,7 +107,7 @@ test('calendar follows Moscow current month and highlights the current day indep
     const leap=core.calendarData(new Date('2028-02-28T22:00:00Z'));assert.equal(leap.date,'2028-02-29');assert.equal(leap.total,29);assert.equal(leap.offset,1);
     const rollover=core.calendarData(new Date('2026-12-31T21:05:00Z'));assert.equal(rollover.date,'2027-01-01');assert.equal(rollover.total,31);assert.equal(rollover.offset,4);
     f.run('cabinetPeriod="2025-02"');core.renderCalendar(new Date('2026-12-31T21:05:00Z'));
-    assert.match(get(f,'plannerOverviewCalendarTitle').textContent,/январь 2027/);assert.equal(get(f,'plannerOverviewCalendar').querySelectorAll('[data-calendar-day]').length,31);assert.equal(get(f,'plannerOverviewCalendar').querySelector('[aria-current="date"]').dateTime,'2027-01-01');assert.equal(get(f,'plannerOverviewCalendar').querySelectorAll('button').length,0);
+    assert.match(get(f,'plannerOverviewCalendarTitle').textContent,/январь 2027/);assert.equal(get(f,'plannerOverviewCalendar').querySelectorAll('[data-calendar-day]').length,31);assert.equal(get(f,'plannerOverviewCalendar').querySelector('[aria-current="date"]').dateTime,'2027-01-01');assert.equal(get(f,'plannerOverviewCalendar').querySelectorAll('button.overview-calendar-day').length,31);
     assert.deepEqual(f.state(),before);core.renderCalendar();assert.equal(get(f,'plannerOverviewCalendar').dataset.calendarDate,core.calendarData().date);assert.deepEqual(f.errors,[]);
   }finally{f.close();}
 });

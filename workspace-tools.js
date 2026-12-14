@@ -1,4 +1,4 @@
-/* Magic Planner build: 57 */
+/* Magic Planner build: 58 */
 /* Search and filters read existing records; templates create one explicit shared block. */
 (function(root){
   'use strict';
@@ -138,6 +138,17 @@
   function navigate(record,context){
     try{
       requireOwner(context);const fresh=catalog(state,searchContextData()).find(item=>item.key===record.key&&item.signature===record.signature);if(!fresh)fail('Запись изменилась или удалена. Выполни поиск ещё раз.');get('workspaceSearchDialog').close();clearSearch();
+      if(fresh.financeTarget==='savings'&&root.PlannerFinanceWorkspace?.openSavings){
+        const {collection,index,list}=fresh.locator,source=state.savings52;
+        const fund=collection==='treasury.funds'?state.treasury.funds[index]:[source?.pots,[source?.active],source?.history][list]?.[index];
+        if(!fund)fail('Копилка изменилась. Повтори поиск.');
+        const key=collection==='treasury.funds'?'treasury:'+(fund.id||'legacy-'+index):'savings52:'+(fund.id||'legacy-pot-'+(list===2?'history':'pots')+'-'+(list===1?source.pots?.length||0:index));
+        root.PlannerFinanceWorkspace.openSavings(key);return;
+      }
+      if(fresh.financeTarget==='students'&&root.PlannerWorkCoach?.openBalance){
+        const {source,id}=fresh.locator;
+        root.PlannerWorkCoach.openBalance(source,id.startsWith('n:')?Number(id.slice(2)):id.slice(2));return;
+      }
       if(fresh.financeTarget&&root.PlannerFinanceWorkspace?.open){root.PlannerFinanceWorkspace.open(fresh.financeTarget);return;}
       if(fresh.locator.board&&state[fresh.locator.collection]?.[fresh.locator.index]?.archived&&root.PlannerProjectArchive){root.PlannerProjectArchive.open(fresh.locator.board);return;}
       if(fresh.locator.collection==='workspaceBuilder'&&!fresh.sectionId){root.openBlockRegistry?.();return;}

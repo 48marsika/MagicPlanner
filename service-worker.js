@@ -1,4 +1,4 @@
-const BUILD='57';
+const BUILD='58';
 const CACHE='magic-planner-v'+BUILD;
 const scope=new URL(self.registration.scope);
 const shell=new URL('index.html?planner-build='+BUILD,scope);

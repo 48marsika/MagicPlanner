@@ -1,4 +1,4 @@
-/* Magic Planner build: 57 */
+/* Magic Planner build: 58 */
 /* Original A2 pilot. All progress uses the planner's existing account-scoped persistence. */
 (function(root){
   'use strict';

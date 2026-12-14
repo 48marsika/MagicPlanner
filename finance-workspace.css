@@ -1,4 +1,4 @@
-/* Magic Planner build: 57 */
+/* Magic Planner build: 58 */
 .finance-workspace { display:grid;grid-template-columns:repeat(6,minmax(0,1fr));grid-auto-flow:row;align-items:stretch;gap:8px;margin:0 0 8px;min-width:0 }
 .finance-dashboard-stack,.finance-dashboard-grid { display:contents }
 #financeDashboard-savings { grid-column:1;grid-row:1 }
@@ -11,8 +11,41 @@ body .finance-dashboard-card { display:flex;flex-direction:column;align-items:st
 .finance-dashboard-summary { display:flex;flex-direction:column;gap:3px;min-width:0 }
 #financeWorkspaceRoot .finance-dashboard-summary .small { color:var(--muted);font-size:12px;line-height:1.25;overflow-wrap:anywhere }
 #financeWorkspaceRoot .finance-dashboard-value { font-size:20px;line-height:1.15;font-weight:700;overflow-wrap:anywhere }
-#financeWorkspaceRoot .finance-dashboard-card:not(#financeDashboard-savings):not(#financeDashboard-credit) .finance-dashboard-summary,
-#financeWorkspaceRoot .finance-savings-label { display:none }
+#financeWorkspaceRoot .finance-dashboard-open,#financeWorkspaceRoot .finance-savings-label { display:none }
+#financeWorkspaceRoot .finance-dashboard-summary { margin-top:auto;overflow-wrap:anywhere }
+#financeWorkspaceRoot .finance-dashboard-card { gap:5px;min-height:74px }
+#financeWorkspaceRoot { scroll-margin-block:72px;margin-top:12px }
+#financeWorkspaceRoot :is(#financeDashboard-savings,#financeDashboard-credit) .finance-dashboard-value { font-size:17px }
+#financeDashboard>.dashboard-heading,#financeDashboard .finance-budget-panel>.row-between h2 { display:none!important }
+#financeDashboard .finance-budget-panel { display:grid;grid-template-columns:1fr;gap:8px;padding:0;box-shadow:none;background:transparent;border:0 }
+#financeDashboard .finance-budget-panel>.row-between { margin:0 }
+#financeDashboard .finance-budget-panel .helper-edit-actions { width:100%;margin:0;display:flex;align-items:center;gap:6px;flex-wrap:wrap }
+#financeDashboard .finance-budget-panel #dashCategories { display:none!important }
+#financeDashboard .finance-budget-panel .helper-edit-actions .btn { padding:8px 11px;min-height:36px;font-size:14px }
+#financeDashboard .finance-budget-panel .scrollbox { min-width:0 }
+#treasury-budget { margin:0!important;padding:12px!important;min-width:0 }
+#treasury-budget>summary { font-size:17px;padding:0 0 8px }
+#treasury-budget>.workspace-section-body { padding:0;min-width:0 }
+#financeDashboard #dashKpis { display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px }
+#dashKpis .budget-kpi { min-width:0;padding:12px;border-radius:12px;box-shadow:none }
+#dashKpis .budget-kpi span { font-size:14px }
+#dashKpis .budget-kpi strong { font-size:clamp(17px,1.8vw,25px);overflow-wrap:anywhere;line-height:1.3;font-variant-numeric:tabular-nums }
+#dashKpis .budget-kpi:last-child { background:color-mix(in srgb,var(--accent) 10%,var(--panel)) }
+#financeDashboard>.finance-budget-panel .quarter-budget-toolbar { margin:0 }
+#unifiedSavingsHost [data-savings-row]:focus { outline:2px solid var(--accent);outline-offset:-2px;background:var(--theme-soft) }
+#treasury .finance-budget-charts { margin-block:12px;gap:10px }
+#treasury .finance-budget-charts .card { min-width:0;margin:0 }
+#treasury .finance-budget-charts svg { max-width:180px }
+@media(max-width:900px){
+  #financeDashboard #dashKpis { grid-template-columns:repeat(2,minmax(0,1fr)) }
+  #dashKpis .budget-kpi { padding:10px }
+  #dashKpis .budget-kpi span { font-size:12px }
+}
+@media(max-width:700px){
+  #treasury-budget { padding:8px!important }
+  #treasury .finance-budget-charts { grid-template-columns:minmax(0,1fr) }
+  #financeDashboard .finance-budget-panel .helper-edit-actions .btn { padding:7px 8px;font-size:13px }
+}
 #financeWorkspaceRoot .finance-dashboard-summary progress { width:100%;height:5px;margin:0 }
 .finance-savings-label { font-size:12px;line-height:1.4;overflow-wrap:anywhere }
 .finance-dashboard-open { margin-top:auto;padding-top:2px;color:var(--accent);font-size:12px;font-weight:650 }

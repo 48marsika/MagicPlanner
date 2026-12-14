@@ -1,4 +1,4 @@
-/* Magic Planner build: 57 */
+/* Magic Planner build: 58 */
 /* One launch checklist for the existing MOLVA sidebar; no project or service actions. */
 (function(root){
  'use strict';
@@ -37,15 +37,21 @@
  function toggle(c,item,wanted,checkbox){
   try{
    guard(c);const target=c.state,previous=target.notebookAdditions,had=Object.hasOwn(target,'notebookAdditions');
+   const visible=[...get('molvaLaunchPending').querySelectorAll('details[open] input')],index=visible.findIndex(n=>n.dataset.molvaLaunchCheck===item.id);
+   const nearby=visible[index+1]?.dataset.molvaLaunchCheck||visible[index-1]?.dataset.molvaLaunchCheck;
    const result=core().setDone(previous?.molvaLaunchChecklist,item.id,wanted,item.done);if(!result.changed){checkbox.checked=item.done;return;}
    const next=copy(previous||{});next.molvaLaunchChecklist=result.value;
    root.PlannerPersistenceCore.validateState({...target,notebookAdditions:next},defaults);guard(c);target.notebookAdditions=next;
    try{if(save()===false)fail('Не удалось сохранить отметку. Повтори действие.');if(target!==state||c.scope!==scope())fail('Аккаунт изменился. Открой чек-лист заново.');}
    catch(error){if(had)target.notebookAdditions=previous;else delete target.notebookAdditions;throw error;}
    if(!wanted){const group=core().groups.find(g=>g.items.some(i=>i.id===item.id));if(group)collapsed.delete(group.id);}
-   last=null;render(true);message(wanted?'Готово. Пункт перенесён в «Выполнено».':'Пункт возвращён в список.');
+   completedOpen=false;last=null;render(true);message(wanted?'Пункт выполнен':'Пункт возвращён');
+   const reverse=el('button','Отменить','btn ghost'),updated=owner();reverse.type='button';reverse.dataset.molvaUndo=item.id;
+   reverse.onclick=()=>toggle(updated,{...item,done:wanted},!wanted,reverse);get('molvaLaunchStatus').append(reverse);
    const source=get('molvaLaunchSource'),returned=[...source.querySelectorAll('[data-molva-launch-item]')].find(n=>n.dataset.molvaLaunchItem===item.id&&!n.closest('#molvaLaunchCompleted'));
-   (returned?.querySelector('input')||source.querySelector('#molvaLaunchPending input')||get('molvaLaunchCompleted').querySelector('summary')).focus({preventScroll:true});
+   const adjacent=[...get('molvaLaunchPending').querySelectorAll('details[open] input')].find(n=>n.dataset.molvaLaunchCheck===nearby);
+   const focus=returned?.querySelector('input')||adjacent||reverse;
+   focus.focus({preventScroll:true});focus.scrollIntoView?.({block:'nearest'});
   }catch(error){checkbox.checked=item.done;message(error.message);}
  }
  function row(item,c){
@@ -60,9 +66,9 @@
   rendering=true;
   try{
    const groups=core().read(stored()),summary=core().summary(stored());epoch++;const c=owner();source.replaceChildren();
-   const intro=el('p','Подготовка запуска МОЛВЫ. Отмечай готовое; выполненные пункты можно раскрыть и вернуть в список.','molva-launch-intro');source.append(intro);
+   const head=el('div',null,'molva-launch-head');source.append(head);
    const totals=el('div',null,'molva-launch-totals'),count=el('p','Выполнено '+summary.done+' из '+summary.total);count.id='molvaLaunchCount';count.setAttribute('role','status');count.setAttribute('aria-live','polite');
-   const progress=el('progress');progress.max=summary.total||1;progress.value=summary.done;progress.setAttribute('aria-label','Готовность чек-листа запуска');totals.append(count,progress);source.append(totals);
+   const progress=el('progress');progress.max=summary.total||1;progress.value=summary.done;progress.setAttribute('aria-label','Готовность чек-листа запуска');totals.append(count,progress);head.append(totals);
    const pending=el('div');pending.id='molvaLaunchPending';for(const group of groups){
     const items=group.items.filter(i=>!i.done);if(!items.length)continue;
     const details=el('details',null,'molva-launch-group');details.dataset.molvaLaunchGroup=group.id;details.open=!collapsed.has(group.id);
@@ -72,8 +78,18 @@
    if(summary.done===summary.total)pending.append(el('p','Все пункты отмечены. В «Выполнено» можно вернуть любой из них.','molva-launch-empty'));source.append(pending);
    const completed=el('details',null,'molva-launch-completed');completed.id='molvaLaunchCompleted';completed.open=completedOpen;
    completed.append(el('summary','Выполнено · '+summary.done));for(const group of groups){const items=group.items.filter(i=>i.done);if(!items.length)continue;const heading=el('h3',group.title),list=el('ul');for(const item of items)list.append(row(item,c));completed.append(heading,list);}
-   if(!summary.done)completed.append(el('p','Здесь появятся отмеченные пункты.','molva-launch-empty'));completed.ontoggle=()=>{if(completed.isConnected&&c.state===state&&c.scope===scope())completedOpen=completed.open;};source.append(completed);
-   const status=el('p');status.id='molvaLaunchStatus';status.setAttribute('role','status');status.setAttribute('aria-live','polite');source.append(status);last={state,scope:scope(),signature};
+   if(!summary.done)completed.append(el('p','Здесь появятся отмеченные пункты.','molva-launch-empty'));const filters=el('div',null,'molva-launch-filters'),remaining=el('button','Осталось · '+(summary.total-summary.done),'btn secondary'),done=el('button','Выполнено · '+summary.done,'btn secondary');
+   function select(value){
+    if(!source.contains(completed)||c.state!==state||c.scope!==scope())return;
+    completedOpen=value;if(completed.open!==value)completed.open=value;pending.hidden=value;
+    remaining.setAttribute('aria-pressed',String(!value));done.setAttribute('aria-pressed',String(value));
+   }
+   for(const [b,flag] of [[remaining,false],[done,true]]){
+    b.type='button';b.dataset.molvaFilter=flag?'completed':'pending';b.setAttribute('aria-controls',flag?completed.id:pending.id);filters.append(b);
+    b.onclick=()=>{select(flag);source.scrollIntoView?.({block:'start'});};
+   }
+   completed.ontoggle=()=>select(completed.open);head.append(filters);source.append(completed);select(completedOpen);
+   const status=el('p');status.id='molvaLaunchStatus';status.setAttribute('role','status');status.setAttribute('aria-live','polite');head.append(status);last={state,scope:scope(),signature};
   }catch(error){message(error.message);}finally{rendering=false;}
  }
  function open(id=document.body.dataset.view){

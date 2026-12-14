@@ -1,4 +1,4 @@
-/* Magic Planner build: 57 */
+/* Magic Planner build: 58 */
 /* One SMM blueprint; native project calendars remain in their original records. */
 (function(root){
  'use strict';if(typeof document==='undefined')return;
@@ -58,20 +58,97 @@
    if(c.kind==='project'&&!c.sectionId)root.PlannerProjectWorkspace?.openMaterials();
  }
  function field(tag,value,c,commit,attrs={}){const n=el(tag);for(const [k,v]of Object.entries(attrs))if(k==='type')n.type=v;else n.setAttribute(k,v);if(n.type==='checkbox')n.checked=!!value;else n.value=value??'';const before=value;n.onchange=()=>run(c,()=>{commit(n.type==='checkbox'?n.checked:n.value,before);});n.addEventListener('blur',()=>setTimeout(render,0));return n;}
+ const selectedDays=new Map(),calendarKey=(c,id)=>c.kind+':'+c.id+':'+id;
+ function selectDate(c,id,date){
+   requireOwner(c);
+   if(!B().validDate(date)||date<'1900-01-01'||date>'9998-12-31')fail('Проверь дату.');
+   const key=calendarKey(c,id);periods.set(key,date.slice(0,7));selectedDays.set(key,date);
+ }
+ function weekStrip(c,s,key,period){
+   const selected=selectedDays.get(key)||(period===month()?today():period+'-01'),date=new Date(selected+'T12:00:00Z');
+   const start=date.getTime()-(date.getUTCDay()+6)%7*86400000;
+   const box=el('div',null,'smm-mobile-week'),controls=el('div',null,'smm-week-controls'),days=el('div',null,'smm-week-days');
+   const short=value=>new Date(value+'T12:00:00Z').toLocaleDateString('ru-RU',{day:'numeric',month:'long',timeZone:'UTC'});
+   function jump(value){
+    if(!box.isConnected)fail('Календарь уже изменился.');
+    const mount=box.closest('.smm-dashboard');selectDate(c,s.id,value);dashboard(mount,c,true);
+    const target=[...mount.querySelectorAll('[data-smm-section]')].find(card=>card.dataset.smmSection===s.id);
+    target?.querySelector('[data-smm-day][aria-pressed=true]')?.focus({preventScroll:true});
+   }
+   for(const direction of [-1,1]){
+    const target=new Date(date.getTime()+direction*7*86400000).toISOString().slice(0,10);
+    const arrow=button(direction<0?'‹':'›',()=>jump(target),c,direction<0?'week-back':'week-next');
+    arrow.setAttribute('aria-label',direction<0?'Предыдущая неделя':'Следующая неделя');
+    arrow.disabled=target<'1900-01-01'||target>'9998-12-31';
+    controls.append(arrow);
+    if(direction<0)controls.append(el('strong',short(selected)+' '+selected.slice(0,4)));
+   }
+   for(const [i,label] of ['Пн','Вт','Ср','Чт','Пт','Сб','Вс'].entries()){
+    const value=new Date(start+i*86400000).toISOString().slice(0,10);
+    const dot=!!calendarValue(c,s.id,value);
+    const b=button('',()=>jump(value),c,'choose-day','smm-week-day');
+    b.dataset.smmDay=value;b.dataset.filled=String(dot);b.setAttribute('aria-pressed',String(value===selected));
+    if(value===today())b.setAttribute('aria-current','date');
+    b.setAttribute('aria-label',label+', '+short(value)+(dot?', есть запись':''));b.disabled=value<'1900-01-01'||value>'9998-12-31';
+    b.append(el('span',label),el('b',String(Number(value.slice(-2)))));days.append(b);
+   }
+   controls.append(button('Сегодня',()=>jump(today()),c,'today','btn secondary'));box.append(controls,days);return {box,selected};
+ }
+ function planIdea(c,sectionId,rowId){
+   const source=get('smmIdeaSource'),calendars=origin(c).marketing.sections.filter(part=>part.type==='calendar');
+   if(!calendars.length)fail('Добавь контент-календарь в этот шаблон.');
+   function text(){
+    const bank=section(c,sectionId),row=bank.table.rows.find(r=>r.id===rowId);
+    if(!row)fail('Идея удалена или перемещена.');
+    const col=bank.table.columns.find(x=>x.type==='text'&&x.label==='Идея')||bank.table.columns.find(x=>x.type==='text');
+    const value=col&&String(row.cells[col.id]||'').trim();
+    if(!value)fail('Сначала запиши идею в текстовую колонку.');
+    return value;
+   }
+   const idea=text(),date=el('input'),choice=el('select'),dateLabel=el('label','Дата публикации'),calendarLabel=el('label','Календарь'),hint=el('p',null,'small'),preview=el('p',null,'smm-idea-preview'),alert=el('p',null,'small');
+   for(const [i,calendar] of calendars.entries())choice.add(new Option(calendar.title+(calendars.length>1?' · '+(i+1):''),calendar.id));
+   choice.dataset.smmIdeaCalendar='';calendarLabel.append(choice);calendarLabel.hidden=calendars.length===1||c.kind==='project';
+   date.type='date';date.min='1900-01-01';date.max='9998-12-31';date.value=selectedDays.get(calendarKey(c,choice.value))||today();date.dataset.smmIdeaDate='';dateLabel.append(date);
+   alert.setAttribute('role','alert');let snapshot;
+   const cancel=button('Отмена',()=>root.OverviewFloatingWindows.close('smmIdea'),c,'cancel-idea');
+   const commit=button('Добавить в план',()=>{
+    try{
+      if(!commit.isConnected||!root.OverviewFloatingWindows.isOpen('smmIdea')||!snapshot||choice.value!==snapshot.id||date.value!==snapshot.day||text()!==idea)fail('Данные изменились. Открой идею заново.');
+      const {id,day,after,before}=snapshot;
+      setDay(c,id,day,after,before);selectDate(c,id,day);
+      root.OverviewFloatingWindows.close('smmIdea');render(true);
+      if(typeof toast==='function')toast('Идея добавлена на '+day.split('-').reverse().join('.'));
+    }catch(error){alert.textContent=error.message;}
+   },c,'confirm-idea','btn');
+   function update(){
+    snapshot=null;commit.disabled=true;preview.textContent='';hint.textContent='';alert.textContent='';
+    if(!date.isConnected||!current(c))return;
+    if(!B().validDate(date.value)||date.value<date.min||date.value>date.max){alert.textContent='Выбери дату.';return;}
+    const day=date.value,id=choice.value,before=calendarValue(c,id,day),after=before?before+'\n'+idea:idea;
+    preview.textContent=after;
+    if(before.split('\n').some(line=>line.trim()===idea)){preview.textContent=before;alert.textContent='Идея уже есть в этом дне.';return;}
+    if(after.length>20000){alert.textContent='Сократи текст дня или выбери другую дату.';return;}
+    hint.textContent=before?'Добавим идею после текущего текста.':'План на выбранный день';
+    snapshot={id,day,before,after};commit.disabled=false;
+   }
+   choice.onchange=update;date.onchange=update;
+   const actions=el('div',null,'smm-editor-actions');actions.append(cancel,commit);
+   source.replaceChildren(calendarLabel,dateLabel,hint,preview,alert,actions);update();root.OverviewFloatingWindows.open('smmIdea');
+ }
  function calendar(c,s){
    const box=el('div',null,'smm-calendar'),key=c.kind+':'+c.id+':'+s.id,period=periods.get(key)||month();const toolbar=el('div',null,'smm-calendar-toolbar'),input=el('input');input.type='month';input.value=period;input.min='1900-01';input.max='9998-12';input.setAttribute('aria-label','Месяц контент-календаря');
-   const choose=value=>{if(!/^\d{4}-(0[1-9]|1[0-2])$/.test(value)||value<'1900-01'||value>'9998-12')fail('Проверь месяц.');periods.set(key,value);render(true);};const shift=delta=>{const d=new Date(period+'-15T12:00:00Z');d.setUTCMonth(d.getUTCMonth()+delta);choose(d.toISOString().slice(0,7));};input.onchange=()=>run(c,()=>choose(input.value));toolbar.append(button('‹',()=>shift(-1),c,'previous-month'),input,button('›',()=>shift(1),c,'next-month'),button('Этот месяц',()=>choose(month()),c,'current-month'));box.append(toolbar);
+   const choose=value=>{if(!/^\d{4}-(0[1-9]|1[0-2])$/.test(value)||value<'1900-01'||value>'9998-12')fail('Проверь месяц.');periods.set(key,value);selectedDays.delete(key);render(true);};const shift=delta=>{const d=new Date(period+'-15T12:00:00Z');d.setUTCMonth(d.getUTCMonth()+delta);choose(d.toISOString().slice(0,7));};input.onchange=()=>run(c,()=>choose(input.value));toolbar.append(button('‹',()=>shift(-1),c,'previous-month'),input,button('›',()=>shift(1),c,'next-month'),button('Этот месяц',()=>choose(month()),c,'current-month'));const strip=weekStrip(c,s,key,period);box.append(toolbar,strip.box);
    const scroll=el('div',null,'smm-calendar-scroll'),grid=el('div',null,'smm-calendar-grid');scroll.tabIndex=0;scroll.setAttribute('role','region');scroll.setAttribute('aria-label','Месячный контент-календарь');for(const name of ['Пн','Вт','Ср','Чт','Пт','Сб','Вс'])grid.append(el('strong',name));
    const first=new Date(period+'-01T12:00:00Z'),start=(first.getUTCDay()+6)%7,count=new Date(Date.UTC(first.getUTCFullYear(),first.getUTCMonth()+1,0)).getUTCDate();for(let i=0;i<start;i++)grid.append(el('div',null,'smm-calendar-empty'));
-   for(let day=1;day<=count;day++){const date=period+'-'+String(day).padStart(2,'0'),cell=el('div',null,'smm-calendar-day');cell.dataset.today=String(date===today());cell.append(el('strong',String(day)));const text=field('textarea',calendarValue(c,s.id,date),c,(value,before)=>setDay(c,s.id,date,value,before),{'aria-label':'Контент '+date,maxlength:20000,placeholder:'Тема / план'});text.dataset.smmDate=date;text.dataset.smmField='';cell.append(text);grid.append(cell);}scroll.append(grid);box.append(scroll);return box;
+   for(let day=1;day<=count;day++){const date=period+'-'+String(day).padStart(2,'0'),cell=el('div',null,'smm-calendar-day');cell.dataset.today=String(date===today());cell.dataset.selected=String(date===strip.selected);cell.append(el('strong',String(day)));const text=field('textarea',calendarValue(c,s.id,date),c,(value,before)=>setDay(c,s.id,date,value,before),{'aria-label':'Контент '+date,maxlength:20000,placeholder:'Тема / план'});text.dataset.smmDate=date;text.dataset.smmField='';cell.append(text);grid.append(cell);}scroll.append(grid);box.append(scroll);return box;
  }
  function table(c,s){
    const wrap=el('div'),scroll=el('div',null,'smm-table-scroll'),t=el('table'),head=el('tr');for(const col of s.table.columns)head.append(el('th',col.label));head.append(el('th',''));const thead=el('thead');thead.append(head);t.append(thead);const body=el('tbody');
-   for(const row of s.table.rows){const tr=el('tr');for(const col of s.table.columns){const td=el('td');td.dataset.label=col.label;const n=field('input',row.cells[col.id],c,(value,before)=>tableCell(c,s.id,row.id,copy(col),value,before),{type:col.type==='checkbox'?'checkbox':col.type==='date'?'date':'text','aria-label':s.title+' · '+col.label,...(col.type==='number'?{inputmode:'decimal'}:{maxlength:20000})});n.dataset.smmRow=row.id;n.dataset.smmColumn=col.id;n.dataset.smmField='';td.append(n);tr.append(td);}const td=el('td');td.append(button('×',()=>{requireSection(c,s);const originBlock=c.kind==='block'?state.workspaceBuilder.blocks.find(b=>b.id===c.id):null;const raw=c.kind==='project'?state.notebookAdditions?.projects?.[c.id]?.marketing:originBlock.marketing;if(!raw)fail('Таблица ещё не сохранена.');const target=raw.sections.find(x=>x.id===s.id);trashRecord(c,target.table.rows,target.table.rows.findIndex(x=>x.id===row.id),'Строка SMM удалена');},c,'delete-row'));tr.append(td);body.append(tr);}t.append(body);scroll.append(t);wrap.append(scroll);
+   for(const row of s.table.rows){const tr=el('tr');for(const col of s.table.columns){const td=el('td');td.dataset.label=col.label;const n=field('input',row.cells[col.id],c,(value,before)=>tableCell(c,s.id,row.id,copy(col),value,before),{type:col.type==='checkbox'?'checkbox':col.type==='date'?'date':'text','aria-label':s.title+' · '+col.label,...(col.type==='number'?{inputmode:'decimal'}:{maxlength:20000})});n.dataset.smmRow=row.id;n.dataset.smmColumn=col.id;n.dataset.smmField='';td.append(n);tr.append(td);}const td=el('td');if(s.role==='ideas')td.append(button('На дату',()=>{if(!td.isConnected)fail('Таблица обновилась. Повтори действие.');planIdea(c,s.id,row.id);},c,'plan-idea','btn secondary'));td.append(button('×',()=>{requireSection(c,s);const originBlock=c.kind==='block'?state.workspaceBuilder.blocks.find(b=>b.id===c.id):null;const raw=c.kind==='project'?state.notebookAdditions?.projects?.[c.id]?.marketing:originBlock.marketing;if(!raw)fail('Таблица ещё не сохранена.');const target=raw.sections.find(x=>x.id===s.id);trashRecord(c,target.table.rows,target.table.rows.findIndex(x=>x.id===row.id),'Строка SMM удалена');},c,'delete-row'));tr.append(td);body.append(tr);}t.append(body);scroll.append(t);wrap.append(scroll);
    wrap.append(button('+ Строка',()=>{let added;write(c,block=>{const live=core().find(block,s.id);if(!same(live.table.columns,s.table.columns))fail('Столбцы уже изменились.');added=copy(B().addRow({blocks:[live]},live.id));});remember('Строка SMM добавлена',c,()=>write(c,block=>{const live=core().find(block,s.id),row=live.table.rows.find(r=>r.id===added.id);if(!same(row,added))fail('Строка уже изменена.');live.table.rows=live.table.rows.filter(r=>r.id!==added.id);}));},c,'add-row','btn secondary'));return wrap;
  }
  function dashboard(mount,c,force=false){
-   if(!force&&mount.contains(document.activeElement)){mount.dataset.smmPending='';return;}const block=origin(c),token=JSON.stringify([block.marketing,c.kind==='project'?state.notebookAdditions?.projects?.[c.id]?.calendar:null]),prior=tokens.get(mount);if(!force&&prior?.token===token&&current(prior))return;tokens.set(mount,{...owner(),token});mount.replaceChildren();delete mount.dataset.smmPending;
+   if(!force&&mount.contains(document.activeElement)&&document.activeElement?.matches('input,textarea,select')){mount.dataset.smmPending='';return;}const block=origin(c),token=JSON.stringify([block.marketing,c.kind==='project'?state.notebookAdditions?.projects?.[c.id]?.calendar:null]),prior=tokens.get(mount);if(!force&&prior?.token===token&&current(prior))return;tokens.set(mount,{...owner(),token});mount.replaceChildren();delete mount.dataset.smmPending;
    const toolbar=el('div',null,'smm-dashboard-toolbar'),add=el('select');add.setAttribute('aria-label','Новый блок SMM');for(const d of core().definitions)add.append(new Option(d.title,d.role));toolbar.append(add,button('+ Блок',()=>addSection(c,add.value),c,'add-section','btn secondary'),button('Дублировать шаблон',()=>duplicateTemplate(c),c,'duplicate-template'),button('Корзина',()=>root.PlannerTrash.open(),c,'trash'));
    if(c.kind==='project')toolbar.append(button('Прежняя структура',()=>{beforeProject();root.NotebookProjectRefresh?.(c.id);const dialog=root.OverviewFloatingWindows.open('smmLegacy');if(dialog&&!dialog._smmRefresh){dialog._smmRefresh=true;dialog.addEventListener('close',()=>render(true));}},c,'legacy'));
    mount.append(toolbar);const grid=el('div',null,'smm-grid'),order=block.marketing.sections.map(s=>s.id);for(const s of block.marketing.sections){const original=copy(s),card=el('section',null,'smm-card');card.dataset.smmSection=s.id;card.dataset.role=s.role;card.dataset.width=s.width;card.style.setProperty('--smm-card-height',s.height+'px');const header=el('header',null,'smm-card-header');header.append(button(s.title,()=>{requireSection(c,original);openEditor(c,original);},c,'edit','smm-card-title'),button(s.collapsed?'▸':'▾',()=>patch(c,s.id,{collapsed:!s.collapsed},original,'Блок SMM свёрнут'),c,'collapse'));
@@ -87,11 +164,12 @@
  function openEditor(c,original){editor={c,original:copy(original),draft:copy(original)};const f=get('smmEditorForm');f.elements.title.value=original.title;f.elements.width.value=original.width;f.elements.height.value=original.height;f.elements.body.value=original.body||'';f.elements.hint.value=original.hint;f.elements.body.closest('label').hidden=original.type!=='note';drawColumns();get('smmEditorError').textContent='';root.OverviewFloatingWindows.open('smmEditor');}
  function drawColumns(){const d=editor;const requireDraft=()=>{requireOwner(d.c);if(editor!==d)fail('Редактор уже закрыт или заменён.');};const host=get('smmEditorColumns');host.replaceChildren();if(d?.draft.type!=='table')return;for(const col of d.draft.table.columns){const row=el('div',null,'smm-editor-column'),name=el('input');name.value=col.label;name.maxLength=120;name.setAttribute('aria-label','Название столбца');name.onchange=()=>run(d.c,()=>{requireDraft();col.label=name.value;});const type=el('select');for(const [id,title]of [['text','Текст'],['number','Число'],['date','Дата'],['checkbox','Галочка']])type.append(new Option(title,id));type.value=col.type;type.onchange=()=>run(d.c,()=>{requireDraft();B().editColumn({blocks:[d.draft]},d.draft.id,col.id,name.value,type.value);});row.append(name,type,button('Убрать',()=>{requireDraft();B().removeColumn({blocks:[d.draft]},d.draft.id,col.id);drawColumns();},d.c));host.append(row);}host.append(button('+ Столбец',()=>{requireDraft();B().addColumn({blocks:[d.draft]},d.draft.id,'Новый столбец','text');drawColumns();},d.c));}
  function init(){if(ready)return;const source=el('div');source.id='smmEditorSource';source.hidden=true;source.innerHTML='<form id="smmEditorForm" class="smm-editor-form"><div class="smm-editor-fields"><label>Название<input name="title" maxlength="240" required></label><label>Ширина<select name="width"><option value="full">Вся строка</option><option value="half">Половина</option><option value="third">Треть</option><option value="quarter">Четверть</option></select></label><label>Высота, px<input name="height" type="number" min="160" max="1200" required></label><label>Подсказка<input name="hint" maxlength="1000"></label></div><label>Текст<textarea name="body" maxlength="20000" rows="6"></textarea></label><div id="smmEditorColumns"></div><p id="smmEditorError" role="alert"></p><div class="smm-editor-actions"><button class="btn" type="submit">Сохранить</button><button id="smmEditorCancel" class="btn secondary" type="button">Отмена</button></div></form>';
-   document.body.append(source);const status=el('p',null,'smm-status');status.id='smmStatus';status.setAttribute('role','status');status.setAttribute('aria-live','polite');document.body.append(status);root.OverviewFloatingWindows.register('smmEditor',{title:'Редактор блока SMM',source:source.id});root.OverviewFloatingWindows.register('smmLegacy',{title:'Прежняя структура проекта',source:'smmLegacySource'});
+   const ideaSource=el('div',null,'smm-idea-source');ideaSource.id='smmIdeaSource';ideaSource.hidden=true;document.body.append(source,ideaSource);
+   root.OverviewFloatingWindows.register('smmIdea',{title:'Назначить публикацию',source:ideaSource.id});const status=el('p',null,'smm-status');status.id='smmStatus';status.setAttribute('role','status');status.setAttribute('aria-live','polite');document.body.append(status);root.OverviewFloatingWindows.register('smmEditor',{title:'Редактор блока SMM',source:source.id});root.OverviewFloatingWindows.register('smmLegacy',{title:'Прежняя структура проекта',source:'smmLegacySource'});
    get('smmEditorCancel').onclick=()=>root.OverviewFloatingWindows.close('smmEditor');get('smmEditorForm').onsubmit=e=>{e.preventDefault();const d=editor;if(!d)return;run(d.c,()=>{const f=e.target,values={title:f.elements.title.value,width:f.elements.width.value,height:Number(f.elements.height.value),hint:f.elements.hint.value};if(d.original.type==='note')values.body=f.elements.body.value;if(d.original.type==='table')values.table=d.draft.table;patch(d.c,d.original.id,values,d.original);root.OverviewFloatingWindows.close('smmEditor');});};
    document.addEventListener('pointerup',()=>{const d=resize;resize=null;if(!d)return;const height=Math.max(160,Math.min(1200,Math.round(d.element.getBoundingClientRect().height)));if(Math.abs(height-d.height)>=6)run(d.c,()=>patch(d.c,d.original.id,{height},d.original,'Размер блока SMM изменён'));});
    const oldOpen=openPlannerView;openPlannerView=function(){const result=oldOpen.apply(this,arguments);render();return result;};
-   const oldRender=renderAll;renderAll=function(){const result=oldRender.apply(this,arguments);render();return result;};document.addEventListener('planner:scope-change',()=>{editor=null;resize=null;periods.clear();tokens.clear?.();root.OverviewFloatingWindows.close('smmEditor');beforeProject();render();});ready=true;render();
+   const oldRender=renderAll;renderAll=function(){const result=oldRender.apply(this,arguments);render();return result;};document.addEventListener('planner:scope-change',()=>{editor=null;resize=null;periods.clear();selectedDays.clear();root.OverviewFloatingWindows.close('smmIdea');get('smmIdeaSource').replaceChildren();tokens.clear?.();root.OverviewFloatingWindows.close('smmEditor');beforeProject();render();});ready=true;render();
  }
  root.MarketingWorkspace={init,render,bind,mountProject,beforeProject,mutateBuilder:builderMutate,placeholder:(block)=>'<div class="smm-mount smm-dashboard" data-smm-block="'+block.id+'"></div>'};root.initMarketingWorkspace=init;
 })(typeof globalThis!=='undefined'?globalThis:this);

@@ -1,4 +1,4 @@
-/* Magic Planner build: 57 */
+/* Magic Planner build: 58 */
 .quarter-budget-toolbar{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:.6rem;margin:.75rem 0}.quarter-budget-navigation,.quarter-budget-actions{display:flex;align-items:center;gap:.45rem;flex-wrap:wrap}.quarter-budget-navigation input[type=month]{width:150px;min-width:0}.quarter-budget-message{margin:.35rem 0;font-size:13px;color:var(--muted,#666)}.quarter-budget-message:empty{display:none}
 #dashPlanTable.quarter-budget-table{display:table!important;width:100%!important;min-width:560px!important;table-layout:fixed!important;border-collapse:collapse;border-spacing:0;font-variant-numeric:tabular-nums}
 #dashPlanTable thead{display:table-header-group}#dashPlanTable tbody{display:table-row-group}#dashPlanTable tfoot{display:table-footer-group}#dashPlanTable tr{display:table-row}#dashPlanTable :is(th,td){display:table-cell;font-size:16px!important;font-weight:400;line-height:1.4;padding:.6rem .5rem!important;vertical-align:top;white-space:normal!important;border:0;border-bottom:1px solid color-mix(in srgb,var(--border,#ddd) 65%,transparent);overflow-wrap:anywhere;min-width:0!important}
@@ -14,3 +14,46 @@
 
 #quarterBudgetToolbar #dashMonth{flex:0 0 160px!important;width:160px!important;min-width:160px!important;max-width:160px}#dashPlanTable [data-qb-cell=share]{white-space:nowrap!important}
 #quarterBudgetToolbar #dashNow:disabled{display:none}
+#financeBudgetSummary .quarter-budget-remaining{display:inline-block;margin-left:12px;font-size:13px;font-weight:600;color:var(--muted);overflow-wrap:anywhere}
+#quarterBudgetToolbar {justify-content:flex-start;gap:8px}
+#quarterBudgetToolbar .quarter-budget-navigation {margin:0 auto 0 0;gap:5px}
+#financeDashboard .finance-budget-panel #quarterBudgetToolbar .helper-edit-actions {width:auto}
+#quarterBudgetToolbar .quarter-budget-actions {gap:6px;flex-wrap:wrap}
+#financeDashboard .finance-budget-panel>.row-between {display:none}
+#quarterBudgetToolbar .quarter-budget-actions .btn {padding:8px 10px;min-height:36px;font-size:14px}
+#dashPlanTable [data-qb-cell=actual]{cursor:pointer;color:var(--text);background:color-mix(in srgb,var(--accent) 10%,var(--panel))!important;font-weight:650;border-radius:8px;padding:4px 8px!important;width:fit-content;max-width:100%;margin-left:auto}
+#dashPlanTable [data-qb-cell=actual]:hover{background:color-mix(in srgb,var(--accent) 19%,var(--panel))!important}
+#dashPlanTable :is(th,td):nth-child(n+3),#dashPlanTable td:nth-child(n+3) .quarter-budget-cell,#dashPlanTable tfoot td{text-align:right}
+#dashPlanTable :is(td,th){vertical-align:middle;padding-block:.42rem!important}
+#quarterBudgetExpenseArea{background:var(--panel-strong,var(--panel));color:var(--text);width:min(440px,calc(100vw - 22px));max-width:100%;max-height:90dvh;padding:18px;border:1px solid var(--line);border-radius:18px;overflow:auto;overscroll-behavior:contain}
+#quarterBudgetExpenseArea:not([open]){display:none!important}
+#quarterBudgetExpenseArea::backdrop{background:#10232e66}
+#quarterBudgetExpenseForm{display:grid;grid-template-columns:minmax(0,1fr);margin:0;padding:0;gap:12px;border:0}
+#quarterBudgetExpenseForm h2{margin:0;font-size:19px}
+#quarterBudgetExpenseForm h2::first-letter{text-transform:uppercase}
+#quarterBudgetExpenseForm :is(input,select){width:100%;min-width:0;max-width:none;min-height:44px;font-size:16px}
+#quarterBudgetExpenseForm .qb-modes,#quarterBudgetExpenseForm .qb-actions{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:5px}
+#quarterBudgetExpenseForm .btn{min-height:42px;padding:8px;font-size:14px;white-space:normal}
+#quarterBudgetExpenseForm [aria-pressed=true]{color:var(--panel-strong,var(--panel));background:var(--accent)}
+#quarterBudgetExpenseForm [aria-pressed=false]{background:var(--theme-soft);color:var(--text)}
+#quarterBudgetExpenseForm .qb-preview{padding:10px 12px;background:var(--theme-soft);font-weight:650;border-radius:9px;overflow-wrap:anywhere}
+#quarterBudgetExpenseForm .quarter-budget-expense-hint{font-size:13px}
+#quarterExpenseError{color:var(--danger,var(--text))}
+@media screen and (max-width:700px){
+  #quarterBudgetExpenseArea{width:100%;margin:auto 0 0;border-radius:18px 18px 0 0;padding:16px 14px calc(17px + env(safe-area-inset-bottom))}
+  #quarterBudgetToolbar{gap:6px}
+  #quarterBudgetToolbar .quarter-budget-navigation{width:100%;display:flex;flex-wrap:wrap;justify-content:center}
+  #quarterBudgetToolbar .quarter-budget-actions .btn{padding:7px 8px;font-size:13px}
+  #quarterBudgetToolbar #dashMonth{min-width:135px!important;flex-basis:145px!important}
+  #financeDashboard #dashPlanTable.quarter-budget-table:not(.managing){min-width:0!important;display:block!important}
+  #dashPlanTable:not(.managing) :is(thead,tbody,tfoot){display:block}
+  #dashPlanTable:not(.managing) colgroup,#dashPlanTable:not(.managing) :is(thead,tbody) tr>:is(:nth-child(2),:nth-child(3)),#dashPlanTable:not(.managing) tfoot tr>:nth-child(2){display:none}
+  #dashPlanTable:not(.managing) tr{display:grid;grid-template-columns:1.28fr 1fr 1fr 1fr;gap:0;align-items:stretch;padding:0;margin:0;border:0;border-radius:0;background:transparent}
+  #dashPlanTable:not(.managing) tr>:is(td,th){display:flex;flex-direction:column;justify-content:center;align-items:flex-end;grid-column:auto;width:auto;font-size:13px!important;padding:5px 3px!important;overflow-wrap:anywhere}
+  #dashPlanTable:not(.managing) tr>th:first-child{align-items:flex-start;text-align:left}
+  #dashPlanTable:not(.managing) thead tr>th{font-size:11px!important}
+  #dashPlanTable:not(.managing) [data-qb-cell=actual]{padding:4px!important;min-height:40px}
+  #dashPlanTable:not(.managing) .quarter-budget-cell-editor{grid-template-columns:minmax(0,1fr);max-width:100%}
+  #dashPlanTable:not(.managing) .quarter-budget-cell-editor button{width:100%;min-height:36px}
+}
+@media print{#quarterBudgetExpenseArea{display:none!important}}

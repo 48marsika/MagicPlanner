@@ -1,4 +1,4 @@
-/* Magic Planner build: 57 */
+/* Magic Planner build: 58 */
 /* A compact board and a week are views of the same project cards. */
 (function(root){
   'use strict';
@@ -19,7 +19,7 @@
   const button=(text,action,className='btn secondary')=>{const node=el('button',text,className);node.type='button';node.onclick=action;return node;};
   const dateLabel=value=>value?value.slice(8)+'.'+value.slice(5,7)+'.'+value.slice(0,4):'Без срока';
   const taskCount=count=>count+' '+(count%100>=11&&count%100<=14?'задач':count%10===1?'задача':count%10>=2&&count%10<=4?'задачи':'задач');
-  let ready=false,rendering=false,query='',dayIndex=0,drag=null,observedBoard=null;
+  let allProjects=false,ready=false,rendering=false,query='',dayIndex=0,drag=null,observedBoard=null;
   const intents=new WeakMap();
   function installIntentGuards(page){
     const control=event=>event.target.closest?.('button,input,select,textarea,summary');
@@ -126,7 +126,7 @@
     }
     get('projectWorkspaceFilterCount').textContent=query?'Найдено: '+visible:'';
   }
-  function capture(row){return {...owner(),board:active(),index:row.index,original:row.card,signature:JSON.stringify(row.card)};}
+  function capture(row){return {...owner(),board:row.board||active(),observedBoard:active(),index:row.index,original:row.card,signature:JSON.stringify(row.card)};}
   function capturedIndex(lease){
     const list=rows(lease.board),index=list.indexOf(lease.original);
     if(index<0||index!==list.lastIndexOf(lease.original)||lease.signature!==JSON.stringify(lease.original)||lease.original.archived)throw new Error('Карточка изменилась. Открой её заново.');
@@ -134,7 +134,8 @@
     return index;
   }
   function moveDeadline(lease,date){
-    return guarded(lease,lease.board,()=>{
+    return guarded(lease,lease.observedBoard||lease.board,()=>{
+      if(lease.board!==active()&&!allProjects)throw new Error('Включи «Все проекты» и повтори перенос.');
       const index=capturedIndex(lease);
       const change=core().prepareDeadline(state,lease.board,index,lease.original,date);
       if(!change.changed)return false;
@@ -149,16 +150,41 @@
       save();renderMolvaBoard();status(date?'Срок изменён: '+dateLabel(date):'Срок убран');return true;
     });
   }
+  function reveal(lease){
+    const index=capturedIndex(lease);
+    if(active()!==lease.board){
+      if(get('molvaCardDialog').open)throw new Error('Сначала закрой открытую задачу.');
+      activeProjectBoard=lease.board;draggedMolvaId=null;drag=null;query='';renderWorkspaceProjects();
+    }
+    nativeCard(lease.board,index);
+  }
+  function blockers(pending){
+    const container=el('div',null,'project-blocker-list'),context=owner(),initial=active();
+    for(const dep of pending){
+      if(dep.missing||dep.archived){container.append(el('span',dep.title+(dep.archived?' · архив':''),'small'));continue;}
+      const index=rows(dep.board).findIndex(card=>card.id===dep.id);if(index<0)continue;
+      const lease=capture({index,board:dep.board,card:rows(dep.board)[index]});
+      const jump=button('Ждёт → '+dep.title,()=>guarded(context,initial,()=>{
+        if(!jump.isConnected||document.body.dataset.view!=='projects')throw new Error('Заново открой список зависимостей.');
+        reveal(lease);
+      }),'project-blocker-link');
+      jump.dataset.projectBlocker=dep.board;jump.title=boardName(dep.board)+' · '+dep.title;container.append(jump);
+    }
+    return container;
+  }
   function weekCard(row){
     const card=row.card,node=el('article',null,'project-week-card'),lease=capture(row);
     node.dataset.projectWeekIndex=row.index;node.dataset.stage=card.stage;node.draggable=true;
-    const title=button(card.title,()=>guarded(lease,lease.board,()=>{
-      nativeCard(lease.board,capturedIndex(lease));
+    node.dataset.weekBoard=lease.board;
+    if(allProjects)node.append(el('span',boardName(lease.board),'project-source-badge'));
+    const title=button(card.title,()=>guarded(lease,lease.observedBoard,()=>{
+      if(!node.isConnected)throw new Error('Список обновился. Выбери задачу заново.');
+      reveal(lease);
     }),'project-week-card-title');title.title='Открыть задачу: '+card.title;node.append(title);
     if(card.note){const note=el('p',card.note,'project-week-card-detail');note.title=card.note;node.append(note);}
     const badges=el('div',null,'project-week-badges');badges.append(el('span',stages.find(([id])=>id===card.stage)?.[1]||card.stage));
     if(row.status.milestone)badges.append(el('span','◆ Контрольная точка'));
-    if(row.status.blocked){const blocked=el('span','Ожидает');blocked.title=row.status.pending.map(dep=>dep.title).join(', ');badges.append(blocked);}
+    if(row.status.blocked)badges.append(blockers(row.status.pending));
     node.append(badges);
     node.ondragstart=event=>{drag=lease;event.dataTransfer?.setData('text/plain',card.title);if(event.dataTransfer)event.dataTransfer.effectAllowed='move';};
     node.ondragend=()=>{drag=null;get('projectWorkspaceWeek').querySelectorAll('.project-week-drop-target').forEach(n=>n.classList.remove('project-week-drop-target'));};
@@ -170,8 +196,10 @@
     node.ondrop=event=>{if(!drag)return;event.preventDefault();const lease=drag;drag=null;node.classList.remove('project-week-drop-target');moveDeadline(lease,date);};
   }
   function drawWeek(pref){
-    const data=core().week(state,active(),pref.week,query),grid=get('projectWorkspaceWeekGrid'),daySelect=get('projectWorkspaceDay');
+    const data=core().week(state,allProjects?'all':active(),pref.week,query),grid=get('projectWorkspaceWeekGrid'),daySelect=get('projectWorkspaceDay');
     get('projectWorkspaceWeekDate').value=data.start;
+    get('projectWorkspaceAll').setAttribute('aria-pressed',String(allProjects));
+    if(pref.view==='week'&&query)get('projectWorkspaceFilterCount').textContent='Найдено: '+data.days.reduce((n,d)=>n+d.rows.length,data.undated.length+data.before.length+data.after.length);
     get('projectWorkspaceWeekTitle').textContent=dateLabel(data.start)+' — '+dateLabel(data.end);
     grid.replaceChildren();daySelect.replaceChildren();
     data.days.forEach((day,index)=>{
@@ -180,7 +208,7 @@
       const header=el('header');header.append(el('h3',dayNames[index]+' '+day.date.slice(8)+'.'+day.date.slice(5,7)),el('span',day.date===today()?'Сегодня':taskCount(day.rows.length),'small'));column.append(header);
       for(const row of day.rows)column.append(weekCard(row));
       if(!day.rows.length)column.append(el('p','Нет задач','small project-week-empty'));
-      const add=button('+ Задача',()=>newTask(day.date),'btn ghost');add.setAttribute('aria-label','Добавить задачу на '+dateLabel(day.date));column.append(add);dropTarget(column,day.date);grid.append(column);
+      const add=button(allProjects?'+ '+boardName(active()):'+ Задача',()=>newTask(day.date),'btn ghost');add.setAttribute('aria-label','Добавить задачу на '+dateLabel(day.date));column.append(add);dropTarget(column,day.date);grid.append(column);
     });
     daySelect.value=String(dayIndex);
     const unscheduled=get('projectWorkspaceUnscheduled');unscheduled.replaceChildren();
@@ -218,7 +246,7 @@
     const page=get('projects'),workspace=el('section');workspace.id='projectWorkspaceRoot';
     const toolbar=el('div',null,'project-workspace-toolbar'),heading=el('h1',null,'project-workspace-title');heading.id='projectWorkspaceTitle';
     const project=el('select');project.id='projectWorkspaceSelect';project.setAttribute('aria-label','Выбрать проект');for(const board of Object.keys(projectBoards))project.append(new Option(boardName(board),board));
-    project.onchange=()=>{if(!Object.hasOwn(projectBoards,project.value))return;activeProjectBoard=project.value;draggedMolvaId=null;query='';drag=null;renderWorkspaceProjects();render();};
+    project.onchange=()=>{if(!Object.hasOwn(projectBoards,project.value))return;allProjects=false;activeProjectBoard=project.value;draggedMolvaId=null;query='';drag=null;renderWorkspaceProjects();render();};
     const search=el('input');search.id='projectWorkspaceSearch';search.type='search';search.maxLength=2000;search.placeholder='Найти задачу';search.setAttribute('aria-label','Поиск задач проекта');search.oninput=()=>{query=search.value.slice(0,2000);render();};
     const passport=button('Паспорт',openPassport);passport.id='projectWorkspacePassport';passport.setAttribute('aria-haspopup','dialog');
     const materials=button('Материалы',openMaterials);materials.id='projectWorkspaceMaterials';materials.setAttribute('aria-haspopup','dialog');
@@ -235,6 +263,7 @@
     weekToolbar.append(button('‹',()=>shiftWeek(-7)),button('Текущая неделя',()=>setWeek(today())),button('›',()=>shiftWeek(7)));
     weekToolbar.firstElementChild.setAttribute('aria-label','Предыдущая неделя');weekToolbar.children[2].setAttribute('aria-label','Следующая неделя');
     const date=el('input');date.id='projectWorkspaceWeekDate';date.type='date';date.min='1900-01-01';date.max='9998-12-25';date.setAttribute('aria-label','Неделя проектов');date.onchange=()=>setWeek(date.value);weekToolbar.append(date);
+    const all=button('Все проекты',()=>{allProjects=!allProjects;drag=null;render();});all.id='projectWorkspaceAll';all.setAttribute('aria-controls','projectWorkspaceWeekGrid projectWorkspaceUnscheduled');weekToolbar.append(all);
     const weekTitle=el('span',null,'small');weekTitle.id='projectWorkspaceWeekTitle';weekToolbar.append(weekTitle);
     const dayLabel=el('label','День '),day=el('select');day.id='projectWorkspaceDay';day.setAttribute('aria-label','Показать день недели');day.onchange=()=>{dayIndex=Number(day.value);render();};dayLabel.append(day);weekToolbar.append(dayLabel);week.append(weekToolbar);
     const grid=el('div',null,'project-week-grid');grid.id='projectWorkspaceWeekGrid';grid.tabIndex=0;grid.setAttribute('role','region');grid.setAttribute('aria-label','Задачи по дням недели');const unscheduled=el('div');unscheduled.id='projectWorkspaceUnscheduled';week.append(grid,unscheduled);workspace.append(week);
@@ -271,9 +300,9 @@
       }
       return result;
     };
-    document.addEventListener('planner:scope-change',()=>{query='';get('projectWorkspaceSearch').value='';drag=null;observedBoard=null;dayIndex=0;render();});
+    document.addEventListener('planner:scope-change',()=>{allProjects=false;query='';get('projectWorkspaceSearch').value='';drag=null;observedBoard=null;dayIndex=0;render();});
     root.addEventListener('resize',render);render();
   }
-  root.PlannerProjectWorkspace={render,openPassport,openMaterials,setView,setWeek,moveDeadline};
+  root.PlannerProjectWorkspace={render,blockers,openPassport,openMaterials,setView,setWeek,moveDeadline};
   root.initPlannerProjectWorkspace=init;
 })(typeof globalThis!=='undefined'?globalThis:this);

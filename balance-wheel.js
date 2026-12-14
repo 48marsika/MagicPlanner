@@ -1,4 +1,4 @@
-/* Magic Planner build: 57 */
+/* Magic Planner build: 58 */
 /* Original SVG wheel. Research references and license notes: docs/balance-wheel-references.md. */
 (function(root){
   'use strict';

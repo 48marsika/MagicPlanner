@@ -1,4 +1,4 @@
-/* Magic Planner build: 57 */
+/* Magic Planner build: 58 */
 /*
  * Schedule mechanics adapted after a read-only review of the owning Peresvet
  * Current Working source:
@@ -83,7 +83,15 @@ const PlannerScheduleCore = (() => {
     return result;
   }
   function dayDifference(from,to) {return Math.round((Date.parse(to + 'T12:00:00Z') - Date.parse(from + 'T12:00:00Z')) / 86400000);}
-  function isAnchor(series,date) {return series.recurrence === 'weekly' && validDate(date) && date >= series.date && dayDifference(series.date,date) % 7 === 0;}
+  function isAnchor(series,date) {return series.recurrence === 'weekly' && validDate(date) && date >= series.date && (!series.weeklyUntil || date <= series.weeklyUntil) && dayDifference(series.date,date) % 7 === 0;}
+  function baselineAt(series,date) {
+    const base = {...values(series),date};
+    if (date !== series.date) {
+      if (Object.hasOwn(series,'actualMinutes')) base.actualMinutes = null;
+      if (base.status === 'done') base.status = 'scheduled';
+    }
+    return base;
+  }
   function seriesToken(series) {
     const base = {...series};delete base.exceptions;delete base.revision;delete base.updatedAt;
     return JSON.stringify(base);
@@ -93,8 +101,7 @@ const PlannerScheduleCore = (() => {
     if (!isAnchor(series,anchor)) return null;
     const exception = series.exceptions?.[anchor];
     if (exception?.deleted) return null;
-    const effective = {...values(series),date:anchor};
-    if (anchor !== series.date && Object.hasOwn(series,'actualMinutes')) effective.actualMinutes = null;
+    const effective = baselineAt(series,anchor);
     for (const key of occurrenceFields) if (Object.hasOwn(exception || {},key)) effective[key] = exception[key];
     const clean = values({...effective,recurrence:'weekly'});
     const projected = {...series,...clean,id:series.id + '@' + anchor,seriesId:series.id,occurrenceDate:anchor,seriesRevision:series.revision,
@@ -147,7 +154,10 @@ const PlannerScheduleCore = (() => {
     // Exceptions are finite; unchanged weekly patterns need just one common
     // anchor without an exception. No arbitrary horizon or stored projections.
     const candidate = original ? update(clone(entries),original,clean).after : {id:'schedule-preview@draft',...clean,revision:0};
-    const others = entries.filter(entry => entry.id !== original?.id),dates = new Set([candidate.date]);
+    return seriesConflicts(candidate,entries.filter(entry => entry.id !== original?.id));
+  }
+  function seriesConflicts(candidate,others) {
+    const dates = new Set([candidate.date]);
     for (const series of [candidate,...others]) {
       dates.add(series.date);
       for (const [anchor,exception] of Object.entries(series.exceptions || {})) {
@@ -227,6 +237,11 @@ const PlannerScheduleCore = (() => {
     if (original.seriesId && original.occurrenceDate) return updateOccurrence(entries,original,input,now);
     const current = fresh(entries,original),clean = values({...current,...input}),index = entries.indexOf(current);
     const after = {...current,...clean,revision:current.revision + 1,updatedAt:now};
+    if (after.recurrence === 'weekly' && current.recurrence === 'weekly' && clean.status === 'done' && current.status !== 'done') fail('Отметь выполнение в режиме «Только это событие».');
+    if (current.weeklyUntil) {
+      if (after.recurrence === 'weekly') after.weeklyUntil = addDays(current.weeklyUntil,dayDifference(current.date,after.date));
+      else delete after.weeklyUntil;
+    }
     if (after.recurrence === 'weekly' && current.exceptions) {
       const delta = dayDifference(current.date,after.date),exceptions = {};
       for (const [anchor,exception] of Object.entries(current.exceptions)) {
@@ -244,7 +259,7 @@ const PlannerScheduleCore = (() => {
     const series = fresh(entries,original),anchor = original.occurrenceDate;
     if (!series.exceptions?.[anchor] && Object.keys(series.exceptions || {}).length >= 10000) fail('В серии слишком много отдельных изменений.');
     if (input.recurrence && input.recurrence !== 'weekly') fail('Повтор меняется в режиме «Вся серия».');
-    const baseline = {...values(series),date:anchor},clean = values({...original,...input,recurrence:'weekly'});
+    const baseline = baselineAt(series,anchor),clean = values({...original,...input,recurrence:'weekly'});
     const previous = series.exceptions?.[anchor] ? clone(series.exceptions[anchor]) : null;
     const next = {...(previous || {}),revision:(previous?.revision || 0) + 1,updatedAt:now};
     for (const key of occurrenceFields) {
@@ -255,15 +270,100 @@ const PlannerScheduleCore = (() => {
     series.exceptions ||= {};series.exceptions[anchor] = next;series.revision++;series.updatedAt = now;
     return {kind:'occurrence',seriesId:series.id,anchor,baseToken:seriesToken(series),beforeException:previous,afterException:clone(next)};
   }
+  // Split by the original occurrence date, even for an individually moved lesson.
+  // The earlier pattern stays bounded; only the later pattern gets a new id.
+  function changeFollowing(entries,original,input,now = new Date().toISOString(),newId) {
+    const series=fresh(entries,original),anchor=original.occurrenceDate,index=entries.indexOf(series);
+    if (!original.seriesId || !isAnchor(series,anchor)) fail('Выбери урок в серии.');
+    if (input===null) {
+      // A later anchor can carry a completed lesson moved to an earlier date.
+      const recorded=x=>x.status==='done'||x.actualMinutes!=null||!!x.lessonReview;
+      if ((anchor===series.date && recorded(series)) ||
+          Object.entries(series.exceptions||{}).some(([key,x])=>key>=anchor&&!x.deleted&&recorded(x)))
+        fail('В этой части серии есть выполненные занятия, фактическое время или итоги. Начни удаление после последней такой записи.');
+    }
+    if (input === null && anchor === series.date) return remove(entries,series);
+    const earlier=anchor===series.date?null:{...series,weeklyUntil:addDays(anchor,-7),revision:series.revision+1,updatedAt:now,exceptions:{}};
+    if (earlier) for (const [key,x] of Object.entries(series.exceptions||{})) if (key<anchor) earlier.exceptions[key]=clone(x);
+    if (!input) {
+      entries[index]=earlier;
+      return {kind:'update',before:clone(series),after:clone(earlier),index};
+    }
+    const clean=values({...original,...input,recurrence:'weekly'});
+    if (clean.status==='done') fail('Отметь выполнение в режиме «Только это событие».');
+    if (earlier && clean.date<=earlier.weeklyUntil) fail('Укажи дату после предыдущего повтора.');
+    if (earlier && entries.length>=10000) fail('В расписании можно хранить до 10 000 событий.');
+    const next={...series,...clean,exceptions:{},revision:series.revision+1,updatedAt:now};
+    // A one-off cancellation, substitution or note is not a new weekly default.
+    // Preserve all unedited one-off fields, keeping the student reference atomic.
+    const local={},base=baselineAt(series,anchor),studentFields=['studentId','studentSource','studentName'];
+    const retain=(key)=>{
+      local[key]=original[key]??null;
+      if (Object.hasOwn(base,key)) next[key]=base[key];else delete next[key];
+    };
+    for (const key of ['notes','title','color','activityType','categoryId','status']) {
+      if (original[key]!==base[key] && clean[key]===original[key]) retain(key);
+    }
+    if (original.kind===clean.kind && original.studentId===clean.studentId && original.studentSource===clean.studentSource &&
+        (original.kind!==base.kind || studentFields.some(k=>(original[k]??null)!==(base[k]??null)))) {
+      retain('kind');studentFields.forEach(retain);
+    }
+    if (!earlier && Object.hasOwn(series,'actualMinutes')) next.actualMinutes=series.actualMinutes;
+    if (earlier) {
+      next.id=newId||crypto.randomUUID();next.createdAt=now;next.revision=0;
+      if (entries.some(e=>e.id===next.id)) fail('Не удалось создать продолжение серии.');
+      delete next.lessonReview;delete next.actualMinutes;
+    }
+    const delta=dayDifference(anchor,clean.date);
+    if (series.weeklyUntil) next.weeklyUntil=addDays(series.weeklyUntil,delta);
+    for (const [key,exception] of Object.entries(series.exceptions||{})) {
+      if (key<anchor) continue;
+      const newKey=addDays(key,delta),x=clone(exception);
+      if (key===anchor) {
+        for (const field of occurrenceFields) if (field!=='actualMinutes') delete x[field];
+        Object.assign(x,local);
+        if (original.status==='done') x.status='done';
+      } else if (x.status==='done'||x.lessonReview||x.actualMinutes!=null) {
+        // A recorded result must retain its time even when its anchor moves.
+        const old=occurrence(series,key);
+        if (old) {
+          Object.assign(x,values(old));
+          // Explicit null prevents an old unlinked lesson inheriting the new pupil.
+          for (const field of [...studentFields,'activityType','categoryId']) x[field]=old[field]??null;
+        }
+        delete x.recurrence;
+      }
+      values({...next,date:newKey,...x});next.exceptions[newKey]=x;
+    }
+    if (original.status==='done' && !next.exceptions[clean.date]) {
+      if (Object.keys(next.exceptions).length>=10000)fail('В серии слишком много отдельных изменений.');
+      next.exceptions[clean.date]={status:'done',revision:1,updatedAt:now};
+    }
+    entries.splice(index,1,...(earlier?[earlier,next]:[next]));
+    return {kind:earlier?'split':'update',before:clone(series),after:clone(next),previous:earlier&&clone(earlier),index};
+  }
+  function followingConflicts(entries,original,input) {
+    const preview=clone(entries),change=changeFollowing(preview,original,input,undefined,'@preview');
+    return seriesConflicts(change.after,preview.filter(item=>item.id!==change.after.id));
+  }
   function remove(entries,original) {
     if (original.seriesId && original.occurrenceDate) return updateOccurrence(entries,original,{},new Date().toISOString(),true);
     const current = fresh(entries,original),index = entries.indexOf(current);
     entries.splice(index,1);return {kind:'delete',before:clone(current),index};
   }
   function undo(entries,change,now = new Date().toISOString()) {
+    if (change.kind === 'split') {
+      const previous=fresh(entries,change.previous),after=fresh(entries,change.after);
+      entries[entries.indexOf(previous)]={...clone(change.before),revision:previous.revision+1,updatedAt:now};
+      entries.splice(entries.indexOf(after),1);return;
+    }
     if (change.kind === 'occurrence') {
       const series = entries.find(entry => entry.id === change.seriesId),current = series?.exceptions?.[change.anchor];
       if (!series || !isAnchor(series,change.anchor) || seriesToken(series) !== change.baseToken || !equal(current,change.afterException)) fail('Вхождение или серия уже изменились. Отмена не заменит новые правки.');
+      if (occurrence(series,change.anchor)?.status==='cancelled') {
+        const restored=occurrence({...series,exceptions:{[change.anchor]:change.beforeException}},change.anchor);
+        if (restored && overlaps(entries,restored).length) fail('Это время уже занято. Открой отменённый урок и выбери свободное время.');
+      }
       series.exceptions[change.anchor] = {...clone(change.beforeException || {}),revision:(current.revision || 0) + 1,updatedAt:now};
       series.revision++;series.updatedAt = now;return;
     }
@@ -272,12 +372,18 @@ const PlannerScheduleCore = (() => {
     }
     if (change.kind === 'update') {
       const current = fresh(entries,change.after);
+      if (current.status==='cancelled' && change.before.status!=='cancelled') {
+        const conflicts=change.before.recurrence==='weekly'
+          ? seriesConflicts(change.before,entries.filter(item=>item!==current))
+          : overlaps(entries,change.before);
+        if (conflicts.length) fail('Это время уже занято. Открой отменённое событие и выбери свободное время.');
+      }
       entries[entries.indexOf(current)] = {...clone(change.before),revision:current.revision + 1,updatedAt:now};return;
     }
     if (entries.some(entry => entry.id === change.before.id)) fail('Событие с таким ID уже существует. Отмена не заменит его данные.');
     entries.splice(Math.min(change.index,entries.length),0,{...clone(change.before),revision:change.before.revision + 1,updatedAt:now});
   }
-  return {statuses,steps,colors,kinds,recurrences,clone,equal,validDate,addDays,monday,weekDates,time,minutes,values,isAnchor,occurrence,project,findOccurrence,preferences,proposal,overlaps,changeConflicts,conflictToken,clusters,visibleRange,fresh,create,copyValues,copy:copyEntry,update,updateOccurrence,remove,undo};
+  return {statuses,steps,colors,kinds,recurrences,clone,equal,validDate,addDays,monday,weekDates,time,minutes,values,isAnchor,occurrence,project,findOccurrence,preferences,proposal,overlaps,changeConflicts,conflictToken,clusters,visibleRange,fresh,create,copyValues,copy:copyEntry,update,updateOccurrence,changeFollowing,followingConflicts,remove,undo};
 })();
 if (typeof module !== 'undefined' && module.exports) module.exports = PlannerScheduleCore;
 
@@ -340,6 +446,7 @@ function scheduleSave(original,input,scope,label,options = {}) {
   scheduleRequireScope(scope);
   const entries = PlannerScheduleCore.clone(scheduleEntries());
   const applyEvent = () => options.copyOriginal ? PlannerScheduleCore.copy(entries,options.copyOriginal,input) :
+    options.following ? PlannerScheduleCore.changeFollowing(entries,original,input) :
     original ? PlannerScheduleCore.update(entries,original,input) : PlannerScheduleCore.create(entries,input);
   const change = options.studentForm && typeof scheduleStudentEditorCommit === 'function' ? scheduleStudentEditorCommit(options.studentForm,input,applyEvent) : applyEvent();
   state.scheduleEntries = entries;
@@ -357,6 +464,8 @@ function openPlannerScheduleEntry(id,date = plannerScheduleDate,minute = 600,foc
     seriesOriginal:series ? PlannerScheduleCore.clone(series) : null,mode:series ? 'occurrence' : 'single',drafts:{},selectedDate:plannerScheduleDate,
     scope:scheduleScope(),bridge:window.MagicPlannerBridge,overlapToken:null};
   const form = scheduleElement('plannerScheduleForm');form.reset();
+  scheduleElement('plannerScheduleEditorDialog').removeAttribute('data-quick');
+  scheduleElement('plannerScheduleQuick')?.remove();
   form.elements.title.value = entry?.title || '';
   form.elements.date.value = entry?.date || date;
   const start = entry?.startMinute ?? Math.min(1435,Math.max(0,minute));
@@ -389,16 +498,22 @@ function scheduleEditorEnd() {
 function scheduleEditorMetadata() {
   const form = scheduleElement('plannerScheduleForm'),edit = plannerScheduleEditor;if (!form || !edit) return;
   const weekly = form.elements.recurrence.value === 'weekly',seriesMode = edit.mode === 'series';
+  const following = edit.mode === 'following',many = weekly && (seriesMode || following || !edit.original);
+  form.elements.status.querySelector('[value="done"]').disabled = many;
   scheduleElement('plannerScheduleEditorDateLabel').textContent = weekly && (seriesMode || !edit.original) ? 'Первое событие серии' : 'Дата';
   scheduleElement('plannerScheduleRecurrenceHint').textContent = edit.copyOriginal ? 'Копия будет отдельным разовым событием. Исходная запись и её серия сохранятся.' : edit.seriesOriginal && !seriesMode ? 'Меняется только выбранное вхождение. Повтор серии можно изменить в режиме «Вся серия».' :
     weekly ? 'Повтор каждую неделю начиная с выбранной даты. Отдельные переносы и удаления других вхождений сохраняются.' :
     edit.seriesOriginal ? 'Серия превратится в одно разовое событие. Будущие повторы и исключения будут убраны; действие можно отменить.' : 'Событие появится только в выбранную дату.';
   scheduleElement('plannerScheduleDelete').textContent = edit.seriesOriginal ? seriesMode ? 'Удалить всю серию' : 'Удалить только это событие' : 'Удалить событие';
+  if (following) {
+    scheduleElement('plannerScheduleRecurrenceHint').textContent = 'С выбранной даты начнётся новая часть серии. Прошлые уроки останутся на месте. Завершай каждый урок отдельно.';
+    scheduleElement('plannerScheduleDelete').textContent = 'Удалить это и следующие';
+  }
   const preview = scheduleElement('plannerScheduleColorPreview');preview.dataset.scheduleColor = form.elements.color.value;preview.textContent = plannerScheduleKindLabels[form.elements.kind.value] || 'Событие';
   if (typeof scheduleWorkloadEditorMode === 'function') scheduleWorkloadEditorMode(form,edit.mode,!!edit.original,!!edit.copyOriginal);
 }
 function scheduleEditorMode(mode) {
-  const edit = plannerScheduleEditor;if (!edit?.seriesOriginal || !['occurrence','series'].includes(mode)) return;
+  const edit = plannerScheduleEditor;if (!edit?.seriesOriginal || !['occurrence','series','following'].includes(mode)) return;
   const form = scheduleElement('plannerScheduleForm'),fields = ['title','date','start','duration','notes','status','kind','color','recurrence'];
   edit.drafts[edit.mode] = Object.fromEntries(fields.map(key => [key,form.elements.namedItem(key).value]));
   if (typeof scheduleStudentEditorRead === 'function') Object.assign(edit.drafts[edit.mode],scheduleStudentEditorRead(form,{draft:true}));
@@ -407,6 +522,7 @@ function scheduleEditorMode(mode) {
   edit.mode = mode;edit.original = PlannerScheduleCore.clone(mode === 'series' ? edit.seriesOriginal : edit.occurrenceOriginal);edit.overlapToken = null;
   const source = edit.original,draft = edit.drafts[mode] || {title:source.title,date:source.date,start:PlannerScheduleCore.time(source.startMinute),duration:String(source.durationMinutes),notes:source.notes,status:source.status,kind:source.kind || 'personal',color:source.color || 'accent',recurrence:source.recurrence || 'none'};
   for (const key of fields) form.elements.namedItem(key).value = draft[key];
+  if (mode==='following' && source.status==='done') form.elements.status.value='scheduled';
   if (typeof scheduleStudentEditorWrite === 'function') scheduleStudentEditorWrite(form,draft === edit.drafts[mode] ? draft : source);
   if (typeof scheduleCategoryEditorWrite === 'function') scheduleCategoryEditorWrite(form,draft === edit.drafts[mode] ? draft : source);
   if (typeof scheduleWorkloadEditorWrite === 'function') scheduleWorkloadEditorWrite(form,draft === edit.drafts[mode] ? draft : source);
@@ -439,7 +555,10 @@ function scheduleEditorSubmit(event) {
     if (edit.original) PlannerScheduleCore.fresh(scheduleEntries(),edit.original);
     if (edit.copyOriginal) PlannerScheduleCore.fresh(scheduleEntries(),edit.copyOriginal);
     const timeChanged = !edit.original || ['date','startMinute','durationMinutes'].some(key => edit.original[key] !== input[key]) || (edit.original.recurrence || 'none') !== input.recurrence || edit.original.status === 'cancelled' && input.status !== 'cancelled';
-    const conflicts = timeChanged ? PlannerScheduleCore.changeConflicts(scheduleEntries(),input,edit.original) : [];
+    if (input.recurrence==='weekly' && input.status==='done' && edit.mode!=='occurrence' && edit.original?.status!=='done') throw new Error('Выполнение можно отметить только для одного занятия. Сохрани повтор в планах.');
+    const following=edit.mode==='following';
+    if (following) PlannerScheduleCore.fresh(scheduleEntries(),edit.seriesOriginal);
+    const conflicts = following ? PlannerScheduleCore.followingConflicts(scheduleEntries(),edit.original,input) : timeChanged ? PlannerScheduleCore.changeConflicts(scheduleEntries(),input,edit.original) : [];
     const overlapToken = JSON.stringify([input.date,input.startMinute,input.durationMinutes,input.recurrence,PlannerScheduleCore.conflictToken(conflicts)]);
     if (conflicts.length && (!form.elements.allowOverlap.checked || edit.overlapToken !== overlapToken)) {
       if (edit.overlapToken !== overlapToken) form.elements.allowOverlap.checked = false;
@@ -449,7 +568,7 @@ function scheduleEditorSubmit(event) {
       error.textContent = 'Проверь пересечение и разреши его, если оно запланировано.';return;
     }
     const original = edit.original;
-    scheduleSave(original,input,edit.scope,edit.copyOriginal ? 'Копия события добавлена' : original ? edit.seriesOriginal ? edit.mode === 'series' ? 'Серия изменена' : 'Изменено только это событие' : 'Событие изменено' : input.recurrence === 'weekly' ? 'Еженедельная серия добавлена' : 'Событие добавлено',{copyOriginal:edit.copyOriginal,studentForm:form});
+    scheduleSave(original,input,edit.scope,following ? 'Изменены это и следующие события' : edit.copyOriginal ? 'Копия события добавлена' : original ? edit.seriesOriginal ? edit.mode === 'series' ? 'Серия изменена' : 'Изменено только это событие' : 'Событие изменено' : input.recurrence === 'weekly' ? 'Еженедельная серия добавлена' : 'Событие добавлено',{copyOriginal:edit.copyOriginal,studentForm:form,following});
     plannerScheduleEditor = null;scheduleElement('plannerScheduleEditorDialog').close();
     plannerScheduleDate = edit.mode === 'series' && input.date === edit.seriesOriginal.date ? edit.selectedDate : input.date;plannerScheduleWeek = PlannerScheduleCore.monday(plannerScheduleDate);renderPlannerSchedule();
   } catch(problem) {error.textContent = problem.message;}
@@ -510,6 +629,7 @@ function renderPlannerSchedule() {
   const grid = scheduleElement('plannerScheduleGrid'),bridge = window.MagicPlannerBridge,owner = state;
   const width = host.getBoundingClientRect().width || host.clientWidth || 1050;
   if (typeof renderPlannerScheduleCategories === 'function') renderPlannerScheduleCategories();
+  scheduleCompactFilters();
   const token = JSON.stringify([scheduleScope(),plannerScheduleWeek,plannerScheduleDate,scheduleToday(),plannerSchedulePreferences,scheduleEntries(),window.innerWidth <= 700,Math.round(width),typeof scheduleCategoriesRenderToken === 'function' ? scheduleCategoriesRenderToken() : null]);
   if (plannerScheduleRenderCache?.host === host && plannerScheduleRenderCache.grid === grid &&
       plannerScheduleRenderCache.bridge === bridge && plannerScheduleRenderCache.owner === owner && plannerScheduleRenderCache.token === token &&
@@ -624,6 +744,18 @@ function scheduleNavigate(date) {
 function scheduleHoursOptions(end = false) {
   let html = '';for (let minute = 0;minute <= (end ? 1440 : 1410);minute += 30) html += '<option value="' + minute + '">' + PlannerScheduleCore.time(minute) + '</option>';return html;
 }
+function scheduleCompactFilters() {
+  const filters=scheduleElement('plannerScheduleCategoryFilters');if (!filters) return;
+  let summary=scheduleElement('plannerScheduleFilterToggle');
+  if (!summary) {
+    const group=document.createElement('details');group.className='schedule-filter-options';
+    summary=document.createElement('summary');summary.id='plannerScheduleFilterToggle';
+    filters.before(group);group.append(summary,filters);
+  }
+  const active=[...filters.querySelectorAll('select')].filter(s=>s.value!=='all');
+  const label='Фильтры'+(active.length?' · '+active.length+' · '+active.map(s=>s.selectedOptions[0]?.textContent).join(' / '):'');
+  if(summary.textContent!==label)summary.textContent=label;
+}
 function initPlannerSchedule() {
   if (plannerScheduleReady) {renderPlannerSchedule();return;}
   const host = scheduleElement('plannerScheduleHost');if (!host) return;
@@ -639,6 +771,8 @@ function initPlannerSchedule() {
     '<dialog id="plannerScheduleConfirmDialog" class="week-dialog planner-schedule-dialog"><h2 id="plannerScheduleConfirmTitle">Изменить время?</h2><p id="plannerScheduleConfirmText"></p><p id="plannerScheduleConfirmWarnings" class="small"></p><label id="plannerScheduleConfirmOverlap" class="planner-schedule-overlap" hidden><input id="plannerScheduleConfirmAllowed" type="checkbox">Разрешить пересечение</label><p id="plannerScheduleConfirmError" class="small" role="status"></p><div class="planner-schedule-dialog-actions"><button class="btn ghost" type="button" data-schedule-close>Отмена</button><button class="btn" type="button" id="plannerScheduleConfirmSave">Сохранить время</button></div></dialog>' +
     '<dialog id="plannerScheduleGroupDialog" class="week-dialog planner-schedule-dialog"><div class="row-between"><h2>События в одно время</h2><button class="btn ghost" type="button" data-schedule-close aria-label="Закрыть">×</button></div><div id="plannerScheduleGroupContent"></div></dialog>';
   document.body.append(dialogs);
+  const scopeOptions=scheduleElement('plannerScheduleForm').elements.editScope;
+  scopeOptions.add(new Option('Это и следующие','following'),1);
   if (typeof scheduleStudentEditorInit === 'function') scheduleStudentEditorInit(scheduleElement('plannerScheduleForm'));
   if (typeof scheduleCategoryEditorInit === 'function') scheduleCategoryEditorInit(scheduleElement('plannerScheduleForm'));
   if (typeof scheduleWorkloadEditorInit === 'function') scheduleWorkloadEditorInit(scheduleElement('plannerScheduleForm'));
@@ -654,7 +788,11 @@ function initPlannerSchedule() {
   scheduleElement('plannerScheduleDelete').onclick = () => {
     const edit = plannerScheduleEditor;if (!edit?.original) return;
     if (edit.mode === 'series' && !confirm('Удалить всю еженедельную серию вместе с отдельными изменениями? Действие можно отменить.')) return;
-    try {scheduleRequireScope(edit.scope,edit.bridge);const change = PlannerScheduleCore.remove(scheduleEntries(),edit.original);plannerScheduleEditor = null;scheduleElement('plannerScheduleEditorDialog').close();schedulePersist('Событие удалено',change,edit.scope);}
+    const following=edit.mode==='following';
+    if (following && !confirm('Удалить это событие и все последующие повторы? Предыдущие останутся в расписании.')) return;
+    try {scheduleRequireScope(edit.scope,edit.bridge);if (following) PlannerScheduleCore.fresh(scheduleEntries(),edit.seriesOriginal);
+      const change = following ? PlannerScheduleCore.changeFollowing(scheduleEntries(),edit.original,null) : PlannerScheduleCore.remove(scheduleEntries(),edit.original);
+      plannerScheduleEditor = null;scheduleElement('plannerScheduleEditorDialog').close();schedulePersist('Событие удалено',change,edit.scope);}
     catch(error) {scheduleElement('plannerScheduleEditorError').textContent = error.message;}
   };
   host.addEventListener('click',event => {
@@ -666,7 +804,7 @@ function initPlannerSchedule() {
       if (target.id === 'plannerScheduleToday') scheduleNavigate(scheduleToday());
       if (target.hasAttribute('data-schedule-select-date')) scheduleNavigate(target.dataset.scheduleSelectDate);
       if (target.hasAttribute('data-schedule-add-date') && !plannerScheduleIgnoreClick) openPlannerScheduleEntry(null,target.dataset.scheduleAddDate,Number(target.dataset.scheduleMinute));
-      if (target.hasAttribute('data-schedule-edit') && !plannerScheduleIgnoreClick) openPlannerScheduleEntry(target.dataset.scheduleEdit,plannerScheduleDate,600,target.dataset.scheduleGesture === 'resize-start' ? 'start' : target.dataset.scheduleGesture === 'resize-end' ? 'duration' : 'title');
+      if (target.hasAttribute('data-schedule-edit') && !plannerScheduleIgnoreClick) openPlannerScheduleEntry(target.dataset.scheduleEdit,plannerScheduleDate,600,target.dataset.scheduleGesture === 'resize-start' ? 'start' : target.dataset.scheduleGesture === 'resize-end' ? 'duration' : 'quick');
       if (target.hasAttribute('data-schedule-group-date')) scheduleOpenGroup(target.dataset.scheduleGroupDate,JSON.parse(target.dataset.scheduleGroupIds));
       if (target.id === 'plannerScheduleViewWeek' || target.id === 'plannerScheduleViewAgenda') {scheduleWritePreferences({...plannerSchedulePreferences,view:target.id === 'plannerScheduleViewAgenda' ? 'agenda' : 'week'});renderPlannerSchedule();}
     } catch(error) {scheduleMessage(error.message);}
@@ -696,7 +834,10 @@ function initPlannerSchedule() {
   host.addEventListener('drop',scheduleNativeDrop);
   host.addEventListener('dragend',() => {plannerScheduleNativeDrag = null;setTimeout(() => {plannerScheduleIgnoreClick = false;},0);});
   window.addEventListener('resize',() => {clearTimeout(plannerScheduleResizeTimer);plannerScheduleResizeTimer = setTimeout(() => {scheduleCancelGesture();renderPlannerSchedule();},120);});
-  scheduleElement('plannerScheduleEditorDialog').addEventListener('close',() => {plannerScheduleEditor = null;});
+  scheduleElement('plannerScheduleEditorDialog').addEventListener('close',event => {
+    if(event.currentTarget.open)return;
+    plannerScheduleEditor = null;scheduleElement('plannerScheduleQuick')?.remove();event.currentTarget.removeAttribute('data-quick');
+  });
   scheduleElement('plannerScheduleConfirmDialog').addEventListener('close',() => {plannerSchedulePending = null;});
   document.addEventListener('planner:scope-change',() => {
     scheduleCancelGesture();plannerScheduleNativeDrag = null;plannerSchedulePending = null;plannerScheduleEditor = null;plannerScheduleGroup = null;plannerScheduleIgnoreClick = false;

@@ -1,4 +1,4 @@
-/* Magic Planner build: 57 */
+/* Magic Planner build: 58 */
 /* Compact overview decorates source previews without changing records or preferences. */
 (function(root){
   'use strict';
@@ -65,7 +65,11 @@
     card.replaceChildren();const heading=document.createElement('h2');heading.id='plannerOverviewCalendarTitle';heading.textContent=data.heading;card.append(heading);card.dataset.calendarDate=data.date;
     const table=document.createElement('table');table.className='overview-month-calendar';table.setAttribute('aria-labelledby',heading.id);
     const head=document.createElement('thead'),header=document.createElement('tr');for(const day of ['Пн','Вт','Ср','Чт','Пт','Сб','Вс']){const th=document.createElement('th');th.scope='col';th.textContent=day;header.append(th);}head.append(header);table.append(head);
-    const body=document.createElement('tbody');for(let i=0;i<data.cells.length;i+=7){const row=document.createElement('tr');for(const day of data.cells.slice(i,i+7)){const cell=document.createElement('td');if(day===null)cell.setAttribute('aria-hidden','true');else {const time=document.createElement('time'),date=String(data.year).padStart(4,'0')+'-'+String(data.month).padStart(2,'0')+'-'+String(day).padStart(2,'0');time.dateTime=date;time.textContent=String(day);cell.dataset.calendarDay=date;if(day===data.day){cell.classList.add('is-today');time.setAttribute('aria-current','date');}cell.append(time);}row.append(cell);}body.append(row);}table.append(body);card.append(table);
+    const body=document.createElement('tbody');for(let i=0;i<data.cells.length;i+=7){const row=document.createElement('tr');for(const day of data.cells.slice(i,i+7)){const cell=document.createElement('td');if(day===null)cell.setAttribute('aria-hidden','true');else {const time=document.createElement('time'),date=String(data.year).padStart(4,'0')+'-'+String(data.month).padStart(2,'0')+'-'+String(day).padStart(2,'0');time.dateTime=date;time.textContent=String(day);cell.dataset.calendarDay=date;if(day===data.day){cell.classList.add('is-today');time.setAttribute('aria-current','date');}const open=document.createElement('button');open.type='button';open.className='overview-calendar-day';
+        open.setAttribute('aria-label','Расписание на '+date.split('-').reverse().join('.'));
+        open.title='Открыть этот день в расписании';
+        open.append(time);cell.append(open);
+        open.onclick=()=>{navigate('work','plannerScheduleHost');scheduleNavigate(date);};}row.append(cell);}body.append(row);}table.append(body);card.append(table);
   }
   function scaffold(host){
     let layout=get('plannerOverviewGrid');if(layout)return layout;
