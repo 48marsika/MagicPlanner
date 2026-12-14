@@ -1,4 +1,4 @@
-/* Magic Planner build: 57 */
+/* Magic Planner build: 58 */
 /* A weekly projection of canonical project cards; only explicit deadline actions write. */
 (function(root){
  'use strict';
@@ -24,9 +24,9 @@
  function dependencyIndex(snapshot){
   const P=planning(),index=new Map();for(const row of P.catalog(snapshot)){if(!row.key)continue;if(!index.has(row.key))index.set(row.key,[]);index.get(row.key).push(row);}return index;
  }
- function rows(snapshot,board,query=''){
+ function rows(snapshot,board,query='',index=dependencyIndex(snapshot)){
   const list=cards(snapshot,board);if(typeof query!=='string'||query.length>2000)fail('Проверь строку поиска.');
-  const needle=query.trim().toLocaleLowerCase('ru-RU'),index=dependencyIndex(snapshot),P=planning();
+  const needle=query.trim().toLocaleLowerCase('ru-RU'),P=planning();
   return list.flatMap((card,at)=>{
    if(card.archived)return [];
    const text=(typeof card.title==='string'?card.title:'')+'\n'+(typeof card.note==='string'?card.note:'');
@@ -36,7 +36,9 @@
  function week(snapshot,board,start,query=''){
   start=weekStart(start);const end=addDays(start,6),days=Array.from({length:7},(_,i)=>({date:addDays(start,i),rows:[]}));
   const result={start,end,days,undated:[],before:[],after:[]},byDate=new Map(days.map(day=>[day.date,day.rows]));
-  for(const row of rows(snapshot,board,query)){
+  const grouped=board==='all',boards=grouped?Object.keys(planning().boards):[board],index=dependencyIndex(snapshot);
+  for(const name of boards)for(const row of rows(snapshot,name,query,index)){
+   if(grouped)row.board=name;
    const date=row.card.planning?.deadline;
    if(!validDate(date))result.undated.push(row);else if(date<start)result.before.push(row);else if(date>end)result.after.push(row);else byDate.get(date).push(row);
   }

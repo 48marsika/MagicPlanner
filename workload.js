@@ -1,4 +1,4 @@
-/* Magic Planner build: 57 */
+/* Magic Planner build: 58 */
 (function(root) {
   'use strict';
   const schedule = () => typeof PlannerScheduleCore !== 'undefined' ? PlannerScheduleCore : require('./schedule.js');
@@ -122,7 +122,7 @@
   }
   function workloadEditorMode(form,mode,existing,copy) {
     workloadEditorInit(form);
-    const series = mode === 'series' || !existing && form.elements.recurrence.value === 'weekly';
+    const series = mode === 'series' || mode === 'following' || !existing && form.elements.recurrence.value === 'weekly';
     form.elements.actualMinutes.disabled = series || copy;
     form.querySelector('[data-workload-actual-hint]').textContent = copy ? 'Новая копия начинается без фактического времени.' : series ? 'Факт записывается только для одного события. Для повтора открой «Только это событие».' : 'Пусто — факт не записан. Для выполненного события отчёт отдельно покажет оценку по его длительности. Явно введённое время учитывается и у отменённой записи.';
   }
@@ -154,8 +154,23 @@
       get('plannerWorkloadLimit').textContent = 'Лимит: ' + time(result.limit.hours * 60) + ' · ' + ({override:'для выбранной недели',summer:'летний',regular:'обычный'}[result.limit.source]);
       const warning = get('plannerWorkloadWarning');warning.hidden = !result.overPlan && !result.overActual;
       warning.textContent = result.overPlan ? 'Плановая нагрузка выше лимита на ' + time(result.plannedWorkMinutes - result.limit.hours * 60) + '. Пересмотри записи расписания; автоматической отмены нет.' : result.overActual ? 'Записанный факт и оценка выполненных событий выше лимита. События остаются в расписании.' : '';
-      const actualCount = result.groups.lesson.explicitCount + result.groups.work.explicitCount + result.groups.lesson.estimatedCount + result.groups.work.estimatedCount;
-      get('plannerWorkloadPlan').textContent = time(result.plannedWorkMinutes);get('plannerWorkloadActual').textContent = actualCount ? time(result.actualWorkMinutes) : 'Не записано';
+      const actualCount = result.groups.lesson.explicitCount + result.groups.work.explicitCount;
+      get('plannerWorkloadPlan').textContent = time(result.plannedWorkMinutes);
+      get('plannerWorkloadActual').textContent = actualCount ? time(result.explicitWorkMinutes) : 'Не записано';
+      get('plannerWorkloadEstimate').textContent = time(result.estimatedWorkMinutes);
+      const estimateRows=get('plannerWorkloadEstimates'),open=estimateRows.open,observed=owner();
+      const items=schedule().project(state.scheduleEntries||[],result.dates).filter(e=>['lesson','work'].includes(activity(e))&&e.status==='done'&&e.actualMinutes==null);
+      const heading=document.createElement('summary');heading.textContent='Уточнить время · '+items.length;
+      estimateRows.replaceChildren(heading);estimateRows.hidden=!items.length;estimateRows.open=open&&!!items.length;
+      for (const item of items) {
+        const b=document.createElement('button');b.type='button';b.className='btn secondary';
+        b.textContent=date(item.date)+' · '+schedule().time(item.startMinute)+' · '+item.title;
+        b.onclick=()=>{if(!valid(observed)||!b.isConnected)return;
+          if (item.kind==='work' && root.PlannerWorkCoach?.openReview(item.id)) return;
+          openPlannerScheduleEntry(item.id,item.date,item.startMinute,'actualMinutes');
+        };
+        estimateRows.append(b);
+      }
       get('plannerWorkloadActualNote').textContent = 'Введено: ' + time(result.explicitWorkMinutes) + ' · оценка: ' + time(result.estimatedWorkMinutes);
       get('plannerWorkloadRows').innerHTML = ['lesson','work','rest'].map(kind => {const row = result.groups[kind];return '<tr><th scope="row">' + labels[kind] + '</th><td>' + time(row.planMinutes) + '</td><td>' + (row.explicitCount ? time(row.explicitMinutes) : '—') + '</td><td>' + (row.estimatedCount ? time(row.estimatedMinutes) : '—') + '</td></tr>';}).join('');
       const taskHint = {current:'По открытому недельному плану.',history:'По сохранённому снимку недели.',scheduled:'Полного плана недели нет; показаны назначенные переносом задачи.',none:'Для этой недели нет сохранённого плана задач.'}[result.tasks.source];
@@ -176,6 +191,11 @@
     const host = document.createElement('article');host.id = 'plannerWorkloadHost';host.className = 'card planner-workload';
     host.innerHTML = '<header class="row-between"><div><h2>Нагрузка и итоги недели</h2><p class="small" id="plannerWorkloadPeriod"></p></div><label>Неделя (понедельник)<input id="plannerWorkloadWeek" type="date" min="1900-01-01" max="9998-12-31"></label></header><div class="workload-kpis"><div><span>План работы</span><strong id="plannerWorkloadPlan"></strong></div><div><span>Факт работы и оценка</span><strong id="plannerWorkloadActual"></strong><small id="plannerWorkloadActualNote"></small></div><div><span id="plannerWorkloadLimit"></span><small>Сезон определяется по понедельнику: июнь–август — лето.</small></div></div><p id="plannerWorkloadWarning" class="workload-warning" role="status" hidden></p><div class="workload-scroll"><table><thead><tr><th>Вид</th><th>План</th><th>Введённый факт</th><th>Оценка выполненного</th></tr></thead><tbody id="plannerWorkloadRows"></tbody></table></div><p class="small">Учитываются все события недели, независимо от фильтров расписания. Оценка — по длительности выполненных событий без введённого факта. Введённое время учитывается и для отменённых записей. Суммируются длительности; пересекающиеся записи считаются отдельно. Отдых учитывается только при явном выборе «Отдых», свободные часы не вычисляются.</p><details class="workload-limit-settings"><summary>Настроить лимиты</summary><form id="plannerWorkloadLimits"><label>Обычная неделя, часов<input name="regularHours" inputmode="decimal" maxlength="10" required></label><label>Летняя неделя, часов<input name="summerHours" inputmode="decimal" maxlength="10" required></label><label><span id="plannerWorkloadOverrideWeek"></span><input name="override" inputmode="decimal" maxlength="10" placeholder="По сезону"></label><button class="btn" type="submit">Сохранить лимиты</button><button class="btn ghost" type="button" id="plannerWorkloadSeasonal">Убрать недельный лимит</button><p class="small">Пустое поле недели использует сезонный лимит. Изменения применяются после сохранения.</p><p id="plannerWorkloadError" class="small" role="status"></p></form></details><div class="workload-week-summary"><section id="plannerWorkloadTasks"></section><section id="plannerWorkloadIncome"></section><section id="plannerWorkloadGoals"></section></div>';
     page.append(host);workloadEditorInit(get('plannerScheduleForm'));
+    const confirmed=get('plannerWorkloadActual').parentElement,estimate=document.createElement('div');
+    confirmed.querySelector('span').textContent='Подтверждено';
+    get('plannerWorkloadActualNote').hidden=true;
+    estimate.innerHTML='<span>По длительности</span><strong id="plannerWorkloadEstimate"></strong><details id="plannerWorkloadEstimates"></details>';
+    confirmed.after(estimate);
     const picker = get('plannerWorkloadWeek'),form = get('plannerWorkloadLimits');
     for (const type of ['pointerdown','keydown','focusin']) picker.addEventListener(type,() => {weekInteraction = owner();});
     picker.onchange = () => {

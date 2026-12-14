@@ -22,10 +22,10 @@ test('editor creates one weekly record with independent category and palette, an
     const beforeWeek=copy(f.state().week);f.run('openPlannerScheduleEntry(null,"2026-12-07",600)');
     const form=editor(f,{title:'Повторяемое занятие',duration:'50',kind:'personal',color:'blue',recurrence:'weekly'});submit(f,form);
     const stored=copy(f.state().scheduleEntries);assert.equal(stored.length,1);assert.equal(stored[0].recurrence,'weekly');assert.equal(stored[0].kind,'personal');assert.equal(stored[0].color,'blue');assert.equal(stored[0].durationMinutes,50);assert.doesNotMatch(stored[0].id,/@/);
-    assert.equal(form.elements.color.options.length,9);assert.equal(f.document.querySelectorAll('[data-schedule-entry]').length,1);assert.equal(f.document.querySelector('[data-schedule-entry]').dataset.scheduleColor,'blue');
-    f.window.scheduleNavigate('2027-01-04');assert.equal(f.document.querySelectorAll('[data-schedule-entry]').length,1);assert.match(f.document.querySelector('[data-schedule-gesture="move"]').getAttribute('aria-label'),/Личное событие, каждую неделю/);
+    assert.equal(form.elements.color.options.length,9);assert.equal(f.document.querySelectorAll('#plannerScheduleGrid [data-schedule-entry]').length,1);assert.equal(f.document.querySelector('#plannerScheduleGrid [data-schedule-entry]').dataset.scheduleColor,'blue');
+    f.window.scheduleNavigate('2027-01-04');assert.equal(f.document.querySelectorAll('#plannerScheduleGrid [data-schedule-entry]').length,1);assert.match(f.document.querySelector('[data-schedule-gesture="move"]').getAttribute('aria-label'),/Личное событие, каждую неделю/);
     click(f,'#plannerScheduleViewAgenda');assert.equal(f.document.querySelector('.planner-schedule-agenda-entry').dataset.scheduleColor,'blue');assert.match(f.document.getElementById('plannerScheduleAgendaRows').textContent,/Каждую неделю/);
-    f.window.scheduleNavigate('2026-11-30');assert.equal(f.document.querySelectorAll('[data-schedule-entry]').length,0);
+    f.window.scheduleNavigate('2026-11-30');assert.equal(f.document.querySelectorAll('#plannerScheduleGrid [data-schedule-entry]').length,0);
     assert.deepEqual(f.state().scheduleEntries,stored);assert.deepEqual(f.state().week,beforeWeek);assert.deepEqual(f.errors,[]);
   }finally{f.close();}
 });
@@ -38,7 +38,7 @@ test('occurrence and whole-series modes retain separate drafts; a saved occurren
     submit(f,form);const series=f.state().scheduleEntries[0];assert.equal(series.date,'2026-12-07');assert.equal(series.title,'Регулярное занятие');assert.equal(series.startMinute,600);assert.equal(series.color,'blue');
     const override=series.exceptions['2026-12-14'];assert.equal(override.startMinute,660);assert.equal(override.date,'2026-12-15');assert.equal(override.kind,'personal');assert.equal(Object.hasOwn(override,'title'),false);
     assert.equal(projection(f,'2026-12-14').length,0);assert.equal(projection(f,'2026-12-15')[0].color,'green');assert.equal(projection(f,'2026-12-21')[0].color,'blue');assert.equal(projection(f,'2026-12-21')[0].kind,'work');
-    assert.equal(f.document.querySelector('[data-schedule-entry]').dataset.scheduleColor,'green');assert.deepEqual(f.errors,[]);
+    assert.equal(f.document.querySelector('#plannerScheduleGrid [data-schedule-entry]').dataset.scheduleColor,'green');assert.deepEqual(f.errors,[]);
   }finally{f.close();}
 });
 

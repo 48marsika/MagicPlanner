@@ -1,4 +1,4 @@
-/* Magic Planner build: 57 */
+/* Magic Planner build: 58 */
 /* A personal view of the shared schedule and existing task/time links. */
 (function(root){
   'use strict';
@@ -61,9 +61,59 @@
   function assignTask(captured,date){const row=checkTask(captured);if(!validDate(date))fail('Проверь дату.');if(options.openTime)return options.openTime(row,date);if(!root.PlannerLife?.openTaskTime)fail('Редактор времени задачи пока недоступен.');return root.PlannerLife.openTaskTime(row,date);}
   function dragTask(rowOrCapture){try{const captured=rowOrCapture?.raw?rowOrCapture:captureTask(rowOrCapture);checkTask(captured);drag=captured;return true;}catch(error){drag=null;message(error.message);return false;}}
   function endTaskDrag(){drag=null;}
+  function candidateSlots(snapshot,from,duration,now=new Date()){
+    const hours=snapshot.workCoach?.availability||{days:[1,2,3,4,5,6,0],startMinute:540,endMinute:1200,bufferMinutes:10};
+    const parts=Object.fromEntries(new Intl.DateTimeFormat('en-CA',{timeZone:'Europe/Moscow',year:'numeric',month:'2-digit',day:'2-digit',hour:'2-digit',minute:'2-digit',hourCycle:'h23'}).formatToParts(now).map(p=>[p.type,p.value]));
+    const date=parts.year+'-'+parts.month+'-'+parts.day;
+    const start=validDate(from)&&from>date?from:date;
+    let count=7;while(count>1&&!addDays(start,count-1))count--;
+    const slots=root.WorkCoachCore.freeSlots(snapshot.scheduleEntries||[],{...hours,from:start,dayCount:count,durationMinutes:duration});
+    const result=[];
+    for(const slot of slots){
+      if(slot.date===date&&slot.startMinute<=Number(parts.hour)*60+Number(parts.minute))continue;
+      if(result.some(other=>other.date===slot.date&&slot.startMinute<other.endMinute+hours.bufferMinutes))continue;
+      result.push(slot);if(result.length===3)break;
+    }
+    return result;
+  }
+  function slotPicker(row,date){
+    if(row.ambiguous||row.task.done||linked(state,row)||!root.WorkCoachCore?.freeSlots)return null;
+    const source=captureTask(row),panel=make('div','personal-slot-picker'),choices=make('div','personal-slot-choices');
+    const trigger=button('Найти время',()=>{if(!panel.isConnected)return;if(choices.hidden)draw(30);else clear();},'btn ghost');
+    function clear(){trigger.setAttribute('aria-expanded','false');choices.hidden=true;choices.replaceChildren();}
+    function draw(duration){
+      if(!panel.isConnected)return;
+      trigger.setAttribute('aria-expanded','true');choices.hidden=false;choices.replaceChildren();
+      try{
+        checkTask(source);
+        const slots=candidateSlots(state,date,duration),bar=make('div','personal-slot-lengths');
+        for(const minutes of [30,60]){
+          const pick=button(minutes+' мин',()=>draw(minutes),'btn secondary');pick.dataset.personalMinutes=minutes;
+          pick.setAttribute('aria-pressed',String(duration===minutes));bar.append(pick);
+        }
+        choices.append(bar,make('span','small',slots.length?'Выбери вариант и подтверди время. Перерыв · '+(state.workCoach?.availability?.bufferMinutes??10)+' мин.':'На ближайшие семь дней в заданных часах нет свободных окон.'));
+        for(const slot of slots){
+          const pick=button(dateTitle(slot.date)+' · '+time(slot.startMinute)+'–'+time(slot.endMinute),()=>{
+            if(!pick.isConnected)return;
+            try{
+              checkTask(source);
+              if(!candidateSlots(state,date,duration).some(candidate=>same(slot,candidate)))fail('Расписание обновилось. Повтори поиск.');
+              assignTask(source,slot.date);
+              const form=document.getElementById('plannerTaskTimeForm');
+              if(!form?.closest('dialog')?.open)fail('Открой задачу заново.');
+              form.elements.start.value=time(slot.startMinute);form.elements.duration.value=slot.durationMinutes;
+              form.elements.start.dispatchEvent(new Event('change',{bubbles:true}));clear();
+            }catch(error){choices.replaceChildren(make('p','small',error.message));}
+          },'btn secondary');
+          pick.dataset.personalSlot=slot.date;choices.append(pick);
+        }
+      }catch(error){choices.replaceChildren(make('p','small',error.message));}
+    }
+    trigger.dataset.personalFindTime='';panel.append(trigger,choices);clear();return panel;
+  }
   function taskNode(row,date,observed){
     const captured=captureTask(row),node=make('div','personal-calendar-task');node.dataset.personalCalendarTask=row.key;node.draggable=!row.ambiguous;
-    const title=make('span','personal-calendar-task-title',row.title+(row.date?' · '+dateTitle(row.date):'')),assign=button('Назначить время',()=>guarded(observed,()=>assignTask(captured,date)),'btn secondary');assign.setAttribute('aria-label','Назначить время: '+row.title);node.append(title,assign);
+    const title=make('span','personal-calendar-task-title',row.title+(row.date?' · '+dateTitle(row.date):'')),assign=button('Назначить время',()=>guarded(observed,()=>assignTask(captured,date)),'btn secondary');assign.setAttribute('aria-label','Назначить время: '+row.title);node.append(title,assign);const picker=slotPicker(row,date);if(picker)node.append(picker);
     node.ondragstart=event=>{if(!guarded(observed,()=>dragTask(captured))){event.preventDefault();return;}event.dataTransfer?.setData('text/x-planner-personal-task',row.key);if(event.dataTransfer)event.dataTransfer.effectAllowed='move';};node.ondragend=endTaskDrag;return node;
   }
   function openEmpty(date,observed){return guarded(observed,()=>{root.openPlannerScheduleEntry(null,date,600);const form=document.getElementById('plannerScheduleForm');if(!form)fail('Редактор встречи пока недоступен.');form.elements.kind.value='personal';form.elements.kind.dispatchEvent(new Event('change',{bubbles:true}));});}
@@ -107,5 +157,5 @@
       document.addEventListener('planner:scope-change',()=>{ram=null;ramOwner=null;drag=null;renderToken=null;renderOwner=null;render();});
     }render();return api;
   }
-  const api={init,render,setMode,setDate,captureTask,dragTask,endTaskDrag};root.PersonalCalendar=api;
+  const api={init,render,slotPicker,candidateSlots,setMode,setDate,captureTask,dragTask,endTaskDrag};root.PersonalCalendar=api;
 })(typeof window!=='undefined'?window:globalThis);

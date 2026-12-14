@@ -1,4 +1,4 @@
-/* Magic Planner build: 57 */
+/* Magic Planner build: 58 */
 #molvaLaunchSource[hidden]{display:none!important}
 #molvaLaunchSource{color:var(--text);font:inherit;line-height:1.45;min-width:0}
 #molvaLaunchSource :is(p,h3,ul){margin:0}
@@ -33,3 +33,13 @@ body .builder-section-toolbar>.molva-launch-open{min-height:36px;font-size:13px;
  #overviewWindow-molvaLaunch .overview-window-controls .btn.ghost{min-width:44px;min-height:44px}
  body .builder-section-toolbar>.molva-launch-open{min-height:44px}
 }
+#molvaLaunchSource .molva-launch-head{position:sticky;top:0;z-index:2;background:var(--panel-strong);padding:6px 0 8px}
+#molvaLaunchSource .molva-launch-totals{margin-bottom:6px}
+#molvaLaunchSource .molva-launch-filters{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:5px}
+#molvaLaunchSource .molva-launch-filters button{min-height:42px;padding:7px 3px;font-size:13px;overflow-wrap:anywhere;white-space:normal;box-shadow:none}
+#molvaLaunchSource .molva-launch-filters [aria-pressed=true]{color:var(--text);background:var(--theme-soft);outline:2px solid var(--accent);outline-offset:-2px}
+#molvaLaunchStatus:not(:empty){display:flex;align-items:center;justify-content:space-between;margin-top:5px!important;padding:3px 8px}
+#molvaLaunchStatus .btn{min-height:36px;font-size:13px;padding:4px 8px}
+#molvaLaunchPending[hidden],#molvaLaunchCompleted:not([open]),#molvaLaunchCompleted>summary{display:none!important}
+#molvaLaunchSource .molva-launch-row input{scroll-margin-block:170px 20px}
+@media (max-height:520px){#molvaLaunchSource .molva-launch-head{position:static}}

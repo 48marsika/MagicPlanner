@@ -1,4 +1,4 @@
-/* Magic Planner build: 57 */
+/* Magic Planner build: 58 */
 (function(root){
   'use strict';
   const LIMIT=100000000000, MAX_CATEGORIES=500, bad=['__proto__','prototype','constructor'];
@@ -122,17 +122,37 @@
   const input=(value,label)=>{const e=make('input');e.value=value;e.setAttribute('aria-label',label);return e;};
   let ready=false,active=null,manage=false,drag=null,renderToken=null,renderOwner=null,renderTableNode=null,renderGeneration=0,navOwner=null;
   let manualMonth=false,lastCalendarMonth=null,lastRenderedMonth=null;
-  const fields={name:'Название категории',group:'Группа',share:'Доля, %',plan:'План, ₽',actual:'Итог расходов, ₽ — ручная сверка',remaining:'Остаток, ₽'};
-  function message(text){if(get('quarterBudgetMessage'))get('quarterBudgetMessage').textContent=text;}
+  const fields={name:'Название категории',group:'Группа',share:'Доля, %',plan:'План, ₽',actual:'Факт, ₽ — добавить расход или исправить итог',remaining:'Остаток, ₽'};
+  function message(text){
+    if(get('quarterBudgetMessage'))get('quarterBudgetMessage').textContent=text;
+    if(get('quarterExpenseError'))get('quarterExpenseError').textContent=text;
+  }
+  function clearExpense(){
+    const area=get('quarterBudgetExpenseArea');if(!area)return;
+    if(area.open)area.close();area.replaceChildren();
+  }
   function assertOwner(observed){if(!current(observed))fail('Аккаунт или данные изменились. Открой бюджет заново.');}
   function selectedMonth(){return typeof dashboardPeriod!=='undefined'&&month(dashboardPeriod)?dashboardPeriod:currentMonth();}
   function validateCandidate(next){if(root.PlannerPersistenceCore)root.PlannerPersistenceCore.validateState(next,defaults);}
   function assertView(observed,view,key){assertOwner(observed);if(key!==selectedMonth()||!same(state.expenseCategories,view.expected.categories)||!same(state.expenseBudgets?.[key],view.expected.records[key]))fail('Бюджет изменился. Открой ячейку заново.');}
   function remember(label,observed,restore){if(typeof undoStack==='undefined')return;undoStack.push({label,restore:()=>{try{assertOwner(observed);const next=copy(state);restore(next);validateCandidate(next);restore(state);active=null;drag=null;renderToken=null;renderBudgetDashboard();return {ok:true};}catch(error){return {ok:false,message:error.message};}}});if(undoStack.length>20)undoStack.shift();updateUndoBar();}
-  function refreshed(){renderToken=null;save();if(typeof renderAll==='function')renderAll();else renderBudgetDashboard();}
-  function focusAfter(context){if(context?.mode==='expense')get('dashExpense')?.focus();else{const target=context&&findCell(context.id,context.field)?.querySelector('[data-qb-cell]');(target||get('quarterBudgetCategories'))?.focus();}}
-  function closeEditor(text=''){const context=active;active=null;renderToken=null;get('quarterBudgetExpenseArea')?.replaceChildren();renderBudgetDashboard();focusAfter(context);message(text);}
-  function applyDraft(view,observed,label){const context=active;assertOwner(observed);const next=copy(state),change=commit(next,view,defaultsList());validateCandidate(next);commit(state,view,defaultsList());active=null;drag=null;if(change.categories||change.months.length){remember(label,observed,model=>undo(model,change));refreshed();}else{renderToken=null;renderBudgetDashboard();}focusAfter(context);message('Сохранено');return true;}
+  function refreshed(){renderToken=null;const saved=save();if(typeof renderAll==='function')renderAll();else renderBudgetDashboard();return saved!==false;}
+  function focusAfter(context){if(context?.mode==='expense'&&!context.id)get('dashExpense')?.focus();else{const target=context&&findCell(context.id,context.field)?.querySelector('[data-qb-cell]');(target||get('quarterBudgetCategories'))?.focus();}}
+  function closeEditor(text=''){const context=active;active=null;renderToken=null;clearExpense();renderBudgetDashboard();focusAfter(context);message(text);}
+  function afterSave(context,saved,label){
+    focusAfter(context);
+    message(saved?label:'Сохранение не подтверждено. Проверь состояние синхронизации, прежде чем вводить сумму повторно.');
+    return saved;
+  }
+  function applyDraft(view,observed,label){
+    const context=active;assertOwner(observed);
+    const next=copy(state),change=commit(next,view,defaultsList());validateCandidate(next);commit(state,view,defaultsList());
+    active=null;drag=null;clearExpense();
+    let saved=true;
+    if(change.categories||change.months.length){remember(label,observed,model=>undo(model,change));saved=refreshed();}
+    else{renderToken=null;renderBudgetDashboard();}
+    return afterSave(context,saved,'Сохранено');
+  }
   function saveCell(context=active){
     if(!context)return true;if(context.composing)return false;
     try{assertOwner(context);if(active!==context)fail('Редактирование уже закрыто.');if(context.mode==='expense')return saveExpense(context);if(!context.newCategory&&context.input.value===context.initialInput){closeEditor();return true;}
@@ -150,8 +170,11 @@
     if(!nav.querySelector('#dashMonth')){const picker=input('','Месяц бюджета');picker.type='month';picker.id='dashMonth';nav.append(picker);}
     for(const [id,text]of [['dashPrev','‹'],['dashNext','›'],['dashNow','Текущий месяц']])if(!nav.querySelector('#'+id)){const b=button(text,()=>{});b.id=id;nav.append(b);}
     const actions=make('div','quarter-budget-actions');actions.id='quarterBudgetActions';toolbar.append(actions);
+    const shortcuts=table.closest('article')?.querySelector('.helper-edit-actions');if(shortcuts)toolbar.append(shortcuts);
     const status=make('p','quarter-budget-message');status.id='quarterBudgetMessage';status.setAttribute('role','status');status.setAttribute('aria-live','polite');
-    const expenseArea=make('div');expenseArea.id='quarterBudgetExpenseArea';
+    const expenseArea=make('dialog');expenseArea.id='quarterBudgetExpenseArea';expenseArea.setAttribute('aria-labelledby','quarterExpenseTitle');
+    expenseArea.addEventListener('cancel',e=>{e.preventDefault();if(active?.mode==='expense')closeEditor('Изменение отменено');});
+    expenseArea.addEventListener('close',()=>{if(!expenseArea.open&&active?.mode==='expense')closeEditor('Изменение отменено');});
     table.closest('.scrollbox').before(toolbar,status,expenseArea);
     const legacyHint=table.closest('article')?.querySelector(':scope > p.small');if(legacyHint)legacyHint.hidden=true;
   }
@@ -169,6 +192,7 @@
   function findCell(id,field){return [...get('dashRows').querySelectorAll('[data-qb-category]')].find(r=>r.dataset.qbCategory===id)?.querySelector('[data-qb-cell="'+field+'"]')?.parentElement;}
   function openCell(id,field,observed,view,key,newView){
     try{assertOwner(observed);if(active?.id===id&&active.field===field&&active.key===key){active.input.focus();return;}const hadActive=!!active;if(!finishEditor())return;if(!hadActive&&!newView)assertView(observed,view,key);else if(selectedMonth()!==key)fail('Месяц изменился.');
+      if(field==='actual'){openExpense(observed,id);return;}
       const draft=newView||beginMonth(state,key,defaultsList()),category=draft.categories.find(c=>c.id===id)||fail('Категория отсутствует.'),result=rowValues(draft.records[key],category),sum=totals(draft,key);
       const cell=findCell(id,field)||fail('Ячейка недоступна.'),value=field==='name'?category.name:field==='group'?(category.group||''):field==='share'?numberFormat.format(sum.plan?result.plan/sum.plan*100:0).replace(',','.'):numeric(result[field]);
       const context={...owner(),mode:'cell',id,field,key,view:draft,newCategory:!!newView};active=context;cell.replaceChildren();cell.classList.add('quarter-budget-active');
@@ -181,28 +205,109 @@
   }
   function newCategory(observed){try{assertOwner(observed);if(!finishEditor())return;const key=selectedMonth(),view=beginMonth(state,key,defaultsList()),item=addCategory(view,crypto.randomUUID());active={...owner(),mode:'new',key,view};renderToken=null;renderTable(key);active=null;openCell(item.id,'name',observed,view,key,view);}catch(error){message(error.message);}}
   function categoryAction(observed,view,key,mutate){try{assertView(observed,view,key);if(!finishEditor())return;const latest=beginMonth(state,key,defaultsList());mutate(latest);applyDraft(latest,observed,'Категории бюджета изменены');}catch(error){message(error.message);}}
-  function openExpense(observed){
-    try{assertOwner(observed);if(active?.mode==='expense'){active.input.focus();return;}if(!finishEditor())return;const key=selectedMonth(),context={...owner(),mode:'expense',key,snapshot:ownValue(state.expenseBudgets,key),categories:copy(state.expenseCategories)};active=context;
-      const area=get('quarterBudgetExpenseArea');area.replaceChildren();const form=make('form','quarter-budget-expense-form');form.id='quarterBudgetExpenseForm';const select=make('select');select.name='category';select.setAttribute('aria-label','Категория нового расхода');for(const c of categories(state,defaultsList()).filter(c=>!c.archived))select.add(new Option(c.name,c.id));
-      const amount=input('','Сумма нового расхода, ₽');amount.name='amount';amount.inputMode='decimal';amount.placeholder='Сумма, ₽';amount.required=true;context.input=amount;
-      const submit=make('button','btn','Записать');submit.type='submit';const cancel=button('Отмена',()=>{if(active===context)closeEditor('Изменение отменено');},'btn ghost');const details=make('details','quarter-budget-expense-details');details.append(make('summary','','Дата и комментарий'));
-      const date=input(today().slice(0,7)===key?today():key+'-01','Дата расхода');date.type='date';date.name='date';date.min=key+'-01';const [year,m]=key.split('-').map(Number);date.max=new Date(Date.UTC(year,m,0)).toISOString().slice(0,10);const note=input('','Комментарий к расходу');note.name='note';note.maxLength=300;note.placeholder='Комментарий';details.append(date,note);form.append(select,amount,submit,cancel,details);context.form=form;form.addEventListener('compositionstart',()=>{context.composing=true;});form.addEventListener('compositionend',()=>{context.composing=false;});
-      const hint=make('small','quarter-budget-expense-hint','Новая запись увеличит факт. Для исправления итоговой суммы нажми ячейку «Факт».');form.append(hint);form.onsubmit=e=>{e.preventDefault();if(!context.composing)saveExpense(context);};form.onkeydown=e=>{if(e.isComposing||e.keyCode===229){if(e.key==='Enter'||e.key==='Escape')e.preventDefault();return;}if(e.key==='Escape'){e.preventDefault();if(active===context)closeEditor('Изменение отменено');}};area.append(form);amount.focus();message('');
-    }catch(error){message(error.message);}
+  function openExpense(observed,id){
+    try{
+      assertOwner(observed);
+      if(active?.mode==='expense'){active.input.focus();return;}
+      if(!finishEditor())return;
+      const key=selectedMonth(),view=beginMonth(state,key,defaultsList());
+      const list=view.categories.filter(c=>!c.archived||c.id===id);
+      if(!list.length)fail('Сначала добавь категорию расходов.');
+      const context={...owner(),mode:'expense',key,id,field:'actual',view,snapshot:ownValue(state.expenseBudgets,key)};
+      const area=get('quarterBudgetExpenseArea');area.replaceChildren();
+      const form=make('form','quarter-budget-expense-form');form.id='quarterBudgetExpenseForm';
+      const title=make('h2','',monthTitle(key));title.id='quarterExpenseTitle';
+      const select=make('select');select.name='category';select.setAttribute('aria-label','Категория нового расхода');
+      for(const c of list)select.add(new Option(c.name+(c.archived?' · архив':''),c.id));
+      if(id)select.value=id;
+      const modes=make('div','qb-modes');
+      const add=button('Новая трата',()=>choose(false)),correct=button('Исправить итог',()=>choose(true));
+      add.id='quarterExpenseAdd';correct.id='quarterExpenseCorrect';modes.append(add,correct);
+      const amount=input('','Сумма нового расхода, ₽');amount.name='amount';amount.inputMode='decimal';amount.required=true;amount.maxLength=24;
+      const details=make('details','quarter-budget-expense-details');details.append(make('summary','','Дата и комментарий'));
+      const date=input(today().slice(0,7)===key?today():key+'-01','Дата расхода');date.type='date';date.name='date';date.min=key+'-01';
+      const [year,m]=key.split('-').map(Number);date.max=new Date(Date.UTC(year,m,0)).toISOString().slice(0,10);
+      const note=input('','Комментарий к расходу');note.name='note';note.maxLength=300;note.placeholder='Комментарий';
+      details.append(date,note);
+      const preview=make('output','qb-preview');preview.id='quarterExpensePreview';preview.setAttribute('aria-live','polite');
+      const hint=make('small','quarter-budget-expense-hint');
+      const submit=make('button','btn');submit.type='submit';
+      const cancel=button('Отмена',()=>{if(active===context)closeEditor('Изменение отменено');},'btn ghost');
+      const error=make('p','quarter-budget-message');error.id='quarterExpenseError';error.setAttribute('role','alert');
+      const actions=make('div','qb-actions');actions.append(cancel,submit);
+      form.append(title,select,modes,amount,details,preview,hint,error,actions);
+      function category(){return list.find(c=>c.id===select.value);}
+      function update(){
+        const c=category();if(!c)return;
+        const before=rowValues(view.records[key],c).actual,n=parseMoney(amount.value);
+        const after=n===null||(!context.correct&&!n)?null:context.correct?n:before+n;
+        preview.textContent='Факт за месяц · '+money(before)+' → '+(after===null?'…':money(after));
+        amount.removeAttribute('aria-invalid');error.textContent='';
+      }
+      function choose(correction){
+        const c=category();if(!c)return;
+        const keepAmount=context.correct===false&&!correction&&!c.archived;
+        context.correct=correction||!!c.archived;add.disabled=!!c.archived;
+        add.setAttribute('aria-pressed',String(!context.correct));correct.setAttribute('aria-pressed',String(context.correct));
+        details.hidden=date.disabled=note.disabled=context.correct;
+        amount.placeholder=context.correct?'Новый итог за месяц, ₽':'Сумма покупки, ₽';
+        amount.setAttribute('aria-label',amount.placeholder);
+        if(context.correct)amount.value=numeric(rowValues(view.records[key],c).actual);
+        else if(!keepAmount)amount.value='';
+        submit.textContent=context.correct?'Исправить итог':'Добавить расход';
+        hint.textContent=context.correct?'Изменится итог за месяц. Все покупки в журнале сохранятся.':'В журнал добавится покупка. Сумма прибавится к текущему факту.';
+        update();if(area.open){amount.focus();amount.select();}
+      }
+      select.onchange=()=>choose(context.correct);amount.oninput=update;
+      form.addEventListener('compositionstart',()=>{context.composing=true;});
+      form.addEventListener('compositionend',()=>{context.composing=false;});
+      form.onsubmit=e=>{e.preventDefault();if(!context.composing)saveExpense(context);};
+      form.onkeydown=e=>{
+        if(e.isComposing||e.keyCode===229){if(e.key==='Enter'||e.key==='Escape')e.preventDefault();return;}
+        if(e.key==='Escape'){e.preventDefault();if(active===context)closeEditor('Изменение отменено');}
+      };
+      context.form=form;context.input=amount;active=context;area.append(form);choose(false);
+      area.showModal();amount.focus();amount.select();message('');
+    }catch(error){if(active?.mode==='expense'&&!get('quarterBudgetExpenseArea')?.open){active=null;clearExpense();}message(error.message);}
   }
-  function saveExpense(context){if(context.composing)return false;try{assertOwner(context);if(active!==context)fail('Форма уже закрыта.');if(context.key!==selectedMonth()||!same(state.expenseCategories,context.categories))fail('Категории или месяц изменились. Открой расход заново.');const fields=context.form.elements,values={date:fields.date.value,amount:fields.amount.value,note:fields.note.value,category:fields.category.value},id=crypto.randomUUID(),next=copy(state),expense=addExpense(next,context.key,values,id,defaultsList(),context.snapshot);validateCandidate(next);addExpense(state,context.key,values,id,defaultsList(),context.snapshot);active=null;get('quarterBudgetExpenseArea').replaceChildren();remember('Расход записан',context,model=>undoExpense(model,context.key,expense));refreshed();focusAfter(context);message('Расход записан');return true;}catch(error){context.input?.setAttribute('aria-invalid','true');message(error.message);return false;}}
+  function saveExpense(context){
+    if(context.composing)return false;
+    try{
+      assertOwner(context);if(active!==context)fail('Форма уже закрыта.');
+      const {key,view}=context;
+      if(key!==selectedMonth()||!same(state.expenseCategories,view.expected.categories)||!same(ownValue(state.expenseBudgets,key),context.snapshot))
+        fail('Бюджет изменился в другом окне. Отмени черновик и открой расход заново.');
+      const fields=context.form.elements;
+      const values={date:fields.date.value,amount:fields.amount.value,note:fields.note.value,category:fields.category.value};
+      if(context.correct){
+        setField(view,key,values.category,'actual',values.amount);
+        return applyDraft(view,context,'Итог расходов исправлен');
+      }
+      const id=crypto.randomUUID(),next=copy(state),expense=addExpense(next,key,values,id,defaultsList(),context.snapshot);
+      validateCandidate(next);addExpense(state,key,values,id,defaultsList(),context.snapshot);
+      active=null;clearExpense();
+      remember('Расход записан',context,model=>undoExpense(model,key,expense));
+      return afterSave(context,refreshed(),'Расход записан');
+    }catch(error){context.input?.setAttribute('aria-invalid','true');message(error.message);return false;}
+  }
   function reconcileMonth(key){const now=currentMonth();if(!manualMonth&&lastCalendarMonth!==now){if(active){key=active.key;dashboardPeriod=key;}else{key=now;dashboardPeriod=key;lastCalendarMonth=now;}}else if(!manualMonth&&lastRenderedMonth&&key!==lastRenderedMonth)manualMonth=key!==now;return key;}
   function renderTable(key){
     if(!ready)return false;const table=get('dashPlanTable')||get('dashRows')?.closest('table');if(!table)return false;table.id='dashPlanTable';installToolbar(table);const scroll=table.closest('.scrollbox');scroll.setAttribute('tabindex','0');scroll.setAttribute('aria-label','Таблица бюджета, горизонтальная прокрутка при необходимости');
-    if(active&&!current(active)){active=null;manage=false;drag=null;get('quarterBudgetExpenseArea').replaceChildren();message('Данные изменились; редактирование закрыто.');}
-    key=reconcileMonth(month(key)?key:currentMonth());if(active&&active.key!==key){active=null;get('quarterBudgetExpenseArea').replaceChildren();message('Месяц изменился; редактирование закрыто.');}
+    if(active&&!current(active)){active=null;manage=false;drag=null;clearExpense();message('Данные изменились; редактирование закрыто.');}
+    key=reconcileMonth(month(key)?key:currentMonth());if(active&&active.key!==key){active=null;clearExpense();message('Месяц изменился; редактирование закрыто.');}
     const observed=owner(),token=JSON.stringify([key,currentMonth(),state.expenseCategories,state.expenseBudgets?.[key],manage]);
     if(renderTableNode===table&&current(renderOwner)&&(active?.mode==='cell'||active?.mode==='expense'||renderToken===token))return true;
     let view;try{view=active?.mode==='new'?active.view:beginMonth(state,key,defaultsList());}catch(error){message(error.message);return false;}
-    const generation=++renderGeneration;renderOwner=observed;renderToken=token;renderTableNode=table;lastRenderedMonth=key;bindToolbar(key,observed);if(active?.mode!=='expense')get('quarterBudgetExpenseArea').replaceChildren();
-    table.className='budget-table dashboard-budget-table quarter-budget-table';table.classList.toggle('quarter-budget-current',key===currentMonth());table.setAttribute('aria-label','Бюджет: '+monthTitle(key));table.querySelector('colgroup')?.remove();const columns=make('colgroup');for(const width of ['26%','16%','12%','15%','15%','16%']){const col=make('col');col.style.width=width;columns.append(col);}table.prepend(columns);
+    const generation=++renderGeneration;renderOwner=observed;renderToken=token;renderTableNode=table;lastRenderedMonth=key;bindToolbar(key,observed);if(active?.mode!=='expense')clearExpense();
+    table.className='budget-table dashboard-budget-table quarter-budget-table';table.classList.toggle('managing',manage);table.classList.toggle('quarter-budget-current',key===currentMonth());table.setAttribute('aria-label','Бюджет: '+monthTitle(key));table.querySelector('colgroup')?.remove();const columns=make('colgroup');for(const width of ['26%','16%','12%','15%','15%','16%']){const col=make('col');col.style.width=width;columns.append(col);}table.prepend(columns);
     const head=table.tHead||table.createTHead(),header=make('tr');head.replaceChildren();for(const title of ['Категория','Группа','Доля','План, ₽','Факт, ₽','Остаток, ₽']){const th=make('th','',title);th.scope='col';header.append(th);}head.append(header);
     const rows=get('dashRows');rows.replaceChildren();const result=totals(view,key),items=manage?view.categories:visibleCategories(view.categories,view.records);
+    const heading=get('financeBudgetSummary');
+    if(heading){
+      const summary=get('quarterBudgetRemaining')||make('small','quarter-budget-remaining');
+      summary.id='quarterBudgetRemaining';summary.textContent='Остаток плана · '+money(result.plan-result.actual);
+      if(!summary.parentNode)heading.append(summary);
+    }
     for(const category of items){const tr=make('tr',category.archived?'quarter-budget-archived':'');tr.dataset.qbCategory=category.id;const data=rowValues(view.records[key],category);
       for(const field of ['name','group','share','plan','actual','remaining']){const td=make(field==='name'?'th':'td');if(field==='name')td.scope='row';const text=field==='name'?category.name+(category.archived?' · архив':''):field==='group'?(category.group||'—'):field==='share'?numberFormat.format(result.plan?data.plan/result.plan*100:0)+'%':numberFormat.format(data[field]/100),b=cellButton(text,category.id,field,observed,view,key);if(['plan','actual','remaining'].includes(field)){b.title=money(data[field])+' — нажми, чтобы изменить';if(data[field]<0)b.classList.add('budget-over-text');}td.append(b);
         if(field==='actual'&&data.adjustment){const badge=make('small','quarter-budget-reconciliation','Сверка '+(data.adjustment>0?'+':'')+money(data.adjustment));badge.title='Записи расходов: '+money(data.recorded);td.append(badge);if(data.actual<0)td.append(make('small','quarter-budget-warning','После изменений журнала итог отрицательный. Проверь сверку.'));const reset=button('Сбросить',()=>categoryAction(observed,view,key,d=>setField(d,key,category.id,'actual',numeric(ledger(d.records[key],category.id)))),'quarter-budget-reset');reset.dataset.qbReset=key;reset.title='Убрать ручную сверку, сохранив расходы';td.append(reset);}
@@ -218,7 +323,7 @@
   function init(){if(ready)return;ready=true;lastCalendarMonth=currentMonth();lastRenderedMonth=currentMonth();dashboardPeriod=currentMonth();root.PlannerQuarterlyBudget={renderTable,selectMonth:key=>navigateMonth(key,owner()),cancel:()=>closeEditor('Изменение отменено')};
     const previousDashboard=root.renderBudgetDashboard;if(typeof previousDashboard==='function')root.renderBudgetDashboard=function(){dashboardPeriod=reconcileMonth(selectedMonth());return previousDashboard.apply(this,arguments);};
     for(const name of ['save','renderAll']){const previous=root[name];if(typeof previous!=='function')continue;root[name]=function(){const value=previous.apply(this,arguments);if(ready)renderTable(selectedMonth());return value;};}
-    document.addEventListener('planner:scope-change',()=>{active=null;manage=false;drag=null;manualMonth=false;lastCalendarMonth=currentMonth();lastRenderedMonth=currentMonth();dashboardPeriod=currentMonth();renderToken=null;renderOwner=null;get('quarterBudgetExpenseArea')?.replaceChildren();message('Аккаунт изменился.');renderTable(selectedMonth());});renderTable(selectedMonth());
+    document.addEventListener('planner:scope-change',()=>{active=null;manage=false;drag=null;manualMonth=false;lastCalendarMonth=currentMonth();lastRenderedMonth=currentMonth();dashboardPeriod=currentMonth();renderToken=null;renderOwner=null;clearExpense();message('Аккаунт изменился.');renderTable(selectedMonth());});renderTable(selectedMonth());
   }
   root.initPlannerQuarterlyBudget=init;root.renderPlannerQuarterlyBudget=()=>renderTable(selectedMonth());
 })(typeof window!=='undefined'?window:globalThis);

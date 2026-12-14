@@ -1,4 +1,4 @@
-/* Magic Planner build: 57 */
+/* Magic Planner build: 58 */
 /* Account-owned color choices extend the selected theme without changing it. */
 (function(root){
   'use strict';
@@ -93,7 +93,13 @@
   function init(){
     if(initialized)return;const chips=document.querySelector('#settings .theme-chips');if(!chips)return;initialized=true;
     const host=document.createElement('div');host.id='plannerCustomColors';host.className='planner-custom-colors';const description=document.createElement('p');description.className='small appearance-description';description.textContent='Фон и акцент выбираются независимо. Текст подстраивается для удобного чтения. «Из темы» возвращает цвет выбранной темы.';
-    host.append(description,makeGroup('background','Цвет фона',backgrounds),makeGroup('accent','Акцентный цвет',accents));
+    const palettes=document.createElement('div');palettes.className='planner-presets';
+    for(const [name,background,accent] of [['Молочный и изумруд','#F4F4EF','#116454'],['Тёплая терракота','#F6F0E8','#8D472E']]){
+      const preset=document.createElement('button');preset.type='button';preset.className='btn ghost';preset.textContent=name;
+      preset.style.setProperty('--swatch',accent);
+      preset.onclick=()=>setColors({background,accent},interactions.get(preset));palettes.append(preset);
+    }
+    host.append(description,palettes,makeGroup('background','Цвет фона',backgrounds),makeGroup('accent','Акцентный цвет',accents));
     const reset=document.createElement('button');reset.type='button';reset.className='btn ghost appearance-reset';reset.id='plannerAppearanceReset';reset.textContent='Сбросить оба цвета';reset.onclick=()=>setColors({background:null,accent:null},interactions.get(reset));
     const message=document.createElement('p');message.id='plannerAppearanceStatus';message.className='small appearance-status';message.setAttribute('role','status');message.setAttribute('aria-live','polite');host.append(reset,message);chips.after(host);
     const previousChrome=syncThemeChrome;syncThemeChrome=function(){apply();return previousChrome.apply(this,arguments);};

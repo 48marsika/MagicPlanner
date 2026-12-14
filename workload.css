@@ -1,10 +1,13 @@
-/* Magic Planner build: 57 */
+/* Magic Planner build: 58 */
 .planner-workload { min-width:0; }
 .planner-workload>header { gap:16px;align-items:end; }
 .planner-workload>header h2 { margin:0 0 8px; }
 .planner-workload>header label,.workload-limit-settings label,.workload-editor-fields>label { display:grid;gap:6px;font-size:12px;font-weight:600; }
 .planner-workload>header input { min-height:42px;width:180px; }
-.workload-kpis { display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px;margin:18px 0; }
+.workload-kpis { display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,180px),1fr));gap:10px;margin:14px 0; }
+#plannerWorkloadEstimates summary {cursor:pointer;color:var(--accent-dark);font-size:13px;font-weight:600}
+#plannerWorkloadEstimates>button {margin-top:5px;width:100%;font-size:13px;overflow-wrap:anywhere;white-space:normal;text-align:left}
+.workload-kpis>div {min-width:0;overflow-wrap:anywhere}
 .workload-kpis>div { display:grid;align-content:start;gap:8px;padding:14px;border:1px solid var(--line);border-radius:14px;background:var(--panel-strong); }
 .workload-kpis span,.workload-kpis small { color:var(--muted);font-size:12px;line-height:1.5; }
 .workload-kpis strong { font-size:clamp(23px,3vw,34px); }

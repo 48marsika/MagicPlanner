@@ -1,4 +1,4 @@
-/* Magic Planner build: 57 */
+/* Magic Planner build: 58 */
 .planner-schedule { min-width:0; }
 .planner-schedule-heading { display:flex;align-items:flex-start;justify-content:space-between;gap:18px;margin-bottom:16px; }
 .planner-schedule-heading h2 { margin:0 0 8px; }
@@ -38,9 +38,37 @@
 .planner-schedule-slot:hover,.planner-schedule-slot:focus-visible { background:color-mix(in srgb,var(--accent) 8%,transparent); }
 .planner-schedule-slot:hover:after,.planner-schedule-slot:focus-visible:after { content:'+';font-size:16px;font-weight:700; }
 .planner-schedule-event { position:absolute;box-sizing:border-box;border:1px solid var(--schedule-color-line,var(--accent));border-radius:8px;background:var(--schedule-color-bg,var(--month-soft,var(--panel-strong)));color:var(--schedule-color-text,var(--text));overflow:hidden;z-index:2;min-width:0;touch-action:pan-y; }
-.planner-schedule-event-copy { padding:4px 5px;pointer-events:none;display:grid;gap:3px; }
-.planner-schedule-event-copy time { font-size:10px;font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis; }
-.planner-schedule-event-copy strong { font-size:11px;line-height:1.25;font-weight:600;overflow-wrap:anywhere; }
+.planner-schedule-event-copy,#plannerTodaySchedule .today-schedule-event .planner-schedule-event-copy { padding:3px 5px;pointer-events:none;display:grid;gap:1px; }
+.planner-schedule-event-copy time,#plannerTodaySchedule .today-schedule-event .planner-schedule-event-copy time { font-size:12px;line-height:14px;font-weight:550;white-space:nowrap;overflow:hidden;text-overflow:ellipsis; }
+.planner-schedule-event-copy strong,#plannerTodaySchedule .today-schedule-event .planner-schedule-event-copy strong { font-size:14px;line-height:16px;font-weight:650;white-space:nowrap;overflow:hidden;text-overflow:ellipsis; }
+.schedule-status-done .planner-schedule-event-copy strong::before{content:'✓ ';font-weight:750}
+.planner-schedule-event {container-type:inline-size}
+@container (max-width: 103px) {
+  .planner-schedule-event-copy time,#plannerTodaySchedule .today-schedule-event .planner-schedule-event-copy time{font-size:10px}
+  .planner-schedule-event-copy strong,#plannerTodaySchedule .today-schedule-event .planner-schedule-event-copy strong{font-size:12px}
+}
+#plannerScheduleEditorDialog[data-quick] #plannerScheduleForm{display:none!important}
+#plannerScheduleEditorDialog[data-quick]{width:min(420px,95vw);max-width:95vw;max-height:90dvh;overflow:auto}
+#plannerScheduleQuick{display:grid;gap:10px;overflow-wrap:anywhere;min-width:0}
+#plannerScheduleQuick h2{margin:0;font-size:19px;min-width:0}
+#plannerScheduleQuick p{margin:0}
+#plannerScheduleQuick .lesson-quick-actions{display:grid;gap:7px;min-width:0}
+#plannerScheduleQuick .btn{min-height:41px;white-space:normal}
+#plannerScheduleQuick .lesson-cancel,#lessonQuickWarning{color:var(--danger,var(--text))}
+#studentBalanceRows tr:focus{outline:2px solid var(--accent);outline-offset:-2px;background:color-mix(in srgb,var(--accent) 10%,var(--panel))}
+#plannerScheduleHost .planner-schedule-heading {margin-bottom:8px;align-items:center}
+#plannerScheduleHost .planner-schedule-toolbar {margin-bottom:5px}
+#plannerScheduleHost .schedule-filter-options,#plannerScheduleHost .planner-schedule-settings{display:inline-block;width:fit-content;max-width:100%;vertical-align:top;padding:6px 12px 6px 0;margin:0 6px 0 0;border:0}
+#plannerScheduleHost .schedule-filter-options[open],#plannerScheduleHost .planner-schedule-settings[open]{display:block;width:100%}
+#plannerScheduleFilterToggle {cursor:pointer;font-size:13px;font-weight:600;overflow-wrap:anywhere}
+@media (max-width:700px){
+  #plannerScheduleEditorDialog[data-quick]{margin:auto 0 0;width:100%;max-width:100%;border-radius:20px 20px 0 0;padding:16px 16px calc(18px + env(safe-area-inset-bottom))}
+  #plannerScheduleQuick .btn{min-height:44px}
+  #plannerScheduleHost .planner-schedule-toolbar>strong{order:2;min-width:100%}
+  #plannerScheduleHost .planner-schedule-toolbar input{width:auto;min-width:0;flex:1}
+  #plannerScheduleHost .planner-schedule-toolbar .btn{padding-inline:9px}
+}
+@media print{.schedule-filter-options{display:none!important}}
 .planner-schedule-event-hit { position:absolute;inset:0;border:0;background:transparent;border-radius:inherit;width:100%;height:100%;padding:0;cursor:grab; }
 .planner-schedule-event-hit:focus-visible { outline:2px solid var(--accent);outline-offset:-3px; }
 .planner-schedule-resize { position:absolute;height:8px;width:60%;left:20%;padding:0;border:0;background:transparent;z-index:3;cursor:ns-resize; }
@@ -86,14 +114,14 @@
 .planner-schedule-group-entry { display:grid;gap:7px;width:100%;text-align:left;padding:14px;border:1px solid var(--schedule-color-line,var(--line));border-radius:12px;background:var(--schedule-color-bg,var(--panel-strong));color:var(--schedule-color-text,var(--text));margin-top:12px; }
 .planner-schedule-group-entry span { overflow-wrap:anywhere; }
 .planner-schedule-group-entry small { color:var(--muted); }
-.planner-schedule [data-schedule-color=blue],.planner-schedule-dialog [data-schedule-color=blue] { --schedule-color-bg:#e8f1ff;--schedule-color-text:#173e72;--schedule-color-line:#6e9cd4; }
-.planner-schedule [data-schedule-color=green],.planner-schedule-dialog [data-schedule-color=green] { --schedule-color-bg:#e5f4e7;--schedule-color-text:#20592c;--schedule-color-line:#71a97c; }
-.planner-schedule [data-schedule-color=purple],.planner-schedule-dialog [data-schedule-color=purple] { --schedule-color-bg:#f0e9fb;--schedule-color-text:#513581;--schedule-color-line:#a08ac1; }
-.planner-schedule [data-schedule-color=orange],.planner-schedule-dialog [data-schedule-color=orange] { --schedule-color-bg:#fff1d2;--schedule-color-text:#6e4a0b;--schedule-color-line:#cfaa55; }
-.planner-schedule [data-schedule-color=pink],.planner-schedule-dialog [data-schedule-color=pink] { --schedule-color-bg:#fce6f0;--schedule-color-text:#803754;--schedule-color-line:#c887a2; }
-.planner-schedule [data-schedule-color=red],.planner-schedule-dialog [data-schedule-color=red] { --schedule-color-bg:#fde8e8;--schedule-color-text:#7c3232;--schedule-color-line:#c98282; }
-.planner-schedule [data-schedule-color=teal],.planner-schedule-dialog [data-schedule-color=teal] { --schedule-color-bg:#e2f5f2;--schedule-color-text:#215d55;--schedule-color-line:#70afa5; }
-.planner-schedule [data-schedule-color=slate],.planner-schedule-dialog [data-schedule-color=slate] { --schedule-color-bg:#e9edf3;--schedule-color-text:#334258;--schedule-color-line:#9aabba; }
+:is(.planner-schedule,#plannerTodaySchedule) [data-schedule-color=blue],.planner-schedule-dialog [data-schedule-color=blue] { --schedule-color-bg:#e8f1ff;--schedule-color-text:#173e72;--schedule-color-line:#6e9cd4; }
+:is(.planner-schedule,#plannerTodaySchedule) [data-schedule-color=green],.planner-schedule-dialog [data-schedule-color=green] { --schedule-color-bg:#e5f4e7;--schedule-color-text:#20592c;--schedule-color-line:#71a97c; }
+:is(.planner-schedule,#plannerTodaySchedule) [data-schedule-color=purple],.planner-schedule-dialog [data-schedule-color=purple] { --schedule-color-bg:#f0e9fb;--schedule-color-text:#513581;--schedule-color-line:#a08ac1; }
+:is(.planner-schedule,#plannerTodaySchedule) [data-schedule-color=orange],.planner-schedule-dialog [data-schedule-color=orange] { --schedule-color-bg:#fff1d2;--schedule-color-text:#6e4a0b;--schedule-color-line:#cfaa55; }
+:is(.planner-schedule,#plannerTodaySchedule) [data-schedule-color=pink],.planner-schedule-dialog [data-schedule-color=pink] { --schedule-color-bg:#fce6f0;--schedule-color-text:#803754;--schedule-color-line:#c887a2; }
+:is(.planner-schedule,#plannerTodaySchedule) [data-schedule-color=red],.planner-schedule-dialog [data-schedule-color=red] { --schedule-color-bg:#fde8e8;--schedule-color-text:#7c3232;--schedule-color-line:#c98282; }
+:is(.planner-schedule,#plannerTodaySchedule) [data-schedule-color=teal],.planner-schedule-dialog [data-schedule-color=teal] { --schedule-color-bg:#e2f5f2;--schedule-color-text:#215d55;--schedule-color-line:#70afa5; }
+:is(.planner-schedule,#plannerTodaySchedule) [data-schedule-color=slate],.planner-schedule-dialog [data-schedule-color=slate] { --schedule-color-bg:#e9edf3;--schedule-color-text:#334258;--schedule-color-line:#9aabba; }
 .planner-schedule-agenda-entry[data-schedule-color]:not([data-schedule-color=accent]) .small,.planner-schedule-group-entry[data-schedule-color]:not([data-schedule-color=accent]) small { color:var(--schedule-color-text);opacity:.85; }
 .planner-schedule-series-scope { padding:12px;background:var(--panel-strong);border:1px solid var(--line);border-radius:12px;margin:14px 0; }
 .planner-schedule-series-scope>label { display:grid;gap:6px;font-size:13px;font-weight:600; }
@@ -121,4 +149,32 @@
 @media print {
   .planner-schedule-heading>.btn,.planner-schedule-toolbar,.planner-schedule-settings,.planner-schedule-message,.planner-schedule-day-strip { display:none!important; }
   .planner-schedule-grid-scroll { max-height:none!important;overflow:visible!important; }
+}
+@media screen {
+  body[data-view=work]:has(#space-pane-work-schedule:not([hidden]) #plannerScheduleAdd) .app>.planner-masthead #plannerQuickCapture{display:none!important}
+  #space-pane-work-schedule{container:lesson-space / inline-size}
+  #work #plannerScheduleHost .planner-schedule-heading>div:first-child:has(#plannerScheduleTitle),
+  #plannerScheduleHost .planner-schedule-toolbar label[for="plannerScheduleDate"]{position:absolute!important;width:1px!important;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap;margin:0;padding:0}
+  #plannerScheduleHost .planner-schedule-message:empty{margin:0;min-height:0}
+  #plannerScheduleHost .planner-schedule-toolbar{gap:6px;min-width:0}
+  #plannerScheduleHost .planner-schedule-toolbar .btn{padding-inline:10px}
+  #plannerScheduleHost .planner-schedule-toolbar>strong{min-width:164px;font-size:13px}
+  #plannerScheduleHost .planner-schedule-toolbar input{width:148px}
+  #plannerScheduleHost .planner-schedule-day-strip{margin:7px 0 11px}
+  #plannerScheduleHost .planner-schedule-heading{justify-content:flex-end}
+  #work .planner-space-tabs{margin-bottom:8px}
+  @container lesson-space (min-width:985px){
+    #plannerScheduleHost .planner-schedule-heading{float:right;margin:0 0 4px 10px}
+    #plannerScheduleHost .planner-schedule-toolbar{min-height:42px}
+    #plannerScheduleHost .planner-schedule-heading .btn{padding-inline:10px;min-height:40px}
+    #plannerScheduleHost .planner-schedule-toolbar input{width:143px}
+    #plannerScheduleHost .planner-schedule-toolbar .btn{padding-inline:8px}
+    #plannerScheduleHost .planner-schedule-toolbar>strong{min-width:151px}
+  }
+  @media(max-width:600px){
+    #plannerScheduleHost .planner-schedule-toolbar input{min-width:105px;width:0;flex:1}
+    #plannerScheduleHost .planner-schedule-toolbar>.btn{padding-inline:8px}
+    #plannerScheduleHost .planner-schedule-toolbar>strong{min-width:100%}
+    #plannerScheduleHost .schedule-students-actions .btn{padding-inline:6px;font-size:14px;min-height:43px;min-width:110px}
+  }
 }

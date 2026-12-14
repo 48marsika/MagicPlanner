@@ -1,4 +1,4 @@
-/* Magic Planner build: 57 */
+/* Magic Planner build: 58 */
 /* One home dashboard, shared records and dedicated working pages. */
 var PlannerWorkspaceCore = {
   percent(value, target) { return target > 0 ? Math.max(0, Math.min(100, value / target * 100)) : 0; },
@@ -320,7 +320,7 @@ function setupMonthPriorities() {
   let edit=null,draftImage='',imagePending=false,imageJob=0;
   function updateImage() { preview.hidden=!draftImage;if(draftImage)preview.src=draftImage;else preview.removeAttribute('src'); dialog.querySelector('[data-priority-remove-image]').hidden=!draftImage; }
   workspaceElement('monthPriorityGrid').onclick=event=>{
-    const button=event.target.closest('[data-priority-edit]');if(!button)return;
+    const button=event.target.closest('.month-priority')?.querySelector('[data-priority-edit]');if(!button)return;
     const slot=Number(button.dataset.priorityEdit),record=state.monthPriorities?.[cabinetPeriod]?.[slot];
     edit={period:cabinetPeriod,slot,original:JSON.stringify(record||null),scope:window.MagicPlannerPersistence.getScope()};draftImage=record?.image||'';imageJob++;imagePending=false;form.querySelector('[type=submit]').disabled=false;
     form.reset(); form.elements.title.value=record?.title||''; error.textContent='';updateImage();
@@ -351,12 +351,22 @@ function setupMonthPriorities() {
     storePriority('','');undoStack.push({label:'Приоритет очищен',restore:()=>{state.monthPriorities[period][slot]=old;renderMonthPriorities();}});if(undoStack.length>20)undoStack.shift();updateUndoBar();
   };
 }
+function priorityLandscape(i){
+ const shapes=[
+ '<circle fill="#fff5c9" cx="139" cy="27" r="20"/><path fill="#94bbc2" d="M0 74L45 22 82 62 100 44 131 68 180 33V110H0Z"/><path fill="#f3f5e8" d="M19 52L45 22 67 46 45 38 38 44 34 41Z"/><path fill="#39767b" d="M0 52Q64 103 180 60V110H0Z"/><path fill="#245861" d="M0 104Q123 70 180 77V110H0Z"/><path stroke="#fff4d4" fill="none" stroke-width="2" d="M118 85h34m-39 6h26m-48 5h29"/>',
+ '<circle cx="87" cy="70" r="57" fill="#edb98e"/><path fill="#fff6d8" d="M30 43q37-9 60 14 29-20 62-14l-2 44q-27-4-60 12Q61 85 32 87Z"/><path fill="#fefaf0" d="M40 36q31-3 50 21v36Q67 70 40 77Z"/><path fill="#d77e59" d="M13 86q48-8 77 13 32-19 76-13v5q-49-2-76 14-35-16-77-14Z"/><path stroke="#bb6c42" stroke-width="2" fill="none" d="M90 57v39M122 59q-4 0-17 7m31-2q-14 1-31 9m-45-21 17 9"/><path fill="#ac4934" d="M130 42l9-1v32l-5-7-4 7Z"/>',
+ '<circle fill="#fdf5db" cx="128" cy="30" r="19"/><path fill="#ac9bc3" d="M10 105V60a31 31 0 0 1 62 0v45Z"/><path fill="#69558b" d="M27 105V60a14 14 0 0 1 28 0v45Z"/><path d="M35 105V90h21V77h21V64h21V51h21V38h21v67Z" fill="#8572a0"/><path fill="#594b70" d="M140 38l20 12v55h-20Z"/><path fill="#f9f1ff" d="M89 14l3 10 9 2-9 3-3 9-3-9-9-3 9-2Z"/>',
+ '<circle fill="#fff7ca" cx="55" cy="37" r="22"/><path fill="#a5bb85" d="M0 77Q93 16 180 64V110H0Z"/><path fill="#7ca186" d="M0 56Q99 61 180 91V110H0Z"/><path fill="#ffeac1" d="M107 53q-39 10-19 15 61 16 8 38H50q91-21 34-35-23-8 23-18Z"/><path fill="#406a59" d="M142 78l14-51 13 51ZM118 57l10-39 12 39ZM6 92l15-60 17 60Z"/><path stroke="#3b584e" stroke-width="3" d="M156 69v19M129 56v9M21 83v17"/>'
+ ]
+ return '<svg viewBox="0 0 180 105" preserveAspectRatio="none" aria-hidden="true">'+shapes[i]+'</svg>'
+}
+
 function renderMonthPriorities() {
   const period=cabinetPeriod,rows=state.monthPriorities?.[period]||[];
   workspaceElement('monthPrioritiesPeriod').textContent=mandatoryMonthTitle(period);
   workspaceElement('monthPriorityGrid').innerHTML=Array.from({length:4},(_,slot)=>{
     const row=rows[slot]||{},empty=!row.title&&!row.image;
-    return '<article class="month-priority '+(empty?'is-empty':'')+'"><div class="month-priority-top"><span class="small">Приоритет '+(slot+1)+'</span><button class="cabinet-link" type="button" data-priority-edit="'+slot+'" aria-label="Изменить приоритет '+(slot+1)+'">'+(empty?'Добавить':'Изменить')+'</button></div>'+(row.image?'<img class="month-priority-image" src="'+esc(row.image)+'" alt="'+esc(row.title||'Картинка приоритета '+(slot+1))+'">':'<div class="month-priority-placeholder" aria-hidden="true">✦</div>')+'<p class="month-priority-text">'+esc(row.title||'Место для важного')+'</p></article>';
+    return '<article class="month-priority '+(empty?'is-empty':'')+'"><div class="month-priority-top"><span class="small">Приоритет '+(slot+1)+'</span><button class="cabinet-link" type="button" data-priority-edit="'+slot+'" aria-label="Изменить приоритет '+(slot+1)+'">'+(empty?'Добавить':'Изменить')+'</button></div>'+(row.image?'<img class="month-priority-image" src="'+esc(row.image)+'" alt="'+esc(row.title||'Картинка приоритета '+(slot+1))+'">':'<div class="priority-landscape" aria-hidden="true">'+priorityLandscape(slot)+'</div>')+'<p class="month-priority-text">'+esc(row.title||'Место для важного')+'</p></article>';
   }).join('');
 }
 function initializeWorkspace() {

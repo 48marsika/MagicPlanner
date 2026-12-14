@@ -1,4 +1,4 @@
-/* Magic Planner build: 57 */
+/* Magic Planner build: 58 */
 #projects.project-workspace-ready {
   --project-summary-columns:4;
   --project-stage-columns:3;
@@ -166,3 +166,13 @@ body[data-device=phone] #projects.project-workspace-ready .project-summary-detai
   #plannerPrintRoot[data-print-view=projects] :is(.molva-title,.molva-card>p,.project-summary-tile>strong,.project-summary-detail,.project-week-card-title,.project-week-card-detail) { display:block;-webkit-line-clamp:unset;max-height:none;overflow:visible;white-space:pre-wrap }
   #plannerPrintRoot[data-print-view=projects] .project-week-card { display:block;width:100%;margin:0 0 2mm;padding:2mm;text-align:left;break-inside:avoid }
 }
+#projects #projectWorkspaceAll[aria-pressed=true]{color:var(--text);background:var(--theme-soft);outline:2px solid var(--accent);outline-offset:-2px}
+#projects .project-source-badge{display:flex;align-items:baseline;gap:6px;max-width:100%;margin-bottom:5px;font-size:12px;line-height:1.35;color:var(--text);overflow-wrap:anywhere}
+#projects .project-source-badge:before{content:'';flex:none;width:9px;height:9px;border-radius:50%;background:#9370c8}
+#projects [data-week-board=lipchanka] .project-source-badge:before{background:#228878}
+#projects [data-week-board=peresvet] .project-source-badge:before{background:#c38938}
+#projects .project-blocker-list{display:grid;min-width:0;gap:4px;flex-basis:100%}
+#projects .project-blocker-link{border:1px solid var(--line);border-radius:8px;min-height:32px;text-align:left;background:var(--theme-soft);color:var(--text);font:inherit;font-weight:600;font-size:12px;overflow-wrap:anywhere;white-space:normal;cursor:pointer;padding:5px}
+#projects .project-blocker-link:hover{border-color:var(--accent)}
+#projects .project-week-day>.btn{max-width:100%;overflow-wrap:anywhere;white-space:normal}
+@media(max-width:650px){#projects .project-blocker-link{min-height:44px;font-size:14px}}

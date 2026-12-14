@@ -1,4 +1,4 @@
-/* Magic Planner build: 57 */
+/* Magic Planner build: 58 */
 /* Student context, lesson reflection and availability share canonical records. */
 (function(root){
   'use strict';
@@ -42,22 +42,39 @@
   function applyReview(entries,original,input,now){
     const review=reviewValues(input),S=schedule();
     if(!['scheduled','done','cancelled'].includes(input.status)||input.actualMinutes!==null&&(!Number.isInteger(input.actualMinutes)||input.actualMinutes<0||input.actualMinutes>1440))fail('Проверь статус и фактическое время от 0 до 1440 минут.');
+    S.fresh(entries,original);
+    if (original.status==='cancelled' && input.status!=='cancelled' && S.overlaps(entries,{...original,status:input.status},original.id).length)
+      fail('Есть пересечение. Выбери другое время или разреши пересечение в редакторе урока.');
     const change=S.update(entries,original,{status:input.status,actualMinutes:input.actualMinutes},now);
     const raw=entries.find(x=>x.id===(original.seriesId||original.id)),target=original.seriesId?raw.exceptions[original.occurrenceDate]:raw;
     if(review.doneText||review.nextStep)target.lessonReview=review;else if(original.seriesId&&original.occurrenceDate===raw.date&&raw.lessonReview)target.lessonReview=null;else delete target.lessonReview;
     if(change.kind==='occurrence')change.afterException=clone(target);else change.after=clone(target);
     return change;
   }
-  function freeSlots(entries,input){
+  function freeSlots(entries,input,excludeId){
     const S=schedule(),hours=availability(input),count=input.dayCount,duration=input.durationMinutes;
     if(!S.validDate(input.from)||!Number.isInteger(count)||count<1||count>31||!Number.isInteger(duration)||duration<5||duration>1440)fail('Выбери дату, период до 31 дня и длительность от 5 минут.');
-    const dates=Array.from({length:count},(_,i)=>S.addDays(input.from,i)),busy=S.project(entries,dates).filter(e=>e.status!=='cancelled'),slots=[];
+    const dates=Array.from({length:count},(_,i)=>S.addDays(input.from,i)),busy=S.project(entries,dates).filter(e=>e.status!=='cancelled'&&e.id!==excludeId),slots=[];
     for(const date of dates){
       if(!hours.days.includes(new Date(date+'T12:00:00Z').getUTCDay()))continue;
       const day=busy.filter(e=>e.date===date);
       for(let start=Math.ceil(hours.startMinute/5)*5;start+duration<=hours.endMinute;start+=15){if(!day.some(e=>start<e.startMinute+e.durationMinutes+hours.bufferMinutes&&start+duration>e.startMinute-hours.bufferMinutes))slots.push({date,startMinute:start,durationMinutes:duration,endMinute:start+duration});}
     }
     return slots;
+  }
+  function alternatives(entries,original,hours,day,minute){
+    const S=schedule();S.fresh(entries,original);
+    const from=original.date<day?day:original.date;
+    const slots=freeSlots(entries,{...hours,from,dayCount:14,durationMinutes:original.durationMinutes},original.id);
+    // Distinct choices, not three minor variations on the same interval.
+    const choices=[];
+    for (const slot of slots) {
+      if (slot.date===day && slot.startMinute<minute) continue;
+      if (slot.date===original.date && slot.startMinute===original.startMinute) continue;
+      if (choices.some(s=>s.date===slot.date && slot.startMinute<s.endMinute+hours.bufferMinutes)) continue;
+      choices.push(slot);if (choices.length===3) break;
+    }
+    return choices;
   }
   function studentLessons(entries,ref,from,dayCount=90){
     const S=schedule();if(!reference(ref)||!S.validDate(from)||!Number.isInteger(dayCount)||dayCount<1||dayCount>366)fail('Проверь ученика и период истории до 366 дней.');const dates=Array.from({length:dayCount},(_,i)=>S.addDays(from,i)),matches=e=>e.studentSource===ref.studentSource&&e.studentId===ref.studentId;
@@ -71,7 +88,7 @@
   }
   function removeResource(resources,original){const at=resources.findIndex(r=>r.id===original.id);if(at<0||!same(resources[at],original))fail('Материал уже изменён. Обнови карточку.');resources.splice(at,1);return {before:clone(original),after:null,index:at};}
   function undoResource(resources,change){const at=resources.findIndex(r=>r.id===(change.after||change.before).id);if(change.after){if(at<0||!same(resources[at],change.after))fail('Материал уже изменён. Отмена сохранит новые правки.');if(change.before)resources[at]=clone(change.before);else resources.splice(at,1);}else{if(at>=0)fail('Материал с таким ID уже существует.');resources.splice(Math.min(change.index,resources.length),0,clone(change.before));}}
-  const Core={validateState,safeId,safeUrl,reference,reviewValues,availability,resourceValues,reviewOf,applyReview,freeSlots,studentLessons,nextLesson,putResource,removeResource,undoResource};
+  const Core={validateState,safeId,safeUrl,reference,reviewValues,availability,resourceValues,reviewOf,applyReview,freeSlots,alternatives,studentLessons,nextLesson,putResource,removeResource,undoResource};
   root.WorkCoachCore=Core;if(typeof module!=='undefined'&&module.exports)module.exports=Core;
   if(typeof document==='undefined')return;
   let ready=false,student=null,studentContext=null,resourceContext=null,reviewContext=null,slotsContext=null,editorOwner=null,historyMonth='',rendering=false;
@@ -98,7 +115,8 @@
       if(!student)return;
       studentContext=owner();const pupil=items.find(r=>r.source===student.studentSource&&r.id===student.studentId),title=pupil?.name||student.name||'Ученик недоступен';host.append(el('h3',title));
       if(!pupil)host.append(el('p','Связь с учеником недоступна; сохранённая история и материалы остаются.','small'));
-      const action=button('Открыть балансы учеников',()=>root.PlannerFinanceWorkspace?.open('students'));action.id='workCoachBalance';host.append(action);
+      const {studentSource,studentId}=student;
+      const action=button(studentSource==='journal'?'Открыть баланс ученика':'Открыть балансы учеников',()=>studentSource==='journal'?openBalance(studentSource,studentId):root.PlannerFinanceWorkspace?.open('students'));action.id='workCoachBalance';host.append(action);
       const S=schedule(),month=historyMonth||today().slice(0,7),monthLength=new Date(Date.UTC(Number(month.slice(0,4)),Number(month.slice(5)),0)).getUTCDate(),future=studentLessons(entries(),student,today(),61).filter(e=>e.status==='scheduled'),past=studentLessons(entries(),student,month+'-01',monthLength).filter(e=>e.date<=today()).reverse();
       const timeParts=new Intl.DateTimeFormat('en-GB',{timeZone:'Europe/Moscow',hour:'2-digit',minute:'2-digit',hourCycle:'h23'}).format(new Date()).split(':'),nextEvent=nextLesson(future,today(),Number(timeParts[0])*60+Number(timeParts[1]));const next=el('div',null,'work-coach-next');next.append(el('h3','Следующий урок'));if(nextEvent)lessonRow(next,nextEvent);else next.append(el('p','Предстоящих связанных уроков пока нет.','small'));host.append(next);
       const history=el('details');history.id='workCoachHistory';history.open=!!historyMonth;history.append(el('summary','История уроков · '+past.length));const monthLabel=el('label','Месяц истории '),monthInput=el('input');monthInput.type='month';monthInput.id='workCoachHistoryMonth';monthInput.min='1900-01';monthInput.max=today().slice(0,7);monthInput.value=month;const monthOwner=owner();monthInput.onchange=()=>guard(monthOwner,()=>{if(!/^\d{4}-(0[1-9]|1[0-2])$/.test(monthInput.value)||monthInput.value<'1900-01'||monthInput.value>today().slice(0,7))fail('Выбери прошедший или текущий месяц.');historyMonth=monthInput.value;render();});monthLabel.append(monthInput);history.append(monthLabel);if(!past.length)history.append(el('p','За выбранный месяц проведённых или запланированных прошедших уроков нет.','small'));for(const event of past.slice(0,100))lessonRow(history,event);if(past.length>100)history.append(el('p','Показаны последние 100 уроков месяца.','small'));host.append(history);
@@ -121,6 +139,92 @@
   function findSlots(event){event.preventDefault();const ctx=slotsContext;if(!ctx)return;guard(ctx,()=>{const input=slotsInput(),slots=freeSlots(entries(),input),host=get('workCoachSlotsResults');host.replaceChildren(el('p',slots.length?'Найдено вариантов: '+slots.length+'. Выбор откроет новое событие без сохранения.':'Подходящих окон нет. Измени период, часы или длительность.','small'));const token=JSON.stringify(entries());for(const slot of slots.slice(0,100)){const b=button(slot.date.split('-').reverse().join('.')+' · '+schedule().time(slot.startMinute)+'–'+schedule().time(slot.endMinute),()=>{if(JSON.stringify(entries())!==token)fail('Расписание изменилось. Найди свободное время заново.');get('workCoachSlotsDialog').close();root.PlannerSpaces?.open('work','plannerScheduleHost');openPlannerScheduleEntry(null,slot.date,slot.startMinute);const form=get('plannerScheduleForm');form.elements.duration.value=slot.durationMinutes;form.elements.kind.value='work';root.scheduleStudentEditorWrite?.(form,{kind:'work',...(student||{})});scheduleEditorEnd();scheduleEditorMetadata();});host.append(b);}if(slots.length>100)host.append(el('p','Показаны первые 100 вариантов. Уменьши период для точного выбора.','small'));},'workCoachSlotsError');}
   function saveHours(){const ctx=slotsContext;if(!ctx)return;guard(ctx,()=>{const value=availability(slotsInput());if(!same(data().availability,ctx.availability))fail('Рабочие часы уже изменились. Открой поиск заново.');const previous=clone(data().availability||null);ensure().availability=clone(value);undo('Рабочие часы изменены',ctx,()=>{if(!same(data().availability,value))fail('Рабочие часы уже изменились.');if(previous)ensure().availability=clone(previous);else delete ensure().availability;});ctx.availability=clone(value);save();get('workCoachSlotsError').textContent='Рабочие часы сохранены.';},'workCoachSlotsError');}
   function makeDialog(id,html){const d=el('dialog',null,'week-dialog work-coach-dialog');d.id=id;d.innerHTML=html;const h=d.querySelector('h2');if(h){h.id||=id+'Title';d.setAttribute('aria-labelledby',h.id);}d.querySelectorAll('[data-work-coach-close]').forEach(b=>b.onclick=()=>d.close());document.body.append(d);return d;}
+  function openBalance(source,id){
+    if (source!=='journal') return openStudent(source,id);
+    const observed=owner(),match=()=>catalog().some(r=>r.source===source&&r.id===id);
+    if (!match()) return false;
+    root.PlannerFinanceWorkspace?.open('students');
+    const rows=get('studentBalanceRows');if (!rows) return false;
+    let activeRow=null;
+    const reveal=()=>{
+      if(!current(observed)||!match())return;
+      const index=readStudentBalanceLinks().findIndex(r=>r.id===id);
+      const row=rows.querySelector('[data-student-rename="'+index+'"]')?.closest('tr');
+      if (!row||row===activeRow)return;
+      activeRow=row;row.tabIndex=-1;row.focus({preventScroll:true});row.scrollIntoView?.({block:'center'});
+    };
+    // A journal refresh replaces the entire table body after opening.
+    const watch=new MutationObserver(reveal);watch.observe(rows,{childList:true});
+    const stop=()=>{watch.disconnect();rows.closest('dialog')?.removeEventListener('close',stop);};
+    rows.closest('dialog')?.addEventListener('close',stop);
+    setTimeout(stop,4000);reveal();return true;
+  }
+  function balanceLabel(id){
+    if (!catalog().some(r=>r.source==='journal'&&r.id===id)) return '';
+    const row=studentBalanceRows.find(r=>r.id===id);
+    if (!row?.student||row.failed) return 'Баланс ученика';
+    const period=monthlyFocusPeriod(),count=journalLessonsRemaining(row.student.months,period.key);
+    return count===null?'Баланс ученика':'Осталось занятий · '+count+' · '+period.label;
+  }
+  function quickActions(original,editor){
+    const observed=owner(),S=schedule(),dialog=get('plannerScheduleEditorDialog');
+    const panel=el('section'),content=el('div'),warning=el('p','','small');
+    panel.id='plannerScheduleQuick';content.className='lesson-quick-actions';
+    warning.id='lessonQuickWarning';warning.setAttribute('role','status');
+    function control(text,action,style='btn secondary') {
+      const b=el('button',text,style);b.type='button';
+      b.onclick=()=>guard(observed,()=>{
+        if(!panel.isConnected||!dialog.open||plannerScheduleEditor!==editor) return;
+        warning.textContent='';S.fresh(entries(),original);action();
+      },'lessonQuickWarning');return b;
+    }
+    const stamp=e=>scheduleDateLabel(e.date)+' · '+S.time(e.startMinute)+'–'+S.time(e.startMinute+e.durationMinutes);
+    const lesson=original.kind==='work';
+    const heading=el('div',null,'row-between'),title=el('h2',original.title);
+    title.id='lessonQuickTitle';heading.append(title,control('Закрыть',()=>dialog.close(),'btn ghost'));
+    panel.append(heading,el('p',stamp(original)+(original.seriesId?' · один повтор':''),'small'),content,warning);
+    function full(){
+      dialog.removeAttribute('data-quick');panel.remove();dialog.scrollTop=0;get('plannerScheduleForm').elements.title.focus();
+    }
+    function saveOne(patch,label){
+      const candidate={...original,...patch};
+      if ((original.status==='cancelled'||patch.date) && S.overlaps(entries(),candidate,original.id).length)
+        fail('Уже занято. Выбери другое время или проверь пересечение в редакторе.');
+      scheduleSave(original,patch,editor.scope,label);dialog.close();
+      if (patch.date && get('work')?.classList.contains('active')) scheduleNavigate(patch.date);
+    }
+    function suggestions(){
+      const hours=data().availability||{days:[1,2,3,4,5],startMinute:540,endMinute:1200,bufferMinutes:10};
+      const point=root.TodayScheduleCore?.dateParts()||{date:today(),minute:0};
+      const choices=alternatives(entries(),original,hours,point.date,point.minute);
+      const token=JSON.stringify([entries(),data().availability]);
+      content.replaceChildren(el('strong',choices.length?'Свободное время':'Нет свободного окна на две недели'),el('p',original.durationMinutes+' мин · перерыв '+hours.bufferMinutes+' мин','small'));
+      for (const slot of choices) content.append(control(stamp(slot),()=>{
+        content.replaceChildren(el('strong',stamp(original)+' → '+stamp(slot)),el('p',original.seriesId?'Изменится одно занятие. Остальная серия останется на месте.':'Сохранится та же запись.','small'),
+          control('Подтвердить перенос',()=>{
+            if (token!==JSON.stringify([entries(),data().availability]))fail('Расписание изменилось. Подбери время заново.');
+            saveOne({date:slot.date,startMinute:slot.startMinute,status:'scheduled'},'Время события изменено');
+          },'btn'),control('Другое время',suggestions),control('Назад',actions,'btn ghost'));
+      }));
+      content.append(control('Выбрать вручную',full),control('Назад',actions,'btn ghost'));
+    }
+    function actions(){
+      content.replaceChildren();
+      if(original.status==='scheduled')content.append(control(lesson?'✓ Урок проведён':'✓ Выполнено',()=>saveOne({status:'done'},'Выполнение отмечено'),'btn'));
+      else content.append(control('Вернуть в план',()=>saveOne({status:'scheduled'},'Событие возвращено в план'),'btn'));
+      if(original.status!=='done')content.append(control('Перенести',suggestions));
+      if(lesson)content.append(control('Итог урока',()=>{dialog.close();openReview(original.id);}));
+      if(lesson&&reference(original)){
+        const label=original.studentSource==='journal'&&balanceLabel(original.studentId);
+        if(label)content.append(control(label,()=>{dialog.close();openBalance('journal',original.studentId);}));
+        content.append(control('Карточка ученика',()=>{dialog.close();openStudent(original.studentSource,original.studentId);}));
+      }
+      content.append(control('Изменить или скопировать',full));
+      if (original.status==='scheduled')content.append(control(lesson?'Отменить урок':'Отменить событие',()=>saveOne({status:'cancelled'},'Событие отменено'),'btn ghost lesson-cancel'));
+    }
+    actions();dialog.dataset.quick='true';dialog.prepend(panel);dialog.scrollTop=0;
+    content.querySelector('button').focus({preventScroll:true});
+  }
   function init(){
     if(ready||!get('work'))return;ready=true;const host=el('section',null,'card work-coach');host.id='workCoachHost';const pane=get('space-pane-work-materials')||get('work');pane.prepend(host);
     const status=el('p',null,'small');status.id='workCoachMessage';status.setAttribute('role','status');host.after(status);
@@ -128,9 +232,22 @@
     const review=makeDialog('workCoachReviewDialog','<form id="workCoachReviewForm"><h2 id="workCoachReviewTitle">Итог урока</h2><p id="workCoachReviewDate" class="small"></p><label>Статус<select name="status"><option value="done">Проведён</option><option value="scheduled">В планах</option><option value="cancelled">Отменён</option></select></label><label>Что сделали<textarea name="doneText" maxlength="5000" rows="4"></textarea></label><label>Следующий шаг<textarea name="nextStep" maxlength="2000" rows="2"></textarea></label><label>Фактическое время, минут<input name="actualMinutes" type="number" min="0" max="1440" step="1" placeholder="Не записано"></label><p class="small">Итог относится только к этому уроку. Балансы и оплаты автоматически не меняются.</p><p id="workCoachReviewError" role="status" class="small"></p><div class="row-between"><button type="button" class="btn ghost" data-work-coach-close>Отмена</button><button type="submit" class="btn">Сохранить итог</button></div></form>');get('workCoachReviewForm').onsubmit=saveReview;review.addEventListener('close',()=>reviewContext=null);
     const slots=makeDialog('workCoachSlotsDialog','<form id="workCoachSlotsForm"><h2>Свободное время</h2><div class="work-coach-fields"><label>Начиная с<input type="date" name="from" min="1900-01-01" max="9998-12-31" required></label><label>Дней вперёд<input type="number" name="dayCount" min="1" max="31" value="7" required></label><label>Длительность, минут<input type="number" name="duration" min="5" max="1440" value="60" required></label><label>Начало рабочего дня<input type="time" name="start" required></label><label>Конец рабочего дня<input type="text" name="end" inputmode="numeric" placeholder="18:00 или 24:00" required></label><label>Перерыв вокруг событий, минут<input type="number" name="buffer" min="0" max="180" value="0" required></label></div><fieldset id="workCoachWeekdays"><legend>Рабочие дни</legend></fieldset><p class="small">Учитываются все события, повторы и отдельные переносы. Отменённые уроки не занимают время. Ничего не перемещается автоматически.</p><p id="workCoachSlotsError" role="status" class="small"></p><div class="work-panel-actions"><button type="button" class="btn ghost" data-work-coach-close>Закрыть</button><button type="button" id="workCoachSaveHours" class="btn secondary">Сохранить рабочие часы</button><button type="submit" class="btn">Найти окна</button></div></form><div id="workCoachSlotsResults" class="work-coach-slots"></div>');for(const [i,label]of [[1,'Пн'],[2,'Вт'],[3,'Ср'],[4,'Чт'],[5,'Пт'],[6,'Сб'],[0,'Вс']]){const n=el('label',label),check=el('input');check.type='checkbox';check.name='day';check.value=i;n.prepend(check);get('workCoachWeekdays').append(n);}get('workCoachSlotsForm').onsubmit=findSlots;get('workCoachSaveHours').onclick=saveHours;slots.addEventListener('close',()=>slotsContext=null);
     const editor=get('plannerScheduleForm'),tools=el('div',null,'work-panel-actions');tools.id='workCoachEditorActions';tools.hidden=true;const pupil=el('button','Карточка ученика','btn secondary');pupil.type='button';pupil.id='workCoachEditorStudent';pupil.onclick=()=>guard(editorOwner,()=>{const ref=root.scheduleStudentEditorRead?.(editor,{draft:true});if(ref&&reference(ref)){get('plannerScheduleEditorDialog').close();openStudent(ref.studentSource,ref.studentId);}},'plannerScheduleEditorError');const finish=el('button','Итог этого урока','btn secondary');finish.type='button';finish.id='workCoachEditorReview';finish.onclick=()=>guard(editorOwner,()=>{const edit=typeof plannerScheduleEditor!=='undefined'?plannerScheduleEditor:null;if(!edit?.original)return;const id=edit.occurrenceOriginal?.id||edit.original.id;get('plannerScheduleEditorDialog').close();openReview(id);},'plannerScheduleEditorError');tools.append(pupil,finish);editor?.append(tools);get('plannerScheduleEditorDialog').addEventListener('close',()=>editorOwner=null);
-    const previousOpen=openPlannerScheduleEntry;openPlannerScheduleEntry=function(){const result=previousOpen.apply(this,arguments),edit=plannerScheduleEditor,entry=edit?.occurrenceOriginal||edit?.original;editorOwner=owner();tools.hidden=!entry||entry.kind!=='work';finish.hidden=!entry;pupil.hidden=!entry?.studentId;return result;};
+    const stamp=()=>JSON.stringify([...editor.elements].map(n=>[n.name,n.value,n.checked]));
+    let pristine;
+    tools.addEventListener('click',event=>{
+      if (stamp()===pristine) return;
+      event.stopImmediatePropagation();
+      get('plannerScheduleEditorError').textContent='Сохрани изменения перед переходом. Черновик остался в форме.';
+      get('plannerScheduleEditorError').scrollIntoView?.({block:'center'});
+    },true);
+    const previousOpen=openPlannerScheduleEntry;openPlannerScheduleEntry=function(){
+      const result=previousOpen.apply(this,arguments),edit=plannerScheduleEditor,entry=edit?.occurrenceOriginal||edit?.original;
+      editorOwner=owner();tools.hidden=!entry||entry.kind!=='work';finish.hidden=!entry;pupil.hidden=!entry?.studentId;pristine=stamp();
+      if (entry&&arguments[3]==='quick')quickActions(entry,edit);
+      return result;
+    };
     const previousRender=renderAll;renderAll=function(){const result=previousRender.apply(this,arguments);render();return result;};
     document.addEventListener('planner:students-catalog-change',render);document.addEventListener('planner:scope-change',()=>{student=null;studentContext=null;resourceContext=null;reviewContext=null;slotsContext=null;historyMonth='';for(const id of ['workCoachResourceDialog','workCoachReviewDialog','workCoachSlotsDialog'])get(id).close();render();});render();
   }
-  root.PlannerWorkCoach={openStudent,openReview,openSlots,render};root.initPlannerWorkCoach=init;
+  root.PlannerWorkCoach={openStudent,openBalance,openReview,openSlots,render};root.initPlannerWorkCoach=init;
 })(typeof globalThis!=='undefined'?globalThis:this);
