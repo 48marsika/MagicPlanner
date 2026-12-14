@@ -38,7 +38,12 @@ test('renaming and recoloring a category update its labels everywhere while arch
     assert.equal(f.state().scheduleCategories[0].id,'cat-a');assert.deepEqual(f.state().scheduleEntries,before);assert.equal(f.document.querySelector('.planner-schedule-event .schedule-category-tag').textContent,'Движение');assert.equal(f.document.querySelector('.planner-schedule-event .schedule-category-tag').dataset.categoryColor,'orange');
     form=row(f);form.querySelector('[data-category-archive]').click();assert.equal(f.state().scheduleCategories[0].archived,true);assert.deepEqual(f.state().scheduleEntries,before);element(f,'plannerScheduleCategoryDialog').close();let entry=editor(f);assert.match(entry.elements.categoryId.selectedOptions[0].textContent,/архив/);element(f,'plannerScheduleEditorDialog').close();
     f.run('openPlannerScheduleEntry(null,"2026-12-09",600)');entry=element(f,'plannerScheduleForm');assert.equal([...entry.elements.categoryId.options].some(option=>option.value==='cat-a'),false);element(f,'plannerScheduleEditorDialog').close();
-    filter(f,'all','cat-a');assert.equal(f.document.querySelectorAll('[data-schedule-entry]').length,1);click(f,'#undoDelete');assert.equal(f.state().scheduleCategories[0].archived,false);assert.equal(f.state().scheduleCategories[0].name,'Движение');assert.deepEqual(f.state().scheduleEntries,before);assert.deepEqual(f.errors,[]);
+    filter(f,'all','cat-a');
+    // Today may also show a later occurrence of the weekly series.
+    const occurrences=f.document.querySelectorAll('#plannerScheduleHost [data-schedule-entry]');
+    assert.deepEqual([...occurrences].map(node=>node.dataset.scheduleEntry),['cat-event@2026-12-07']);
+    assert.deepEqual(f.state().scheduleEntries,before);
+    click(f,'#undoDelete');assert.equal(f.state().scheduleCategories[0].archived,false);assert.equal(f.state().scheduleCategories[0].name,'Движение');assert.deepEqual(f.state().scheduleEntries,before);assert.deepEqual(f.errors,[]);
   }finally{f.close();}
 });
 
