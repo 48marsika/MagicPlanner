@@ -1,4 +1,4 @@
-/* Magic Planner build: 58 */
+/* Magic Planner build: 59 */
 /* A neutral reminder template. No service access, account setup, or product actions. */
 (function(root){
  'use strict';

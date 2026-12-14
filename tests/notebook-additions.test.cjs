@@ -11,7 +11,9 @@ test('notebook adds independent strategy calendars, books, pets and 2027 courses
   assert.ok(Object.values(f.state().notebookAdditions.projects.lipchanka.calendar).includes('Пост'));
   project.value='molva';change(f,project);assert.equal(f.document.querySelector('#smmLegacySource textarea').value,'');
   f.run("openPlannerView('overview')");click(f,'[aria-label="Мои книги"]');click(f,'#notebookBooks button');assert.equal(f.state().notebookAdditions.books.length,1);
-  f.run("openPlannerView('pets')");click(f,'#notebookPets > button');assert.equal(f.state().notebookAdditions.pets.length,1);
+  f.run("openPlannerView('pets')");click(f,'#notebookPets > button');
+  const petName=f.document.querySelector('#petProfileForm [name="name"]');petName.value='Питомец QA';change(f,petName);
+  click(f,'#petProfileSave');assert.equal(f.state().notebookAdditions.pets.length,1);
   f.run("openPlannerView('development')");const importButton=[...f.document.querySelectorAll('#developmentTraining button')].find(b=>b.textContent==='Загрузить курсы 2027');importButton.click();assert.equal(f.state().developmentItems.length,20);importButton.click();assert.equal(f.state().developmentItems.length,20);
   assert.equal(f.errors.length,0,f.errors.map(String).join('\n'));
  }finally{f.close()}

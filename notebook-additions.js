@@ -1,4 +1,4 @@
-/* Magic Planner build: 58 */
+/* Magic Planner build: 59 */
 const notebookCourseSeed=[{"name": "Linux и терминал", "month": "2027-01", "url": "https://stepik.org/course/73/promo", "notes": "Linux и терминал. [Введение в Linux](https://stepik.org/course/73/promo). Если вводную часть HTML/CSS ещё не прошла — выделим на неё первые несколько занятий.\nПрактика: Ориентироваться в папках, читать файлы и журналы, понимать права доступа, процессы, свободное место и память.", "context": "work", "priceCents": 0, "done": false}, {"name": "Сети и устройство веба", "month": "2027-02", "url": "https://stepik.org/course/303033/promo", "notes": "Сети и устройство веба. [«Просто о простом»: курс для начинающих сетевых специалистов](https://stepik.org/course/303033/promo). Основные темы: IP, DNS, порты, TCP, HTTP/HTTPS.\nПрактика: Объяснить путь от ввода адреса до открытия сайта. Различать проблему сети, недоступное приложение и ошибку отдельного запроса.", "context": "work", "priceCents": 0, "done": false}, {"name": "Git и первые Bash-скрипты", "month": "2027-03", "url": "https://stepik.org/course/282407/promo", "notes": "Git и первые Bash-скрипты. [Git для тестировщика](https://stepik.org/course/282407/promo) — несмотря на название, нужная нам база Git. Bash закрепляем по курсу Linux; пробелы — через [Основы командной строки](https://stepik.org/course/245048/promo).\nПрактика: Сделать ветку, прочитать изменения, сохранить версию, разрешить простой учебный конфликт и вернуть прежний код.", "context": "work", "priceCents": 0, "done": false}, {"name": "Python для автоматизации", "month": "2027-04", "url": "https://stepik.org/course/58852/promo", "notes": "Python для автоматизации. Выбранные разделы [«Поколение Python»: курс для начинающих](https://stepik.org/course/58852/promo): условия, циклы, строки, списки и функции. Затем файлы и JSON на собственной практике.\nПрактика: Написать скрипт, который проверяет папку, считает объём и контрольные суммы файлов, формирует отчёт.", "context": "work", "priceCents": 0, "done": false}, {"name": "SQL и PostgreSQL", "month": "2027-05", "url": "https://stepik.org/course/63054/promo", "notes": "SQL и PostgreSQL. [Интерактивный тренажёр по SQL](https://stepik.org/course/63054/promo), затем выбранные главы [PostgreSQL Tutorial](https://www.postgresql.org/docs/current/tutorial.html).\nПрактика: Создать учебные таблицы пользователей, уроков и результатов; написать запросы с фильтрами и связями; сделать первую копию учебной базы и восстановить её отдельно.", "context": "work", "priceCents": 0, "done": false}, {"name": "Основы JavaScript", "month": "2027-06", "url": "https://learn.javascript.ru/", "notes": "Основы JavaScript. [Современный учебник JavaScript](https://learn.javascript.ru/): функции, объекты, массивы, JSON, ошибки, Promise и async/await.\nПрактика: Читать небольшую функцию, объяснять её вход и результат, находить простую ошибку и проверять исправление.", "context": "work", "priceCents": 0, "done": false}, {"name": "Backend: Node.js, немного TypeScript и Fastify", "month": "2027-07", "url": "https://nodejs.org/learn/getting-started/introduction-to-nodejs", "notes": "Backend: Node.js, немного TypeScript и Fastify. [Node.js Learn](https://nodejs.org/learn/getting-started/introduction-to-nodejs) и [Fastify Getting Started](https://fastify.dev/docs/latest/Guides/Getting-Started/).\nПрактика: Сделать маленькую учебную API: получить уроки, записать результат, проверить входные данные. Разобраться в запросах, ответах, настройках и правах доступа.", "context": "work", "priceCents": 0, "done": false}, {"name": "Docker и Compose", "month": "2027-08", "url": "https://stepik.org/course/253174/promo", "notes": "Docker и Compose. [Знакомство с Docker](https://stepik.org/course/253174/promo), затем [официальный практикум Docker](https://docs.docker.com/learn/paths/get-started-with-docker-containers/).\nПрактика: Запустить учебное приложение и PostgreSQL вместе. Понимать образы, контейнеры, сети и тома; сохранять данные после перезапуска.", "context": "work", "priceCents": 0, "done": false}, {"name": "Развёртывание приложения", "month": "2027-09", "url": "https://nginx.org/ru/docs/beginners_guide.html", "notes": "Развёртывание приложения. [Nginx для начинающих](https://nginx.org/ru/docs/beginners_guide.html), затем [настройка HTTPS](https://nginx.org/ru/docs/http/configuring_https_servers.html).\nПрактика: Связать веб-сервер с приложением, проверить конфигурацию, прочитать ошибку проксирования и выполнить учебное обновление с возвратом к прежней версии.", "context": "work", "priceCents": 0, "done": false}, {"name": "CI/CD — автоматические проверки и доставка обновлений", "month": "2027-10", "url": "https://docs.github.com/en/actions/get-started/quickstart", "notes": "CI/CD — автоматические проверки и доставка обновлений. [GitHub Actions Quickstart](https://docs.github.com/en/actions/get-started/quickstart).\nПрактика: После изменения кода автоматически запускать тесты и сборку; читать причину неудачной проверки. Затем добавить управляемое обновление учебного стенда.", "context": "work", "priceCents": 0, "done": false}, {"name": "Мониторинг, резервирование и восстановление", "month": "2027-11", "url": "https://prometheus.io/docs/introduction/first_steps/", "notes": "Мониторинг, резервирование и восстановление. Выбранные части [Prometheus](https://prometheus.io/docs/introduction/first_steps/), [Grafana Fundamentals](https://grafana.com/tutorials/grafana-fundamentals/) и [резервирования PostgreSQL](https://www.postgresql.org/docs/current/backup.html).\nПрактика: Собрать небольшой дашборд, настроить одно уведомление, восстановить базу и файлы в новую папку/базу и проверить результат.", "context": "work", "priceCents": 0, "done": false}, {"name": "Итоговый проект и учебные аварии", "month": "2027-12", "url": "", "notes": "Итоговый проект и учебные аварии. Собираем всё изученное.\nПрактика: Развернуть учебную «мини-МОЛВУ», обновить её, найти несколько специально внесённых неисправностей, восстановить данные и написать понятную инструкцию.", "context": "work", "priceCents": 0, "done": false}, {"name": "British Council — How to adapt resources", "url": "https://www.teachingenglish.org.uk/training/courses/teachingenglish-how-adapt-resources", "month": "2027-01", "notes": "[British Council — How to adapt resources](https://www.teachingenglish.org.uk/training/courses/teachingenglish-how-adapt-resources), **9–12 часов**, английский\nПодбирать и переделывать материалы под уровень, интересы и темп подростка или взрослого. **Доступ объявлен до 31.03.2027.**", "context": "work", "priceCents": 0, "done": false}, {"name": "British Council — Feedback and error correction", "url": "https://www.teachingenglish.org.uk/training/courses/teachingenglish-feedback-and-error-correction", "month": "2027-02", "notes": "[British Council — Feedback and error correction](https://www.teachingenglish.org.uk/training/courses/teachingenglish-feedback-and-error-correction), **9–12 часов**, английский\nВыбирать, когда исправлять ошибку, как сохранять беглость речи и давать полезную обратную связь. **Доступ до 31.03.2027.**", "context": "work", "priceCents": 0, "done": false}, {"name": "Open University — Teaching secondary modern foreign languages", "url": "https://www.open.edu/openlearn/education-development/teaching-secondary-modern-foreign-languages/content-section-0", "month": "2027-03", "notes": "[Open University — Teaching secondary modern foreign languages](https://www.open.edu/openlearn/education-development/teaching-secondary-modern-foreign-languages/content-section-0), **11 часов**, английский\nМотивация, использование изучаемого языка на уроке, самостоятельность и творческие задания. Это методическая база, опубликованная в 2016 году.", "context": "work", "priceCents": 0, "done": false}, {"name": "Open University — Take your teaching online", "url": "https://www.open.edu/openlearn/education-development/education/take-your-teaching-online/content-section-overview", "month": "2027-04", "notes": "[Open University — Take your teaching online](https://www.open.edu/openlearn/education-development/education/take-your-teaching-online/content-section-overview), **ориентир 24–32 часа**, английский\nСвязывать цели, задания, взаимодействие и оценивание. Особенно пригодится для самостоятельных уроков МОЛВЫ и работы через Пересвет.", "context": "work", "priceCents": 0, "done": false}, {"name": "UNED — La traducción audiovisual y el aprendizaje de lenguas", "url": "https://iedra.uned.es/courses/course-v1:UNED%2BTraduccionAudiovisual_006%2B2025/about", "month": "2027-05", "notes": "[UNED — La traducción audiovisual y el aprendizaje de lenguas](https://iedra.uned.es/courses/course-v1:UNED%2BTraduccionAudiovisual_006%2B2025/about), **25 часов**, испанский\nПроектировать задания с субтитрами, дубляжом, озвучиванием и аудиодескрипцией. Обучение в режиме слушателя бесплатно; сертификат в план не включаем.", "context": "work", "priceCents": 0, "done": false}, {"name": "6 шагов к успешному выступлению", "url": "https://stepik.org/course/125804/promo", "month": "2027-06", "notes": "[6 шагов к успешному выступлению](https://stepik.org/course/125804/promo), **русский**, 6 модулей\nДыхание, техника речи, голос, структура объяснения, внимание аудитории и ответы на вопросы. Кроме 5,5 часа видео потребуется регулярная практика.", "context": "work", "priceCents": 0, "done": false}];
 (function(root){
 'use strict';
@@ -35,7 +35,207 @@ function renderProject(force=false){
  cal.append(table);host.append(cal);root.MarketingWorkspace?.mountProject(host,board);
 }
 function renderBooks(){const h=get('notebookBooks');h.replaceChildren();const rows=read().books||[];h.append(el('p','Мои книги · '+rows.length,'small'));const table=el('div',undefined,'notebook-table');const genres=['Художественная','Детектив','Фантастика','Фэнтези','История','Психология','Саморазвитие','Бизнес','Биография','Научпоп','Другое'];rows.forEach((r,i)=>{const row=el('div',undefined,'notebook-book-row');const set=(k,v)=>change(d=>{d.books[i][k]=v});const select=el('select');genres.forEach(g=>select.add(new Option(g,g)));select.value=r.genre||'Другое';select.onchange=()=>set('genre',select.value);row.append(label('Название',field(r.title,v=>set('title',v))),label('Жанр',select),label('Моя оценка',field(r.rating,v=>set('rating',v))),label('Заметки',field(r.notes,v=>set('notes',v),{multiline:true})),removeButton(()=>{change(d=>d.books.splice(i,1));renderBooks()}));table.append(row)});h.append(table,btn('+ Книга',()=>{change(d=>{d.books??=[];d.books.push({id:id(),title:'',genre:'Другое',rating:'',notes:''})});renderBooks()}))}
-function renderPets(){const h=get('notebookPets');if(!h)return;h.replaceChildren();const pets=read().pets||[];const species=['Кот/кошка','Собака','Кролик','Хомяк','Морская свинка','Попугай','Рыбка','Черепаха','Хорёк','Другое'];h.append(el('h1','Питомцы'),btn('+ Добавить питомца',()=>{change(d=>{d.pets??=[];d.pets.push({id:id(),name:'',species:species[0],sex:'',age:'',weight:'',breed:'',sterilized:'',photo:'',history:'',food:'',visit:'',files:[]})});renderPets()},'btn'));for(const pet of pets){const card=panel(pet.name||'Новый питомец'),patch=(key,v)=>change(d=>{const p=d.pets.find(x=>x.id===pet.id);if(p)p[key]=v});const grid=el('div',undefined,'notebook-pet-grid');if(pet.photo?.startsWith('data:image/')){const img=el('img');img.src=pet.photo;img.alt=pet.name||'Питомец';card.append(img)}const photo=el('input');photo.type='file';photo.accept='image/*';photo.onchange=async()=>{const f=photo.files[0],owner=state,account=scope();if(!f)return;try{const image=await resizeImage(f,480);if(image.length>280000){alert('Попробуй другое фото.');return}if(owner===state&&account===scope()){patch('photo',image);renderPets()}}catch{alert('Не удалось открыть фото.')}};grid.append(label('Фото (автоматическое сжатие)',photo));for(const [key,title] of [['name','Имя'],['age','Возраст'],['weight','Вес'],['breed','Порода'],['sex','Пол'],['sterilized','Стерилизация (да/нет)'],['history','История болезни'],['food','Питание: что и время'],['visit','Плановый визит к ветеринару']])grid.append(label(title,field(pet[key],v=>patch(key,v),{multiline:['history','food'].includes(key),type:key==='visit'?'date':'text'})));const select=el('select');species.forEach(s=>select.add(new Option(s,s)));select.value=pet.species;select.onchange=()=>patch('species',select.value);grid.append(label('Вид',select));const files=el('div');files.append(el('h3','Документы ветеринара'));for(const f of pet.files||[]){const link=el('a',f.name);if(/^data:(application\/pdf|image\/(jpeg|png|webp));base64,/.test(f.data))link.href=f.data;link.download=f.name;files.append(link,removeButton(()=>{patch('files',(pet.files||[]).filter(x=>x.id!==f.id));renderPets()}))}const upload=el('input');upload.type='file';upload.accept='application/pdf,image/*';upload.onchange=()=>{const f=upload.files[0],owner=state,account=scope();if(!f)return;if(f.size>250000||!['application/pdf','image/jpeg','image/png','image/webp'].includes(f.type)){alert('PDF или изображение до 250 КБ.');return}const reader=new FileReader();reader.onload=()=>{if(owner===state&&account===scope()){patch('files',[...(pet.files||[]),{id:id(),name:f.name,data:String(reader.result)}]);renderPets()}};reader.readAsDataURL(f)};files.append(label('Добавить файл (до 250 КБ)',upload));card.append(grid,files,removeButton(()=>{change(d=>d.pets=d.pets.filter(x=>x.id!==pet.id));renderPets()}));card.dataset.notebookPet=pet.id;root.PlannerPetCare?.mountPet(card,pet.id);h.append(card)}}
+const petSpecies=['Кот/кошка','Собака','Кролик','Хомяк','Морская свинка','Попугай','Рыбка','Черепаха','Хорёк','Другое'];
+const petOwner=()=>({snapshot:state,account:scope()});
+const currentOwner=c=>c.snapshot===state&&c.account===scope();
+const petName=pet=>String(pet.name||'').trim()||'Без имени';
+const petData=id=>(read().pets||[]).find(p=>p.id===id);
+const samePetValue=(a,b)=>JSON.stringify(a)===JSON.stringify(b);
+let petSession=null;
+function petPicture(target,pet){
+ target.replaceChildren();
+ const fallback=()=>{
+  const svg=document.createElementNS('http://www.w3.org/2000/svg','svg');
+  svg.setAttribute('viewBox','0 0 240 140');svg.setAttribute('aria-hidden','true');
+  const dog=pet.species==='Собака',cat=!pet.species||pet.species==='Кот/кошка';
+  const face=cat||dog?(
+   (dog?'<path fill="var(--pet-ink)" d="M92 57C49 25 37 108 69 102L87 87M148 57c43-32 55 51 23 45l-18-15"/>':
+   '<path fill="var(--pet-fur)" d="M74 89Q63 16 81 34L113 61H127L159 34Q177 16 166 89Z"/><path fill="#f3a89a" d="M78 68L76 42 100 59M162 68L164 42 140 59"/>')+
+   '<ellipse cx="120" cy="89" rx="50" ry="40" fill="var(--pet-fur)"/><path d="M82 112C89 96 107 102 120 86C133 102 151 96 158 112Q120 146 82 112Z" fill="#fff6e8"/>'+
+   (cat?'<path d="M108 52l4 10m8-11v13m12-12-4 10" stroke="var(--pet-stripe)" stroke-width="5" stroke-linecap="round"/>':'<ellipse fill="var(--pet-stripe)" cx="142" cy="79" rx="16" ry="17"/>')+
+   '<g stroke="#493b38" stroke-width="3" stroke-linecap="round" fill="none"><path d="M93 85q6-7 12 0m30 0q6-7 12 0M120 99q-5 12-13 5m13-5q5 12 13 5"/><path d="M115 96h10l-5 4z" fill="#493b38"/></g><g fill="#e88f83" opacity=".65"><ellipse cx="91" cy="94" rx="7" ry="3"/><ellipse cx="149" cy="94" rx="7" ry="3"/></g>'+
+   (cat?'<path d="M83 100l-27-4m28 10-25 5m98-11 27-4m-28 10 25 5" stroke="#674b43" stroke-width="2.4" stroke-linecap="round"/>':'')):
+   '<g fill="var(--pet-ink)"><ellipse cx="84" cy="76" rx="10" ry="14" transform="rotate(-20 84 76)"/><ellipse cx="107" cy="57" rx="10" ry="15"/><ellipse cx="133" cy="57" rx="10" ry="15"/><ellipse cx="156" cy="76" rx="10" ry="14" transform="rotate(20 156 76)"/><path d="M93 102Q120 54 147 102C164 138 125 116 120 116S76 138 93 102"/></g>';
+  svg.innerHTML='<circle cx="120" cy="84" r="67" fill="#fff" opacity=".36"/><g fill="#fff" opacity=".9"><path d="M42 35l3 9 9 3-9 3-3 9-3-9-9-3 9-3zm150 27 3 8 8 3-8 3-3 8-3-8-8-3 8-3z"/><circle cx="181" cy="35" r="3"/><circle cx="39" cy="85" r="3"/></g>'+face;
+  target.replaceChildren(svg);
+ };
+ if(typeof pet.photo!=='string'||!/^data:image\/(?:jpeg|jpg|png|webp|gif|avif);base64,/i.test(pet.photo)){fallback();return;}
+ const img=el('img');img.alt=petName(pet);img.decoding='async';img.onerror=fallback;img.src=pet.photo;target.append(img);
+}
+function petPicker(text,name,accept,action){
+ const input=el('input');input.type='file';input.accept=accept;input.name=name;
+ const button=btn(text,()=>input.click(),'btn secondary');input.hidden=true;
+ input.onchange=()=>{const f=input.files?.[0];input.value='';if(f)action(f);};
+ return {button,input};
+}
+async function petImage(file){
+ if(!file.type.startsWith('image/')||file.type==='image/svg+xml')throw Error('Выбери фотографию в формате JPG, PNG или WebP.');
+ let data=await resizeImage(file,640);
+ if(data.length>280000)data=await resizeImage(file,480);
+ if(data.length>280000)throw Error('Снимок слишком большой. Попробуй другое фото.');
+ return data;
+}
+function petDocument(file){
+ if(file.size>250000||!['application/pdf','image/jpeg','image/png','image/webp'].includes(file.type))throw Error('Выбери PDF или изображение до 250 КБ.');
+ return new Promise((ok,fail)=>{
+  const reader=new FileReader();reader.onerror=reader.onabort=()=>fail(Error('Не удалось открыть документ.'));
+  reader.onload=()=>ok({id:id(),name:file.name,data:String(reader.result)});reader.readAsDataURL(file);
+ });
+}
+function renderPets(){
+ const host=get('notebookPets');if(!host)return;
+ if(petSession&&!currentOwner(petSession))closePet();
+ host.replaceChildren();
+ const pets=read().pets||[],owner=petOwner();
+ const add=btn('+ Добавить питомца',()=>{if(currentOwner(owner))openPet();},'btn pet-add');
+ add.setAttribute('aria-haspopup','dialog');host.append(add);
+ if(!pets.length){host.append(el('p','Добавь первого питомца. Фото можно выбрать позже.','pet-no-records'));return;}
+ const gallery=el('div',undefined,'pet-gallery');host.append(gallery);
+ pets.forEach((pet,i)=>{
+  const name=petName(pet),card=el('article',undefined,'card pet-tile');
+  card.dataset.notebookPet=pet.id;card.dataset.coat=String(i%4);
+  const show=()=>{if(currentOwner(owner)&&petData(pet.id))openPet(pet.id);};
+  const media=el('div',undefined,'pet-cover'),portrait=btn('',show,'pet-portrait');
+  portrait.setAttribute('aria-label','Открыть профиль · '+name);portrait.setAttribute('aria-haspopup','dialog');
+  petPicture(portrait,pet);
+  const picker=petPicker('','photo','image/*',async file=>{
+   const live=petData(pet.id);
+   if(!currentOwner(owner)||!live||!card.isConnected)return;
+   const before=live.photo;
+   picker.button.disabled=true;media.setAttribute('aria-busy','true');
+   try{
+    const data=await petImage(file);
+    if(!currentOwner(owner)||!petData(pet.id))return;
+    if(petData(pet.id).photo!==before){alert('Фотография уже изменилась. Выбери её ещё раз.');return;}
+    if(change(d=>{d.pets.find(p=>p.id===pet.id).photo=data;}))renderPets();
+   }catch(e){if(currentOwner(owner))alert(e.message||'Не удалось открыть фото.');}
+   finally{picker.button.disabled=false;media.removeAttribute('aria-busy');}
+  });
+  picker.input.className='pet-camera-input';
+  picker.button.className='pet-camera';picker.button.title=pet.photo?'Заменить фото':'Добавить фото';
+  picker.button.setAttribute('aria-label',picker.button.title+' · '+name);
+  picker.button.innerHTML='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" aria-hidden="true"><path d="M3 7h4l2-3h6l2 3h4q1 0 1 1v11q0 1-1 1H3q-1 0-1-1V8q0-1 1-1z"/><circle cx="12" cy="13" r="4"/></svg>';
+  media.append(portrait,picker.input,picker.button);
+  const info=el('div',undefined,'pet-tile-info'),title=el('h2',name);
+  title.title=name;info.append(title);
+  const meta=[pet.breed||pet.species,pet.age].filter(Boolean).join(' · ');
+  if(meta){const line=el('p',meta);line.title=meta;info.append(line);}
+  const edit=btn('Профиль',show,'btn secondary pet-edit');edit.setAttribute('aria-label','Профиль · '+name);edit.setAttribute('aria-haspopup','dialog');
+  card.append(media,info,edit);
+  root.PlannerPetCare?.mountPet(card,pet.id);gallery.append(card);
+ });
+}
+function closePet(){
+ petSession=null;root.OverviewFloatingWindows.close('petProfile');get('petProfileSource')?.replaceChildren();
+}
+function openPet(petId=null){
+ const windows=root.OverviewFloatingWindows,source=get('petProfileSource');
+ if(windows.isOpen('petProfile')&&petSession&&currentOwner(petSession)){
+  if(petSession.id===petId){windows.open('petProfile');return;}
+  if(petSession.dirty&&!confirm('Открыть другой профиль без сохранения изменений?'))return;
+ }
+ const original=petId?petData(petId):{id:id(),name:'',species:petSpecies[0],sex:'',age:'',weight:'',breed:'',sterilized:'',photo:'',history:'',food:'',visit:'',files:[]};
+ if(!original)return;
+ const base=JSON.parse(JSON.stringify(original)),draft=JSON.parse(JSON.stringify(original));
+ const session=petSession={...petOwner(),id:petId,dirty:false};
+ const live=()=>petSession===session&&currentOwner(session)&&windows.isOpen('petProfile');
+ const form=el('form');form.id='petProfileForm';form.autocomplete='off';
+ const notice=el('p',undefined,'pet-warning');notice.setAttribute('role','alert');
+ const actions=el('div',undefined,'pet-actions'),cancel=btn('Отмена',closePet,'btn ghost'),saveBtn=btn('Сохранить',null,'btn');
+ saveBtn.type='submit';saveBtn.id='petProfileSave';cancel.id='petProfileCancel';actions.append(cancel,saveBtn);
+ const preview=el('div',undefined,'pet-preview'),imageActions=el('div',undefined,'pet-picture-actions');
+ const header=el('div',undefined,'pet-top'),fields=el('div',undefined,'pet-fields'),more=el('details',undefined,'pet-more');
+ const identity=el('div',undefined,'pet-identity');
+ form.addEventListener('input',()=>{session.dirty=true;});
+ async function loadFile(readFile,update){
+  if(!live()||session.pending)return;
+  session.pending=true;saveBtn.disabled=true;notice.textContent='';
+  try{
+   const value=await readFile();
+   if(live()){update(value);session.dirty=true;}
+  }catch(e){if(live())notice.textContent=e.message||'Не удалось открыть файл.';}
+  finally{saveBtn.disabled=false;session.pending=false;}
+ }
+ const photo=petPicker('Добавить фото','photo','image/*',f=>loadFile(()=>petImage(f),value=>{draft.photo=value;drawPhoto();}));
+ const remove=btn('Убрать фото',()=>{if(!session.pending){draft.photo='';session.dirty=true;drawPhoto();}},'btn ghost');
+ remove.id='petPhotoRemove';
+ function drawPhoto(){
+  petPicture(preview,draft);photo.button.textContent=draft.photo?'Заменить фото':'Добавить фото';remove.hidden=!draft.photo;
+ }
+ drawPhoto();imageActions.append(photo.input,photo.button,remove);
+ const frame=el('div',undefined,'pet-identity-photo');frame.append(preview,imageActions);
+ const type=el('select');type.name='species';
+ const options=[...petSpecies];if(draft.species&&!options.includes(draft.species))options.push(draft.species);
+ for(const species of options)type.add(new Option(species,species));
+ type.value=draft.species||petSpecies[0];
+ type.onchange=()=>{draft.species=type.value;session.dirty=true;drawPhoto();};
+ function prop(key,title,kind='text'){
+  const control=el(kind==='textarea'?'textarea':'input');control.name=key;
+  if(kind!=='textarea')control.type=kind;
+  control.value=draft[key]??'';control.maxLength=2000;
+  if(key==='name'){control.required=true;control.placeholder='Как зовут питомца?';}
+  if(key==='visit'){control.min='1900-01-01';control.max='9998-12-31';}
+  const initial=control.value;
+  control.oninput=control.onchange=()=>{if(control.value!==initial)draft[key]=control.value;else if(key in base)draft[key]=base[key];else delete draft[key];session.dirty=true;};
+  return label(title,control);
+ }
+ identity.append(prop('name','Имя'),label('Вид',type),prop('breed','Порода'));header.append(frame,identity);
+ fields.append(prop('age','Возраст'),prop('weight','Вес'),prop('sex','Пол'),prop('sterilized','Стерилизация (да/нет)'));
+ const detailFields=el('div',undefined,'pet-fields pet-details');
+ const documents=el('section',undefined,'pet-documents'),docList=el('div');
+ const upload=petPicker('+ Документ','document','application/pdf,image/jpeg,image/png,image/webp',f=>loadFile(()=>petDocument(f),value=>{draft.files=[...(draft.files||[]),value];drawFiles();}));
+ function drawFiles(){
+  docList.replaceChildren();
+  for(const [index,file] of (draft.files||[]).entries()){
+   const row=el('div',undefined,'pet-file'),link=el('a',file.name);
+   if(/^data:(application\/pdf|image\/(jpeg|png|webp));base64,/.test(file.data))link.href=file.data;
+   link.download=file.name;
+   const del=btn('Убрать',()=>{draft.files.splice(index,1);session.dirty=true;drawFiles();},'btn ghost');
+   del.setAttribute('aria-label','Убрать документ · '+file.name);row.append(link,del);docList.append(row);
+  }
+ }
+ drawFiles();documents.append(docList,upload.input,upload.button,el('small','PDF или изображение до 250 КБ'));
+ detailFields.append(prop('food','Питание и время кормления','textarea'),prop('history','История болезни','textarea'));
+ more.append(el('summary','Питание, здоровье и документы'),detailFields,documents);
+ if(petId){
+  const del=btn('Удалить питомца',()=>{
+   if(!live()||!confirm('Удалить профиль «'+petName(base)+'» вместе с его датами и документами?'))return;
+   if(!samePetValue(base,petData(petId))){notice.textContent='Данные изменились. Открой профиль заново.';return;}
+   if(change(d=>{d.pets=d.pets.filter(p=>p.id!==petId);})){closePet();renderPets();}
+  },'btn ghost pet-delete');more.append(del);
+ }
+ form.append(header,fields,prop('visit','Плановый визит к ветеринару','date'),more,notice,actions);
+ form.onsubmit=event=>{
+  event.preventDefault();if(!live()||session.pending)return;
+  const name=form.elements.namedItem('name');if(!petId||name.value!==base.name)draft.name=name.value.trim();
+  if(!name.value.trim()){notice.textContent='Впиши имя питомца.';name.focus();return;}
+  const existing=petId?petData(petId):base;
+  const keys=Object.keys(draft).filter(key=>!samePetValue(base[key],draft[key]));
+  if(keys.includes('visit'))keys.push('visitTitle','visitCompletedDate');
+  if(!existing||keys.some(key=>!samePetValue(existing[key],base[key]))){
+   notice.textContent='Эти данные уже изменились. Открой профиль заново.';return;
+  }
+  if(petId&&!keys.length){closePet();return;}
+  const next={...existing};
+  for(const key of keys)if(key in draft)next[key]=draft[key];
+  if(keys.includes('visit')){delete next.visitCompletedDate;if(!next.visit)delete next.visitTitle;}
+  try{root.PetCareCore?.validatePet(next);}catch(e){notice.textContent=e.message;return;}
+  if(change(d=>{d.pets??=[];if(petId)d.pets[d.pets.findIndex(p=>p.id===petId)]=next;else d.pets.push(next);})){
+   closePet();renderPets();
+   const updated=[...get('notebookPets').querySelectorAll('[data-notebook-pet]')].find(card=>card.dataset.notebookPet===next.id);
+   updated?.querySelector('.pet-edit')?.focus({preventScroll:true});
+  }
+ };
+ source.replaceChildren(form);
+ windows.setTitle('petProfile',petId?'Профиль · '+petName(base).slice(0,100):'Новый питомец');
+ const dialog=windows.open('petProfile');
+ if(dialog){
+  dialog.querySelector('.overview-window-content').scrollTop=0;
+  dialog.onclose=()=>{if(!dialog.open&&petSession===session){petSession=null;source.replaceChildren();}};
+  if(!petId)form.elements.namedItem('name').focus({preventScroll:true});
+ }
+}
+
 function renderDaily(){const h=get('notebookDaily');h.replaceChildren();const day=field(today(),draw,{type:'date',label:'Дата активности'});h.append(day);const content=el('div');h.append(content);function draw(date){content.replaceChildren();const offset=Math.floor((Date.parse(date+'T12:00:00Z')-Date.parse(date.slice(0,4)+'-01-01T12:00:00Z'))/86400000);if(!Number.isFinite(offset))return;const difficulty=offset<120?'Начальный':offset<245?'Средний':'Продвинутый';const level=offset<120?0:offset<245?1:2;const a=offset%17+3+level*13,b=offset%11+2+level*4,n=offset%7+2+level*3;const activities=[['Числовая последовательность',Array.from({length:4},(_,i)=>a+i*n).join(', ')+', ?',String(a+4*n)],['Устный счёт',a+' × '+b+' + '+n+' = ?',String(a*b+n)],['Логика','В ряду '+[a,a+n,a+2*n,a+3*n+1,a+4*n].join(', ')+' одно число нарушает закономерность. Какое?',String(a+3*n+1)]];const solution=[1,2,3,4,3,4,1,2,2,1,4,3,4,3,2,1].map(x=>(x+offset)%4+1);const cells=solution.map((n,i)=>(i+offset)%3===0?'·':n);activities.push(['Мини-судоку 4×4','Заполни пропуски: '+Array.from({length:4},(_,i)=>cells.slice(i*4,i*4+4).join(' ')).join(' / ')+'. В каждой строке, столбце и квадрате 2×2 — цифры 1–4.',Array.from({length:4},(_,i)=>solution.slice(i*4,i*4+4).join(' ')).join(' / ')]);const game=activities[offset%4];content.append(el('p',difficulty+' · день '+(offset+1)),el('h3',game[0]),el('p',game[1]));const answer=el('details');answer.append(el('summary','Проверить ответ'),el('p',game[2]));content.append(answer);const check=el('input');check.type='checkbox';check.checked=!!read().daily?.[date];check.onchange=()=>change(d=>{d.daily??={};d.daily[date]=check.checked});content.append(label('Выполнено',check))}draw(day.value)}
 function importCourses(){const existing=state.developmentItems||[],added=notebookCourseSeed.concat([{name:'Introduction to teaching grammar',url:'https://www.teachingenglish.org.uk/pathways/introduction-to-teaching-grammar',month:'2027-03',notes:'Методика преподавания грамматики · около 2 часов',context:'work',priceCents:0,done:false},{name:'Introduction to teaching speaking',url:'https://www.teachingenglish.org.uk/pathways/introduction-to-teaching-speaking',month:'2027-04',notes:'Методика преподавания говорения · около 2 часов',context:'work',priceCents:0,done:false}]).filter(x=>!existing.some(e=>e.name===x.name&&e.month===x.month));if(!added.length){toast('Курсы уже в таблице');return}if(!confirm('Добавить '+added.length+' курсов в план развития на 2027 год?'))return;const before=state.developmentItems;state.developmentItems=[...existing,...added.map(x=>({...x,id:id()}))];if(save()===false){state.developmentItems=before;return}developmentRenderTraining();toast('Курсы добавлены')}
 function init(){
@@ -47,6 +247,9 @@ function init(){
  const header=get('monthPrioritiesTitle')?.parentElement; if(header){const bar=el('div',undefined,'notebook-icons');for(const [symbol,title,key] of [['📚','Мои книги','notebookBooks'],['🎓','Баланс учеников','students'],['ES','Испанский на 5 минут','notebookSpanish'],['Годовой обход','Годовой обход','annualHealth']]){const b=btn(symbol,()=>key==='annualHealth'?root.PlannerAnnualHealth.open():key==='students'?root.PlannerFinanceWorkspace.open('students'):root.OverviewFloatingWindows.open(key),'btn ghost');b.title=title;b.setAttribute('aria-label',title);bar.append(b)}header.append(bar)}
  const dev=get('developmentTraining');if(dev){const bar=el('div',undefined,'notebook-icons');const map=btn('⌘',()=>{const dialog=root.OverviewFloatingWindows.open('developmentMap');dialog?.classList.add('notebook-map-window')},'btn ghost');map.title='Карта развития';map.setAttribute('aria-label','Карта развития');bar.append(map,btn('365 активностей',()=>root.OverviewFloatingWindows.open('notebookDaily')),btn('Загрузить курсы 2027',importCourses));dev.prepend(bar)}
  const schedule=get('plannerScheduleHost');if(schedule){const hint=schedule.querySelector('.planner-schedule-heading .small');if(hint)hint.hidden=true;}
+ const profile=el('div');profile.id='petProfileSource';profile.hidden=true;document.body.append(profile);
+ root.OverviewFloatingWindows.register('petProfile',{title:'Профиль питомца',source:profile.id});
+ document.addEventListener('planner:scope-change',()=>{petSession=null;profile.replaceChildren();});
  const pets=get('pets');if(pets){const content=el('div');content.id='notebookPets';pets.append(content)}
  const old=renderAll;renderAll=function(...args){const result=old.apply(this,args);renderProject();renderPets();return result};
  const before=openPlannerView;openPlannerView=function(...args){const result=before.apply(this,args);renderProject();if(args[0]==='pets')renderPets();return result};
