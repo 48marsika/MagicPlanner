@@ -1,24 +1,32 @@
-const BUILD='60';
+const BUILD='61';
 const CACHE='magic-planner-v'+BUILD;
 const scope=new URL(self.registration.scope);
 const shell=new URL('index.html?planner-build='+BUILD,scope);
+// Reuse existing assets verbatim. Each resource must have exactly the
+// revision requested by the shell before this cache can take over.
+const controlsRelease=new Set(['planner-controls.js','planner-controls.css','pet-care.css','project-workspace.css','quarterly-budget.css']);
+function releaseFile(path){
+  const revision=BUILD==='61' && !controlsRelease.has(path) ? '60' : BUILD;
+  return [new URL(path+'?planner-build='+revision,scope),'/* Magic Planner build: '+revision+' */'];
+}
 const releaseAssets=[
   [shell,'data-planner-build="'+BUILD+'"'],
-  [new URL('cabinet.css?planner-build='+BUILD,scope),'/* Magic Planner build: '+BUILD+' */'],
-  ...['cabinet.js','planner.js','appearance.js','persistence.js','cloud.js','treasury-table.js','development.js','workspace.js','planner-sections.js','overview-floating.js','schedule.js','schedule-lesson-students.js','schedule-students.js','schedule-import.js','builder-blocks.js','sidebar-builder.js','review-seed.js','shell-design.js','mindmap.js','schedule-categories.js','work-panels.js','dashboard.js','workload.js','goal-links.js','print.js','appearance.css','treasury-table.css','development.css','workspace.css','planner-sections.css','overview-floating.css','schedule.css','schedule-lesson-students.css','schedule-students.css','schedule-import.css','builder-blocks.css','sidebar-builder.css','shell-design.css','mindmap.css','schedule-categories.css','work-panels.css','dashboard.css','workload.css','goal-links.css','print.css'].map(path=>[new URL(path+'?planner-build='+BUILD,scope),'/* Magic Planner build: '+BUILD+' */'])
+  releaseFile('cabinet.css'),
+  ...['cabinet.js','planner.js','appearance.js','persistence.js','cloud.js','treasury-table.js','development.js','workspace.js','planner-sections.js','overview-floating.js','schedule.js','schedule-lesson-students.js','schedule-students.js','schedule-import.js','builder-blocks.js','sidebar-builder.js','review-seed.js','shell-design.js','mindmap.js','schedule-categories.js','work-panels.js','dashboard.js','workload.js','goal-links.js','print.js','appearance.css','treasury-table.css','development.css','workspace.css','planner-sections.css','overview-floating.css','schedule.css','schedule-lesson-students.css','schedule-students.css','schedule-import.css','builder-blocks.css','sidebar-builder.css','shell-design.css','mindmap.css','schedule-categories.css','work-panels.css','dashboard.css','workload.css','goal-links.css','print.css'].map(releaseFile)
 ];
-releaseAssets.push(...['planner-spaces.js','planner-spaces.css','workspace-tools.js','workspace-tools.css','finance-workspace.js','finance-workspace.css','overview-compact.js','overview-compact.css','focus-habits.js','focus-habits.css','personal-canvas.js','personal-canvas.css'].map(path=>[new URL(path+'?planner-build='+BUILD,scope),'/* Magic Planner build: '+BUILD+' */']));
-releaseAssets.push(...['molva-launch-core.js','molva-launch.js','molva-launch.css'].map(path=>[new URL(path+'?planner-build='+BUILD,scope),'/* Magic Planner build: '+BUILD+' */']));
+releaseAssets.push(...['planner-spaces.js','planner-spaces.css','workspace-tools.js','workspace-tools.css','finance-workspace.js','finance-workspace.css','overview-compact.js','overview-compact.css','focus-habits.js','focus-habits.css','personal-canvas.js','personal-canvas.css'].map(releaseFile));
+releaseAssets.push(...['molva-launch-core.js','molva-launch.js','molva-launch.css'].map(releaseFile));
 const assets=['assets/cozy-companions.webp','manifest.webmanifest?v=15','planner-icon.svg','planner-icon-192.png','planner-icon-512.png'].map(path=>new URL(path,scope));
-releaseAssets.push(...['record-links.js', 'planner-safety.js', 'planner-life.js', 'planner-ux.js', 'work-coach.js', 'project-planning.js', 'learning-workspace.js', 'finance-planning.js', 'home-routines.js', 'planner-safety.css', 'planner-life.css', 'planner-ux.css', 'work-coach.css', 'project-planning.css', 'learning-workspace.css', 'finance-planning.css', 'home-routines.css'].map(path=>[new URL(path+'?planner-build='+BUILD,scope),'/* Magic Planner build: '+BUILD+' */']));
-releaseAssets.push(...['quarterly-budget.js','quarterly-budget.css','today-schedule.js','today-schedule.css','compact-chrome.js','compact-chrome.css'].map(path=>[new URL(path+'?planner-build='+BUILD,scope),'/* Magic Planner build: '+BUILD+' */']));
-releaseAssets.push(...['project-week.js','project-workspace.js','project-workspace.css'].map(path=>[new URL(path+'?planner-build='+BUILD,scope),'/* Magic Planner build: '+BUILD+' */']));
-releaseAssets.push(...['personal-wishes.js','personal-calendar.js','personal-workspace.js','personal-workspace.css'].map(path=>[new URL(path+'?planner-build='+BUILD,scope),'/* Magic Planner build: '+BUILD+' */']));
-releaseAssets.push(...['balance-wheel.js','balance-wheel.css','personal-unified.css'].map(path=>[new URL(path+'?planner-build='+BUILD,scope),'/* Magic Planner build: '+BUILD+' */']));
-releaseAssets.push(...['notebook-additions.js','notebook-additions.css','marketing-template-core.js','marketing-workspace.js','marketing-workspace.css'].map(path=>[new URL(path+'?planner-build='+BUILD,scope),'/* Magic Planner build: '+BUILD+' */']));
-releaseAssets.push(...['pet-care.js','pet-care.css','spanish-practice.js','spanish-practice.css'].map(path=>[new URL(path+'?planner-build='+BUILD,scope),'/* Magic Planner build: '+BUILD+' */']));
-releaseAssets.push(...['annual-health.js','annual-health.css'].map(path=>[new URL(path+'?planner-build='+BUILD,scope),'/* Magic Planner build: '+BUILD+' */']));
-releaseAssets.push(...["year-art.js","year-links.js","year-extras.js","year-extras.css","my-year.js","my-year.css"].map(path=>[new URL(path+'?planner-build='+BUILD,scope),'/* Magic Planner build: '+BUILD+' */']));
+releaseAssets.push(...['record-links.js', 'planner-safety.js', 'planner-life.js', 'planner-ux.js', 'work-coach.js', 'project-planning.js', 'learning-workspace.js', 'finance-planning.js', 'home-routines.js', 'planner-safety.css', 'planner-life.css', 'planner-ux.css', 'work-coach.css', 'project-planning.css', 'learning-workspace.css', 'finance-planning.css', 'home-routines.css'].map(releaseFile));
+releaseAssets.push(...['quarterly-budget.js','quarterly-budget.css','today-schedule.js','today-schedule.css','compact-chrome.js','compact-chrome.css'].map(releaseFile));
+releaseAssets.push(...['project-week.js','project-workspace.js','project-workspace.css'].map(releaseFile));
+releaseAssets.push(...['personal-wishes.js','personal-calendar.js','personal-workspace.js','personal-workspace.css'].map(releaseFile));
+releaseAssets.push(...['balance-wheel.js','balance-wheel.css','personal-unified.css'].map(releaseFile));
+releaseAssets.push(...['notebook-additions.js','notebook-additions.css','marketing-template-core.js','marketing-workspace.js','marketing-workspace.css'].map(releaseFile));
+releaseAssets.push(...['pet-care.js','pet-care.css','spanish-practice.js','spanish-practice.css'].map(releaseFile));
+releaseAssets.push(...['annual-health.js','annual-health.css'].map(releaseFile));
+releaseAssets.push(...["year-art.js","year-links.js","year-extras.js","year-extras.css","my-year.js","my-year.css"].map(releaseFile));
+releaseAssets.push(...["planner-controls.js","planner-controls.css"].map(releaseFile));
 const releaseUrls=new Set(releaseAssets.map(([url])=>url.href));
 
 self.addEventListener('install', event=>{

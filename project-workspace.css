@@ -1,4 +1,4 @@
-/* Magic Planner build: 60 */
+/* Magic Planner build: 61 */
 #projects.project-workspace-ready {
   --project-summary-columns:4;
   --project-stage-columns:3;
@@ -123,7 +123,7 @@
 #projects.project-workspace-ready .project-week-card-title { display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:3;overflow:hidden;font-size:13px;font-weight:650;line-height:1.4 }
 #projects.project-workspace-ready .project-week-card-detail { display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;overflow:hidden;margin-top:4px;font-size:12px;line-height:1.4;color:var(--muted) }
 #projects.project-workspace-ready .project-week-badges { display:flex;align-items:center;flex-wrap:wrap;gap:4px;margin-top:6px;font-size:11px;line-height:1.35;color:var(--muted) }
-#projects.project-workspace-ready .project-week-badges>span { max-width:100%;padding:2px 4px;border-radius:5px;background:var(--theme-soft);overflow-wrap:anywhere }
+#projects.project-workspace-ready .project-week-badges>span { max-width:100%;padding:2px 4px;border-radius:9px;background:var(--theme-soft);overflow-wrap:anywhere }
 #projects.project-workspace-ready .project-week-unscheduled { margin:0;padding:10px 12px;border:1px solid var(--line);border-radius:12px;background:var(--panel);min-width:0 }
 #projects.project-workspace-ready .project-week-unscheduled>summary { cursor:pointer;font-size:13px;font-weight:600;line-height:1.45 }
 #projects.project-workspace-ready .project-week-unscheduled .project-week-card { margin-top:8px }

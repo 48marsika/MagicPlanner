@@ -699,7 +699,7 @@ body input[type=file]:focus-visible{outline:2px solid var(--accent);outline-offs
 <link rel="stylesheet" href="./planner-spaces.css?planner-build=60">
 <link rel="stylesheet" href="./workspace-tools.css?planner-build=60">
 <link rel="stylesheet" href="./marketing-workspace.css?planner-build=60">
-<link rel="stylesheet" href="./pet-care.css?planner-build=60">
+<link rel="stylesheet" href="./pet-care.css?planner-build=61">
 <link rel="stylesheet" href="./spanish-practice.css?planner-build=60">
 <link rel="stylesheet" href="./annual-health.css?planner-build=60">
 <link rel="stylesheet" href="./molva-launch.css?planner-build=60">
@@ -712,7 +712,7 @@ body input[type=file]:focus-visible{outline:2px solid var(--accent);outline-offs
 <link rel="stylesheet" href="./planner-ux.css?planner-build=60">
 <link rel="stylesheet" href="./work-coach.css?planner-build=60">
 <link rel="stylesheet" href="./project-planning.css?planner-build=60">
-<link rel="stylesheet" href="./project-workspace.css?planner-build=60">
+<link rel="stylesheet" href="./project-workspace.css?planner-build=61">
 <link rel="stylesheet" href="./personal-workspace.css?planner-build=60">
 <link rel="stylesheet" href="./personal-unified.css?planner-build=60">
 <link rel="stylesheet" href="./balance-wheel.css?planner-build=60">
@@ -720,12 +720,13 @@ body input[type=file]:focus-visible{outline:2px solid var(--accent);outline-offs
 <link rel="stylesheet" href="./finance-planning.css?planner-build=60">
 <link rel="stylesheet" href="./home-routines.css?planner-build=60">
 <link rel="stylesheet" href="./overview-compact.css?planner-build=60">
-<link rel="stylesheet" href="./quarterly-budget.css?planner-build=60">
+<link rel="stylesheet" href="./quarterly-budget.css?planner-build=61">
 <link rel="stylesheet" href="./today-schedule.css?planner-build=60">
 <link rel="stylesheet" href="./compact-chrome.css?planner-build=60">
 <link rel="stylesheet" href="./notebook-additions.css?planner-build=60">
+<link rel="stylesheet" href="./planner-controls.css?planner-build=61">
 </head>
-<body data-planner-build="60" data-theme="emerald" data-device="auto">
+<body data-planner-build="61" data-theme="emerald" data-device="auto">
 <div class="app">
   <div class="planner-masthead">
     <button id="cabinetHome" class="brand-button" type="button"><span aria-hidden="true">✦</span> Magic Planner</button>
@@ -1135,7 +1136,7 @@ body input[type=file]:focus-visible{outline:2px solid var(--accent);outline-offs
 <div class="savings52-emblem" aria-hidden="true"><svg viewBox="0 0 120 120" fill="none"><path d="M29 49c8-14 24-21 41-16l15-9 2 20c8 5 13 13 14 22h9v19h-14l-7 16H76l-3-12H49l-5 12H31l-1-19c-9-7-12-17-8-27-10 2-14-2-12-9 1-4 6-6 10-3" stroke="currentColor" stroke-width="4.5" stroke-linecap="round" stroke-linejoin="round"/><path d="M49 39h18M55 11v13" stroke="currentColor" stroke-width="4.5" stroke-linecap="round"/><circle cx="85" cy="59" r="3" fill="currentColor"/><circle cx="55" cy="11" r="8" stroke="currentColor" stroke-width="3"/></svg></div>
 </div>
 <div class="row-between savings-pot-toolbar"><label>Моя копилка <select id="savingsPotPicker" aria-label="Выбрать копилку"></select></label><button id="addSavingsPot" class="btn secondary">+ Копилка</button></div>
-<form id="savings52Form" class="savings52-form"><label>Название<input id="savingsPotName" type="text" maxlength="100" placeholder="Например, на отпуск"></label><label>Хочу накопить, ₽<input id="savings52Target" type="text" inputmode="decimal" placeholder="Например, 52 000" required></label><label>Количество недель<input id="savingsWeeks" type="number" min="1" max="260" step="1" value="52" list="savingsWeekPresets" required><datalist id="savingsWeekPresets"><option value="12"><option value="26"><option value="52"><option value="104"></datalist></label><button class="btn" type="submit">Создать копилку</button></form>
+<form id="savings52Form" class="savings52-form"><label>Название<input id="savingsPotName" type="text" maxlength="100" placeholder="Например, на отпуск"></label><label>Хочу накопить, ₽<input id="savings52Target" type="text" inputmode="decimal" placeholder="Например, 52 000" required></label><div class="savings-weeks"><label for="savingsWeeks">Количество недель</label><div><input id="savingsWeeks" type="number" min="1" max="260" step="1" value="52" required><div id="savingsWeekPresets" role="group" aria-label="Быстрый выбор количества недель"><button type="button" value="12">12</button><button type="button" value="26">26</button><button type="button" value="52">52</button><button type="button" value="104">104</button></div></div></div><button class="btn" type="submit">Создать копилку</button></form>
 <p class="small" id="savings52Message" role="status"></p>
 <div id="savings52Active" hidden>
 <div id="savings52Stats" class="budget-kpis" aria-live="polite"></div>
@@ -1292,6 +1293,7 @@ body input[type=file]:focus-visible{outline:2px solid var(--accent);outline-offs
 <script src="./year-art.js?planner-build=60"></script>
 <script src="./year-extras.js?planner-build=60"></script>
 <script src="./my-year.js?planner-build=60"></script>
+<script src="./planner-controls.js?planner-build=61"></script>
 <script src="./workspace-tools.js?planner-build=60"></script>
 <script src="./focus-habits.js?planner-build=60"></script>
 <script src="./personal-canvas.js?planner-build=60"></script>

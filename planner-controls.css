@@ -1,0 +1,139 @@
+/* Magic Planner build: 61 */
+/* Inherit the active palette, including month art and custom accents. */
+body {
+  --choice-hover:var(--theme-soft);
+  --choice-radius:calc(var(--control-radius,12px) - 3px);
+  accent-color:var(--accent-dark);
+  -webkit-tap-highlight-color:color-mix(in srgb,var(--accent) 15%,transparent);
+}
+@supports (color:color-mix(in srgb,currentColor,transparent)) {
+  body { --choice-hover:color-mix(in srgb,var(--accent) 12%,var(--panel-strong)) }
+}
+:where(body) :where(a:any-link) { color:var(--accent);text-underline-offset:.18em }
+body :where([tabindex],[contenteditable],a,summary,button,input,textarea,select):focus-visible {
+  outline:2px solid var(--accent);outline-offset:2px;
+}
+body :where(summary,[role=button],a:any-link) { border-radius:var(--choice-radius) }
+body input[type=radio] { accent-color:var(--accent-dark);border-radius:50% }
+@media (forced-colors:none) {
+  body input:autofill,body textarea:autofill,body select:autofill {
+    box-shadow:inset 0 0 0 100vmax var(--theme-soft);
+    -webkit-text-fill-color:var(--text);caret-color:var(--text);
+  }
+}
+body input[type=color] { border-radius:var(--control-radius);border:1px solid var(--line);background:var(--panel-strong) }
+body input[type=color]::-webkit-color-swatch-wrapper { padding:1px }
+body input[type=color]::-webkit-color-swatch { border-radius:8px;border-color:var(--line) }
+body input[type=color]::-moz-color-swatch { border-radius:8px;border-color:var(--line) }
+body input:is([type=date],[type=month],[type=time],[type=datetime-local])::-webkit-calendar-picker-indicator {
+  cursor:pointer;border-radius:6px;
+}
+body input::-webkit-datetime-edit-fields-wrapper { border-radius:6px }
+body input:is([type=date],[type=month],[type=time],[type=datetime-local])::-webkit-datetime-edit:focus {
+  color:var(--text);background:var(--theme-soft);
+}
+
+/* Both the native picker and the compatibility menu share the same rows. */
+body select {
+  min-width:0;max-width:100%;align-items:center;text-overflow:ellipsis;
+}
+.planner-schedule-form-grid>label { min-width:0;align-content:start }
+body .planner-picker {
+  position:fixed;inset:auto;z-index:2147483646;margin:0;
+  box-sizing:border-box;padding:5px;border:1px solid var(--line);border-radius:16px;
+  color:var(--text);background:var(--panel-strong);font:inherit;
+  box-shadow:0 10px 32px color-mix(in srgb,var(--text) 17%,transparent);
+  overflow:auto;overscroll-behavior:contain;scrollbar-color:var(--accent) transparent;
+  max-width:calc(100vw - 16px);user-select:none;touch-action:pan-y;
+}
+body .planner-picker .picker-group,body select optgroup {
+  font-size:.9em;font-weight:650;color:var(--muted);background:var(--panel-strong);padding:4px;
+}
+body select option,body .planner-picker [role=option] {
+  box-sizing:border-box;min-width:0;padding:7px 10px;border:0;border-radius:var(--choice-radius);
+  font:inherit;font-size:max(14px,1em);line-height:1.35;text-align:start;
+  white-space:normal;overflow-wrap:anywhere;cursor:pointer;
+  background:var(--panel-strong);color:var(--text);scroll-margin-block:5px;
+}
+body select option:disabled,body .planner-picker [aria-disabled=true] {
+  color:var(--muted);cursor:default;font-weight:400;
+}
+body select option:enabled:hover,
+body .planner-picker [role=option]:not([aria-disabled=true]):hover,
+body .planner-picker [role=option][data-active] {
+  color:var(--text);background:var(--choice-hover);
+}
+body select option:checked,body select:focus option:checked,body .planner-picker [role=option][aria-selected=true] {
+  background:var(--accent-dark);color:var(--on-accent);font-weight:600;
+}
+body select option:checked:disabled,body .planner-picker [aria-selected=true][aria-disabled=true] {
+  background:var(--theme-soft);color:var(--muted);
+}
+body select option:focus-visible,body .planner-picker [role=option][data-active] {
+  outline:2px solid currentColor;outline-offset:-3px;
+}
+body .planner-picker [role=option] {
+  display:flex;align-items:center;gap:12px;min-height:36px;
+}
+body .planner-picker [aria-selected=true]::after {
+  content:"✓";margin-inline-start:auto;flex:none;
+}
+body select[multiple] option:checked {
+  background-image:linear-gradient(var(--accent-dark),var(--accent-dark));
+  -webkit-text-fill-color:var(--on-accent);
+}
+
+@supports (appearance:base-select) and selector(select::picker(select)) {
+  @media (forced-colors:none) {
+    body select:where(:not([multiple],[size]),[size="1"]:not([multiple]),[size="0"]:not([multiple])),
+    body select:where(:not([multiple],[size]),[size="1"]:not([multiple]),[size="0"]:not([multiple]))::picker(select) {
+      appearance:base-select;
+    }
+    /* These full-width controls previously used display:block, which pushes
+       the native picker icon onto a separate line in customizable selects. */
+    body :is(#plannerDensity,.molva-card select,.smm-dashboard .smm-table-scroll select,
+             .balance-wheel-dialog #balanceAreaForm select):not([multiple],[hidden]) {
+      display:flex;align-items:center;justify-content:space-between;
+    }
+    body select::picker(select) {
+      box-sizing:border-box;padding:5px;margin-block:5px;
+      border:1px solid var(--line);border-radius:16px;
+      color:var(--text);background:var(--panel-strong);font:inherit;
+      box-shadow:0 10px 32px color-mix(in srgb,var(--text) 17%,transparent);
+      min-width:min(max(anchor-size(width),9rem),calc(100vw - 16px));max-width:calc(100vw - 16px);
+      max-height:min(22rem,55dvh);overflow:auto;overscroll-behavior:contain;
+      scrollbar-color:var(--accent) transparent;
+    }
+    body select:open { border-color:var(--accent) }
+    body select:not([multiple]) { justify-content:space-between }
+    body select::picker-icon { color:var(--accent);align-self:center;flex:none }
+    body select:open::picker-icon { transform:rotate(180deg) }
+    body select:not([multiple]) option {
+      min-height:36px;align-items:center;gap:12px;
+    }
+    body select option::checkmark {
+      order:1;margin-inline-start:auto;flex:none;color:inherit;
+    }
+  }
+}
+@media (pointer:coarse) {
+  body select:not([multiple]) option,body .planner-picker [role=option] { min-height:44px }
+}
+@media (forced-colors:active) {
+  body select option:checked { background:Highlight;color:HighlightText;-webkit-text-fill-color:currentColor }
+}
+
+/* Presets are buttons so a free number of weeks never opens an OS suggestion menu. */
+.savings52-form .savings-weeks { display:grid;gap:7px;min-width:min(100%,245px);flex:1 }
+.savings-weeks>div,#savingsWeekPresets { display:flex;align-items:center;gap:3px }
+.savings-weeks #savingsWeeks { flex:1;min-width:64px;width:0;padding-inline:8px }
+#savingsWeekPresets button {
+  font:inherit;font-size:13px;font-weight:600;color:var(--text);background:var(--panel-strong);
+  border:1px solid var(--line);border-radius:var(--control-radius);min-width:36px;min-height:40px;padding:4px;
+}
+#savingsWeekPresets button:is(:hover,:focus-visible) { background:var(--choice-hover);border-color:var(--accent) }
+#savingsWeekPresets button[aria-pressed=true] { color:var(--on-accent);background:var(--accent-dark) }
+@media (max-width:460px) {
+  .savings52-form .savings-weeks { flex-basis:100% }
+  .savings-weeks>div { flex-wrap:wrap }
+}
