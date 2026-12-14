@@ -1,4 +1,4 @@
-/* Magic Planner build: 59 */
+/* Magic Planner build: 60 */
 /* A weekly projection of canonical project cards; only explicit deadline actions write. */
 (function(root){
  'use strict';

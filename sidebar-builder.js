@@ -1,8 +1,8 @@
-/* Magic Planner build: 59 */
+/* Magic Planner build: 60 */
 (function(root){
   'use strict';
   const builtins=[
-    ['overview','Обзор','◈'],['planning','Кабинет','▦'],['work','Работа','◫'],['development','Моё развитие','✧'],
+    ['overview','Обзор','◈'],['myYear','Мой 2027','✦'],['planning','Кабинет','▦'],['work','Работа','◫'],['development','Моё развитие','✧'],
     ['self','Я','◉'],['treasury','Финансы','₽'],['projects','Проект','▤'],['personal','Личное','♡'],['misc','Дом','♧'],['pets','Питомцы','🐾'],['other','Прочее','▧'],['settings','Настройки','⚙']
   ];
   const builtinIds=new Set(builtins.map(item=>item[0]));
@@ -38,7 +38,10 @@
     }
     for(const [id,label]of builtins)if(!seen.has(id))sections.push({id,title:label,builtin:true,hidden:false,blocks:[]});
     const home=sections.find(section=>section.id==='overview');
-    return {...copy(raw),version:1,sections:home?[home,...sections.filter(section=>section!==home)]:sections,blocks};
+    const sorted=home?[home,...sections.filter(section=>section!==home)]:sections;
+    // Place the new page second only for first use. Honour later custom reordering.
+    if(!seen.has('myYear'))sorted.splice(1,0,sorted.splice(sorted.findIndex(x=>x.id==='myYear'),1)[0]);
+    return {...copy(raw),version:1,sections:sorted,blocks};
   }
   function assertConfig(value){
     if(!object(value)||!Array.isArray(value.sections)||!Array.isArray(value.blocks))throw new Error('Не удалось прочитать структуру разделов.');

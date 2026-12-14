@@ -1,4 +1,4 @@
-/* Magic Planner build: 59 */
+/* Magic Planner build: 60 */
 /* Personal views reuse canonical tasks, events, trip preparations and shared materials. */
 (function(root){
   'use strict';

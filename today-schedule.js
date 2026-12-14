@@ -1,4 +1,4 @@
-/* Magic Planner build: 59 */
+/* Magic Planner build: 60 */
 /* A single-day schedule view of the existing account-owned event records. */
 (function(root){
  'use strict';

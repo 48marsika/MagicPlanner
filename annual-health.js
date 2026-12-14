@@ -1,4 +1,4 @@
-/* Magic Planner build: 59 */
+/* Magic Planner build: 60 */
 /* A personal yearly checklist; opening it never creates medical appointments or saved rows. */
 (function(root){
  'use strict';

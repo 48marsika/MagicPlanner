@@ -1,4 +1,4 @@
-const BUILD='59';
+const BUILD='60';
 const CACHE='magic-planner-v'+BUILD;
 const scope=new URL(self.registration.scope);
 const shell=new URL('index.html?planner-build='+BUILD,scope);
@@ -18,6 +18,7 @@ releaseAssets.push(...['balance-wheel.js','balance-wheel.css','personal-unified.
 releaseAssets.push(...['notebook-additions.js','notebook-additions.css','marketing-template-core.js','marketing-workspace.js','marketing-workspace.css'].map(path=>[new URL(path+'?planner-build='+BUILD,scope),'/* Magic Planner build: '+BUILD+' */']));
 releaseAssets.push(...['pet-care.js','pet-care.css','spanish-practice.js','spanish-practice.css'].map(path=>[new URL(path+'?planner-build='+BUILD,scope),'/* Magic Planner build: '+BUILD+' */']));
 releaseAssets.push(...['annual-health.js','annual-health.css'].map(path=>[new URL(path+'?planner-build='+BUILD,scope),'/* Magic Planner build: '+BUILD+' */']));
+releaseAssets.push(...["year-art.js","year-links.js","year-extras.js","year-extras.css","my-year.js","my-year.css"].map(path=>[new URL(path+'?planner-build='+BUILD,scope),'/* Magic Planner build: '+BUILD+' */']));
 const releaseUrls=new Set(releaseAssets.map(([url])=>url.href));
 
 self.addEventListener('install', event=>{
