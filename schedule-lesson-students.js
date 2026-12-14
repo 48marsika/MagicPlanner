@@ -1,4 +1,4 @@
-/* Magic Planner build: 58 */
+/* Magic Planner build: 59 */
 /* Lesson selection reads an account-scoped catalog; it never creates payments. */
 (function(root){
   'use strict';

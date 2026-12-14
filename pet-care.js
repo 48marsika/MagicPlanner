@@ -1,4 +1,4 @@
-/* Magic Planner build: 58 */
+/* Magic Planner build: 59 */
 /* Pet dates have one canonical record, read by both the pet card and Today. */
 (function(root){
  'use strict';
@@ -86,8 +86,20 @@
   const room=Math.max(0,limit-now.length);
   list(host,later.slice(0,room));fold('Дальше',later.slice(room));
  }
- function compact(host,petId){const c={...owner(),petId},all=Core.entries(state,{petId,includeDone:true}),rows=all.filter(r=>!r.done);host.replaceChildren();const head=el('div',null,'pet-care-heading');head.append(el('h3','Что скоро'),button('+ Дата',()=>open(petId),c,'btn secondary'));host.append(head);if(rows.length){upcoming(host,rows,3,false);}else host.append(el('p',all.length?'Все запланированные даты выполнены.':'Ближайших дат нет. Добавь свою дату.','pet-care-empty'));if(all.length>3||all.length>rows.length)host.append(button('Все даты',()=>open(petId),c));}
- function mountPet(card,petId){if(!ready||!safeId(petId))return;let host=[...card.children].find(n=>n.classList.contains('pet-care-compact'));if(!host){host=el('section',null,'pet-care-compact');host.dataset.petCarePet=petId;const heading=card.querySelector('h2');if(heading)heading.after(host);else card.prepend(host);}try{compact(host,petId);}catch(e){host.remove();}}
+ function compact(host,petId){const c={...owner(),petId},all=Core.entries(state,{petId,includeDone:true}),rows=all.filter(r=>!r.done);host.replaceChildren();const head=el('div',null,'pet-care-heading');head.append(el('h3','Что скоро'),button('+ Дата',()=>open(petId),c,'btn secondary'));host.append(head);
+  if(rows.length){
+   const next=rows.find(r=>r.date>=dateToday())||rows[rows.length-1];
+   const list=el('ul',null,'pet-care-list');list.append(row(next,c));host.append(list);
+   if(rows.length>1){
+    const rest=el('details',null,'pet-care-fold');
+    const others=rows.filter(r=>r!==next),overdue=others.filter(r=>r.date<dateToday()).length;
+    const title='Ещё · '+others.length+(overdue?' (прошло '+overdue+')':'');
+    const items=el('ul',null,'pet-care-list');for(const r of others)items.append(row(r,c));
+    rest.append(el('summary',title),items);host.append(rest);
+   }
+  }else host.append(el('p',all.length?'Всё выполнено':'Ближайших дат нет','pet-care-empty'));
+  if(all.length>rows.length)host.append(button('Все даты',()=>open(petId),c,'btn ghost pet-all-dates'));}
+ function mountPet(card,petId){if(!ready||!safeId(petId))return;let host=[...card.children].find(n=>n.classList.contains('pet-care-compact'));if(!host){host=el('section',null,'pet-care-compact');host.dataset.petCarePet=petId;if(card.classList.contains('pet-tile'))card.append(host);else card.prepend(host);}try{compact(host,petId);}catch(e){host.remove();}}
  function renderToday(){const schedule=get('plannerTodaySchedule');if(!schedule)return;let host=get('petCareToday');if(!host){host=el('section',null,'pet-care-today');host.id='petCareToday';host.setAttribute('aria-label','Что скоро у питомцев');schedule.after(host);}host.hidden=!pets().length;if(host.hidden)return;host.replaceChildren();const head=el('div',null,'pet-care-heading'),firstId=pets()[0].id;head.append(el('h3','Питомцы · что скоро'),button('+ Дата',()=>open(firstId),{...owner(),petId:firstId},'btn ghost'));host.append(head);const rows=Core.entries(state);if(rows.length){upcoming(host,rows,4,true);}else host.append(el('p','Ближайших дат нет.','pet-care-empty'));}
  function input(labelText,id,type,value){const label=el('label',labelText),field=el('input');field.id=id;field.name=id;field.type=type;field.value=value||'';label.append(field);return {label,field};}
  function drawEditor(force=false){if(!editor)return;if(!current(editor)){editor=null;root.OverviewFloatingWindows.close('petCare');return;}const source=get('petCareSource');if(!force&&source.contains(document.activeElement)&&document.activeElement?.matches('input,textarea,select'))return;const d=editor;let pet;try{pet=petById(d.petId);}catch{editor=null;root.OverviewFloatingWindows.close('petCare');return;}source.replaceChildren();const form=el('form');form.id='petCareForm';form.className='pet-care-form';const grid=el('div',null,'pet-care-fields'),petLabel=el('label','Питомец'),petSelect=el('select');petSelect.id='petCarePet';for(const p of pets())petSelect.add(new Option(p.name||'Питомец',p.id));petSelect.value=d.petId;petSelect.disabled=!!d.entryId;petLabel.append(petSelect);petSelect.onchange=()=>run(d,()=>{if(editor!==d)fail('Редактор уже заменён.');open(petSelect.value);});

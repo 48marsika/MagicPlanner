@@ -1,4 +1,4 @@
-/* Magic Planner build: 58 */
+/* Magic Planner build: 59 */
 /* A reusable SMM workspace is one independent shared block, never a copy of planner calendars. */
 (function(root){
   'use strict';
