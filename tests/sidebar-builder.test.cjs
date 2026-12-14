@@ -39,7 +39,7 @@ test('adding a section creates one view, opens it and leaves reads and rendering
   const f=fixture();try{
     assert.equal(f.w.saved,0);f.run('builderConfig();builderConfig();renderSidebarBuilder()');assert.equal(f.w.saved,0);
     const id=add(f,'Мои идеи');assert.match(id,/^custom-/);assert.equal(f.document.body.dataset.view,id);assert.equal(f.document.getElementById(id).querySelector('h1').textContent,'Мои идеи');
-    assert.equal(f.document.querySelectorAll('.navbtn').length,11);assert.equal(f.document.querySelector('.navbtn[data-view="planning"]'),null);const ids=[...f.document.querySelectorAll('[id]')].map(element=>element.id);assert.equal(new Set(ids).size,ids.length);
+    assert.equal(f.document.querySelectorAll('.navbtn').length,Core.builtins.filter(([id])=>id!=='planning').length+1);assert.equal(f.document.querySelector('.navbtn[data-view="planning"]'),null);const ids=[...f.document.querySelectorAll('[id]')].map(element=>element.id);assert.equal(new Set(ids).size,ids.length);
     click(f,`#${id} [data-builder-add]`);assert.equal(f.w.pickerSection,id);click(f,`#${id} [data-builder-registry]`);assert.equal(f.w.registryOpened,true);
   }finally{f.close()}
 });
@@ -48,8 +48,9 @@ test('menu arrows, rename and hide/restore retain native page nodes and data',()
     const original=f.document.getElementById('nativeInput');click(f,'#builderConfigureMenu');
     const down=row(f,'work').querySelector('[data-menu-action="down"]');down.focus();down.click();
     assert.equal(f.config().sections[0].id,'overview');assert.equal(f.document.querySelectorAll('.navbtn')[0].dataset.view,'overview');
-    assert.equal(f.document.querySelectorAll('.navbtn')[2].dataset.view,'work');assert.ok(row(f,'work').contains(f.document.activeElement));
+    assert.equal(f.document.querySelectorAll('.navbtn')[1].dataset.view,'myYear');assert.equal(f.document.querySelectorAll('.navbtn')[3].dataset.view,'work');assert.ok(row(f,'work').contains(f.document.activeElement));
     row(f,'work').querySelector('[data-menu-action="up"]').click();
+    assert.equal(f.document.querySelectorAll('.navbtn')[2].dataset.view,'work');row(f,'work').querySelector('[data-menu-action="up"]').click();
     assert.equal(f.document.querySelectorAll('.navbtn')[1].dataset.view,'work');assert.equal(row(f,'work').querySelector('[data-menu-action="up"]').disabled,true);
     assert.equal(row(f,'overview').querySelector('[data-menu-action="down"]').disabled,true);assert.equal(row(f,'planning'),undefined);
     row(f,'work').querySelector('[data-menu-action="rename"]').click();const form=f.document.getElementById('builderSectionForm');form.elements.title.value='Моя работа';submit(f,form);

@@ -1,0 +1,105 @@
+/* Magic Planner build: 60 */
+#yearPlan,#myYearSource{min-width:0;color:var(--text);line-height:1.4}
+#yearPlan{container:yr / inline-size;width:100%;margin:0 auto 16px}
+#yearPlan *,#myYearSource *{box-sizing:border-box}
+#yearPlan :is(button,select),#myYearSource :is(button,select){cursor:pointer}
+#myYearSource [hidden]{display:none!important}
+#yearPlan .yr-summary,#yearPlan .yr-invite{display:flex;align-items:center;gap:18px;padding:12px 16px;background:var(--panel-strong);border-radius:16px;border:1px solid var(--line);margin-bottom:12px}
+#yearPlan .yr-summary{background:var(--theme-soft)}
+#yearPlan .yr-invite{justify-content:space-between;flex-wrap:wrap;font-size:15px}
+#yearPlan .yr-invite p{margin:2px 0 0;font-size:13px;color:var(--muted)}
+#yearPlan .yr-select{width:auto;min-width:123px;max-width:100%;margin:0;padding:7px 10px;min-height:40px;font-size:15px;background:var(--panel-strong);color:var(--text);border:1px solid var(--line);border-radius:10px;font-weight:600}
+.yr-total{flex:1;min-width:0}
+.yr-stats{display:flex;gap:10px;align-items:baseline;color:var(--text);font-size:15px;line-height:1.3}
+.yr-stats span:first-child{margin-right:auto;font-weight:650}
+.yr-stats b{font-size:19px;font-weight:700;font-variant-numeric:tabular-nums}
+.yr-stats .yr-count{color:var(--muted);font-size:13px;white-space:nowrap;font-variant-numeric:tabular-nums}
+.yr-bar{height:7px;border-radius:20px;background:color-mix(in srgb,var(--text) 10%,transparent);overflow:hidden;margin-top:6px;min-width:0}
+.yr-bar i{display:block;height:100%;background:var(--accent-dark);border-radius:inherit}
+#yearPlan .yr-top{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px;margin-bottom:16px}
+#yearPlan :is(.yr-top-item,.yr-resolution,.yr-shortcut,.yr-area,.yr-config){color:inherit;text-align:left;letter-spacing:normal;font:inherit;min-width:0;margin:0;box-shadow:none;white-space:normal;line-height:1.35;overflow-wrap:anywhere;transform:none;width:100%;height:auto}
+#yearPlan :is(.yr-top-item,.yr-resolution,.yr-shortcut){background:var(--panel-strong);border:1px solid var(--line);border-radius:15px;position:relative}
+#yearPlan .yr-top-item{min-height:83px;padding:13px 15px;display:flex;flex-direction:column;justify-content:center;align-items:start;gap:5px}
+#yearPlan .yr-top-item small{font-size:13px;color:var(--muted);font-weight:550}
+#yearPlan .yr-top-item strong{font-size:clamp(16px,1.8cqw,20px);line-height:1.2;letter-spacing:-.3px;font-weight:680;max-width:100%;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+#yearPlan .yr-top-item:has(img){padding-right:30%}
+#yearPlan .yr-top-item img{position:absolute;right:7px;top:7px;height:calc(100% - 14px);width:25%;object-fit:cover;border-radius:10px}
+#yearPlan .yr-top-item[data-year-top=days]{background:color-mix(in srgb,var(--theme-soft) 64%,var(--panel-strong))}
+#yearPlan .yr-columns{display:grid;grid-template-columns:minmax(0,3fr) minmax(210px,1fr);align-items:start;gap:14px}
+#yearPlan .yr-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:18px 13px;min-width:0}
+#yearPlan .yr-area{padding:0;border:0;border-radius:15px;background:transparent;display:flex;flex-direction:column;align-items:stretch;justify-content:start;gap:9px}
+#yearPlan .yr-art{display:block;position:relative;overflow:hidden;isolation:isolate;width:100%;aspect-ratio:1;border-radius:17px;background:#dfece7;color:#233c40;box-shadow:0 2px 4px #172a3c0c}
+#yearPlan .yr-art>svg,#yearPlan .yr-art>img{width:100%;height:100%;display:block;position:absolute;inset:0;object-fit:cover;z-index:-2}
+#yearPlan .yr-art.yr-photo:before{content:"";position:absolute;inset:0;background:linear-gradient(180deg,#0d2029af,transparent 58%);z-index:-1}
+#yearPlan .yr-art.yr-photo{color:#fff}
+#yearPlan .yr-art strong{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;font-size:clamp(16px,2.1cqw,25px);font-weight:700;letter-spacing:-.5px;line-height:1.17;margin:7% 7% 0}
+#yearPlan .yr-complete{position:absolute;bottom:10px;left:10px;border-radius:15px;font-size:12px;color:#0b563c;background:#f1fff7;padding:5px 10px;font-weight:650}
+#yearPlan .yr-progress{padding:0 3px}
+#yearPlan .yr-progress .yr-stats{font-size:13px;gap:6px}
+#yearPlan .yr-progress .yr-stats b{font-size:15px}
+#yearPlan .yr-side{min-width:0;display:grid;gap:12px;align-content:start}
+#yearPlan .yr-resolution{display:grid;gap:9px;padding:17px 15px}
+#yearPlan .yr-resolution b{font-size:16px;line-height:1.24}
+#yearPlan .yr-resolution span{font-size:14px;line-height:1.5;display:-webkit-box;-webkit-line-clamp:9;-webkit-box-orient:vertical;overflow:hidden;white-space:pre-line}
+#yearPlan .yr-tools{display:grid;gap:7px}
+#yearPlan .yr-shortcut{display:flex;gap:9px;justify-content:space-between;align-items:center;min-height:46px;padding:10px 13px;font-size:14px;font-weight:600;border-radius:12px}
+#yearPlan .yr-shortcut:after{content:"›";font-size:20px;color:var(--muted);line-height:1}
+#yearPlan .yr-config{font-size:13px;text-decoration:underline;text-underline-offset:3px;padding:8px 2px;color:var(--muted);border:0;background:transparent}
+#yearPlan :is(.yr-resolution,.yr-shortcut,button.yr-top-item):hover{background:var(--theme-soft)}
+#yearPlan .yr-area:hover .yr-art{outline:2px solid var(--accent-dark);outline-offset:2px}
+@container yr (max-width:900px){
+ #yearPlan .yr-columns{grid-template-columns:minmax(0,1fr)}
+ #yearPlan .yr-side{grid-template-columns:1fr 2fr}
+ #yearPlan .yr-tools{grid-template-columns:repeat(2,minmax(0,1fr))}
+ #yearPlan .yr-top{gap:9px}
+ #yearPlan .yr-top-item{padding:10px}
+}
+@container yr (max-width:680px){
+ #yearPlan .yr-grid,#yearPlan .yr-top{grid-template-columns:repeat(2,minmax(0,1fr));gap:12px 10px}
+ #yearPlan .yr-top{gap:7px;margin-bottom:15px}
+ #yearPlan .yr-top-item{min-height:67px;padding:9px 10px;gap:3px}
+ #yearPlan .yr-top-item :is(strong){font-size:15px}
+ #yearPlan .yr-top-item small{font-size:12px}
+ #yearPlan .yr-side{grid-template-columns:minmax(0,1fr)}
+ #yearPlan .yr-summary{gap:9px;padding:11px 9px}
+ #yearPlan .yr-select{min-width:0;font-size:14px;padding:6px}
+ #yearPlan .yr-stats{font-size:13px;flex-wrap:wrap;gap:2px 7px}
+ #yearPlan .yr-total .yr-stats b{font-size:15px}
+ #yearPlan .yr-progress .yr-stats span:first-child{display:none}
+ #yearPlan .yr-progress .yr-stats b{margin-left:auto}
+ #yearPlan .yr-progress .yr-count{font-size:13px}
+ #yearPlan .yr-art strong{font-size:clamp(15px,4.6cqw,21px)}
+ #yearPlan .yr-area{gap:6px}
+ #yearPlan .yr-bar{margin-top:4px;height:5px}
+ #yearPlan .yr-resolution span{-webkit-line-clamp:4}
+ #yearPlan .yr-invite{gap:8px}
+}
+#myYearSource{container:yr-dialog / inline-size}
+#myYearSource .yr-popup-body{display:grid;gap:13px;grid-template-columns:minmax(0,1fr)}
+#myYearSource .yr-checklist{display:grid;gap:7px;grid-template-columns:minmax(0,1fr)}
+#myYearSource .yr-row{display:flex;gap:7px;align-items:center;min-width:0;border:1px solid var(--line);border-radius:13px;background:var(--panel);padding:3px 6px 3px 0}
+#myYearSource .yr-check{display:flex;align-items:center;gap:12px;min-width:0;margin:0;flex:1;cursor:pointer;padding:10px 3px 10px 13px;min-height:45px}
+#myYearSource .yr-check input{flex:none;padding:0;width:22px;height:22px;margin:0;accent-color:var(--accent)}
+#myYearSource .yr-words{min-width:0;display:grid;font-size:15px;font-weight:500;line-height:1.4;gap:4px;overflow-wrap:anywhere}
+#myYearSource .yr-words small{color:var(--muted);font-size:13px}
+#myYearSource .yr-row[data-done=true] .yr-words>span{color:var(--muted);text-decoration:line-through}
+#myYearSource .yr-pencil{border:0;color:var(--text);background:var(--theme-soft);font-size:20px;width:40px;height:40px;border-radius:11px;flex:none;padding:0}
+#myYearSource :is(.yr-controls,.yr-actions,.yr-file){display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+#myYearSource .yr-editor{display:grid;gap:14px;min-width:0;grid-template-columns:minmax(0,1fr)}
+#myYearSource .yr-actions{justify-content:flex-end;position:sticky;bottom:-12px;background:var(--panel-strong);padding:9px 0 13px;border-top:1px solid var(--line)}
+#myYearSource .btn{min-height:42px;width:auto;max-width:100%;margin:0;overflow-wrap:anywhere;white-space:normal}
+#myYearSource .yr-field{display:grid;min-width:0;grid-template-columns:minmax(0,1fr);gap:5px;margin:0;font-size:14px;font-weight:600}
+#myYearSource .yr-field :is(input,textarea,select){min-width:0;max-width:100%;margin:0;padding:10px;font-size:16px;font-weight:400;border-radius:10px;width:100%;background:var(--panel);color:var(--text);border:1px solid var(--line)}
+#myYearSource .yr-preview{flex-basis:100%}
+#myYearSource .yr-preview img{max-width:100%;max-height:250px;object-fit:contain;display:block;border-radius:14px}
+#myYearSource .yr-muted{color:var(--muted);font-size:14px;line-height:1.5;margin:0}
+#myYearSource .yr-delete{color:var(--danger,#982d2d);margin-right:auto}
+#myYearSource .yr-error{color:var(--danger,#982d2d);font-size:14px}
+#myYearSource .yr-error:empty{display:none}
+@container yr-dialog (max-width:490px){
+ #myYearSource .yr-controls .btn{font-size:13px;min-height:44px;padding:7px 10px}
+ #myYearSource .yr-words{font-size:14px}
+ #myYearSource .yr-check{gap:8px;padding-left:9px}
+ #myYearSource .yr-stats{font-size:14px;gap:5px}
+ #myYearSource .yr-actions .btn{padding:8px 10px}
+}

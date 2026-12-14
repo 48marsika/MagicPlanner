@@ -1,4 +1,4 @@
-/* Magic Planner build: 59 */
+/* Magic Planner build: 60 */
 /* Pet dates have one canonical record, read by both the pet card and Today. */
 (function(root){
  'use strict';

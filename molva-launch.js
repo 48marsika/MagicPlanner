@@ -1,4 +1,4 @@
-/* Magic Planner build: 59 */
+/* Magic Planner build: 60 */
 /* One launch checklist for the existing MOLVA sidebar; no project or service actions. */
 (function(root){
  'use strict';
