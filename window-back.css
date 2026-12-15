@@ -1,0 +1,25 @@
+/* Magic Planner build: 62 */
+.planner-window-backbar {
+  position: sticky;
+  top: 0;
+  z-index: 4;
+  display: flex;
+  justify-content: flex-start;
+  padding: 4px 0 8px;
+  margin-bottom: 8px;
+  background: var(--panel-strong);
+}
+body dialog .planner-window-back.btn {
+  min-height: 44px;
+  min-width: 76px;
+  padding: 6px 12px;
+  white-space: nowrap;
+  touch-action: manipulation;
+}
+@media (max-width: 760px) {
+  .overview-window-controls:has(.planner-window-back) [data-window-close] { display: none; }
+}
+body[data-device=phone] .overview-window-controls:has(.planner-window-back) [data-window-close] { display: none; }
+@media print {
+  .planner-window-backbar, .planner-window-back { display: none !important; }
+}
