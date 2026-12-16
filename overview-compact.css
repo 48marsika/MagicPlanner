@@ -1,4 +1,4 @@
-/* Magic Planner build: 60 */
+/* Magic Planner build: 66 */
 body #overview.overview-compact #cabinetBlocks { display:block }
 #plannerOverviewGrid { display:grid;grid-template-columns:minmax(0,1fr) clamp(200px,24%,300px) clamp(300px,30%,420px);grid-template-areas:"priorities priorities calendar" "today week tools" "today timer goals" "today savings savings" "habits habits habits";align-items:stretch;gap:10px;min-width:0 }
 #plannerOverviewMain,#plannerOverviewSide,#plannerOverviewWorkspace,#plannerOverviewFocusPair,#plannerOverviewSideBody { display:contents }
@@ -95,6 +95,13 @@ body #overview.overview-compact .overview-calendar-card > h2 { margin:0 0 7px;te
 body[data-device="tablet"] #plannerOverviewGrid { grid-template-columns:minmax(0,1.3fr) minmax(240px,1fr);grid-template-areas:"priorities calendar" "today tools" "today week" "today timer" "goals savings" "habits habits" }
 body[data-device="tablet"] #overview.overview-compact .month-priority-grid { grid-template-columns:repeat(2,minmax(0,1fr)) }
 @media(max-width:600px) { #plannerOverviewGrid,body[data-device] #plannerOverviewGrid { grid-template-columns:minmax(0,1fr);grid-template-areas:"priorities" "calendar" "tools" "today" "week" "timer" "goals" "savings" "habits" }body #overview.overview-compact #plannerFocusCountdown { font-size:34px } }
+/* Keep the payment summary and clock as a compact, equal-size pair on phones. */
+@media screen and (max-width:600px) {
+  #plannerOverviewTools { grid-template-columns:minmax(0,1fr);grid-auto-rows:1fr;align-self:start }
+}
+@media screen {
+  body[data-device="phone"] #plannerOverviewTools { grid-template-columns:minmax(0,1fr);grid-auto-rows:1fr;align-self:start }
+}
 body[data-device="phone"] #plannerOverviewGrid { grid-template-columns:minmax(0,1fr);grid-template-areas:"priorities" "calendar" "tools" "today" "week" "timer" "goals" "savings" "habits" }
 body[data-device="phone"] #overview.overview-compact .month-priority-grid { grid-template-columns:repeat(2,minmax(0,1fr)) }
 body[data-overview-presentation="exact"] #cabinetLayoutDialog :is(.cabinet-layout-handle,[data-layout-move]) { display:none }
