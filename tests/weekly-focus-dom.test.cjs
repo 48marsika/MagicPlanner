@@ -115,6 +115,10 @@ test('paste, edit and delete preserve other marks and ignore controls from a rep
     assert.deepEqual(marks(f),[true,false,false,false,true]);
     const blank=fields(f)[1];
     blank.dispatchEvent(new f.window.KeyboardEvent('keydown',{key:'Backspace',bubbles:true,cancelable:true}));
+    assert.equal(fields(f).length,5,'Backspace alone cannot remove a row');
+    blank.closest('.week-focus-line').querySelector('[data-focus-confirm]').click();
+    type(f,0,'');
+    assert.equal(marks(f)[0],false,'clearing an item clears its mark before reusing the row');
     type(f,0,'Заменённый пункт');
     save(f);
     assert.equal(stored(f).state.weeklyFocus[first],'Заменённый пункт\n Новый \r\nЕщё\r\nДва');
