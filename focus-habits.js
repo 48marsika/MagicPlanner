@@ -1,4 +1,4 @@
-/* Magic Planner build: 64 */
+/* Magic Planner build: 65 */
 (function(root){
   'use strict';
   const plain=v=>!!v&&typeof v==='object'&&!Array.isArray(v)&&Object.getPrototypeOf(v)===Object.prototype;
@@ -131,12 +131,17 @@
     });
     get('plannerWeekFocusCount').textContent=total?done+' из '+total:'';
   }
+  const focusIcon=path=>'<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" '+
+    'stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false">'+
+    '<path d="'+path+'"/></svg>';
+  const pencilIcon=focusIcon('M3 21l4.8-1.2L20 7.6a2.1 2.1 0 0 0 0-3L19.4 4a2.1 2.1 0 0 0-3 0L4.2 16.2 3 21ZM14 6.4l3.6 3.6');
+  const binIcon=focusIcon('M3.5 6h17M9 6V4a1 1 0 0 1 1-1h4a1 1 0 0 1 1 1v2M5.5 6l.9 13a2 2 0 0 0 2 2h7.2a2 2 0 0 0 2-2l.9-13M10 10v7m4-7v7');
   function makeLine(draft,line,index,checked=false){
     const node=document.createElement('div');
     node.className='week-focus-line';
     node.innerHTML='<label><input type="checkbox"></label><textarea rows="1"></textarea>'+
-      '<div class="week-focus-tools"><button type="button" data-focus-edit>Изменить</button>'+
-      '<button type="button" data-focus-delete>Удалить</button></div>';
+      '<div class="week-focus-tools"><button type="button" data-focus-edit title="Изменить">'+pencilIcon+'</button>'+
+      '<button type="button" data-focus-delete title="Удалить">'+binIcon+'</button></div>';
     const field=node.querySelector('textarea'),box=node.querySelector('input');
     const actions=node.querySelector('.week-focus-tools');
     const edit=actions.querySelector('[data-focus-edit]'),remove=actions.querySelector('[data-focus-delete]');
