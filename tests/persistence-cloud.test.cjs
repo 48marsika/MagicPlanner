@@ -68,3 +68,22 @@ test('an older client that leaves plannerRevision unchanged cannot be silently o
   f.setRemote({state:{...clone(defaults),yearGoals:[{id:'g',text:'Старое приложение на телефоне'}]},plannerRevision:'r1'});
   await f.flush();assert.equal(f.writes(),0);assert.equal(f.P.hasConflict(),true);assert.equal(f.remote().state.yearGoals[0].text,'Старое приложение на телефоне');
 });
+
+test('weekly focus text and independent marks travel in the same simulated planner write',async t=>{
+  const app=await require('./app-fixture.cjs').createApp();
+  t.after(()=>app.close());
+  const week=app.window.PlannerFocusHabitsCore.dateInfo().week;
+  const raw='  Начало  \r\n\r\nВторая задача\n';
+  app.run('state.weeklyFocus='+JSON.stringify({[week]:raw})+'; PlannerFocusHabits.renderWeekFocus()');
+  app.document.querySelectorAll('#plannerWeekFocusRows input')[2].click();
+  const {weeklyFocus,weeklyFocusChecks}=app.state();
+  const f=await harness();t.after(()=>f.dom.window.close());
+  f.w.eval(fs.readFileSync(path.join(__dirname,'../focus-habits.js'),'utf8'));
+  f.edit({...clone(defaults),weeklyFocus,weeklyFocusChecks});
+  await f.flush();await tick();
+  assert.equal(f.writes(),1);
+  assert.deepEqual(f.remote().state.weeklyFocus,{[week]:raw});
+  assert.deepEqual(f.remote().state.weeklyFocusChecks,weeklyFocusChecks);
+  assert.deepEqual(weeklyFocusChecks[week].done,[2]);
+  assert.equal(f.P.hasConflict(),false);
+});

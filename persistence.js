@@ -1,4 +1,4 @@
-/* Magic Planner build: 60 */
+/* Magic Planner build: 63 */
 (function (root) {
   'use strict';
   const VERSION=5, PREFIX='magic-planner:v5:', LOCAL='local';
@@ -44,7 +44,7 @@
     }
     if(value.settings?.workspaceViews!==undefined){const validate=root.PlannerWorkspaceToolsCore?.validateViews||(typeof module!=='undefined'&&typeof require==='function'?require('./workspace-tools.js').validateViews:null);if(!validate)throw new Error('Не загружены сохранённые виды.');validate(value.settings.workspaceViews);}
     if(value.settings?.workspacePanels!==undefined){const validate=root.PlannerSpacesCore?.validatePanels||(typeof module!=='undefined'&&typeof require==='function'?require('./planner-spaces.js').validatePanels:null);if(!validate)throw new Error('Не загружены секции разделов.');validate(value.settings.workspacePanels);}
-    if(value.settings?.focusTimer!==undefined||value.weeklyFocus!==undefined){const core=root.PlannerFocusHabitsCore||(typeof module!=='undefined'&&typeof require==='function'?require('./focus-habits.js'):null);if(!core)throw new Error('Не загружен фокус и привычки.');core.validateSettings(value.settings?.focusTimer);core.validateFocus(value.weeklyFocus);}
+    if(value.settings?.focusTimer!==undefined||value.weeklyFocus!==undefined||value.weeklyFocusChecks!==undefined){const core=root.PlannerFocusHabitsCore||(typeof module!=='undefined'&&typeof require==='function'?require('./focus-habits.js'):null);if(!core)throw new Error('Не загружен фокус и привычки.');core.validateSettings(value.settings?.focusTimer);core.validateFocus(value.weeklyFocus,value.weeklyFocusChecks);}
     if(value.personalCanvases!==undefined){const validate=root.PersonalCanvasCore?.validate||(typeof module!=='undefined'&&typeof require==='function'?require('./personal-canvas.js').validate:null);if(!validate)throw new Error('Не загружена свободная доска.');validate(value.personalCanvases);}
     for(const key of ['molvaCards','lipchankaCards','peresvetCards'])for(const card of value[key]||[])if(card.archived!==undefined&&typeof card.archived!=='boolean')throw new Error('Некорректная отметка архива проекта.');
     if(value.goalLinks!==undefined){const validate=root.GoalLinksCore?.validate||(typeof module!=='undefined'&&typeof require==='function'?require('./goal-links.js').validate:null);if(!validate)throw new Error('Не загружен модуль связей целей.');validate(value.goalLinks);}
