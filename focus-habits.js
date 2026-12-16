@@ -1,4 +1,4 @@
-/* Magic Planner build: 63 */
+/* Magic Planner build: 64 */
 (function(root){
   'use strict';
   const plain=v=>!!v&&typeof v==='object'&&!Array.isArray(v)&&Object.getPrototypeOf(v)===Object.prototype;
@@ -114,8 +114,16 @@
   }
   function updateLines(){
     let total=0,done=0;
-    focusDraft.rows.forEach(({field,box},index)=>{
+    focusDraft.rows.forEach(({field,box,edit,remove},index)=>{
       const label='Строка '+(index+1);
+      if(index===0){
+        field.id='plannerWeekFocusText';field.name='focus';
+        field.placeholder='Что главное на этой неделе?';
+      }else if(field.id){
+        field.removeAttribute('id');field.removeAttribute('name');field.removeAttribute('placeholder');
+      }
+      edit.setAttribute('aria-label','Изменить строку '+(index+1));
+      remove.setAttribute('aria-label','Удалить строку '+(index+1));
       field.setAttribute('aria-label',label);
       box.setAttribute('aria-label','Выполнено · '+label);
       box.disabled=!field.value.trim();
@@ -126,27 +134,34 @@
   function makeLine(draft,line,index,checked=false){
     const node=document.createElement('div');
     node.className='week-focus-line';
-    node.innerHTML='<label><input type="checkbox"></label><textarea rows="1"></textarea>';
+    node.innerHTML='<label><input type="checkbox"></label><textarea rows="1"></textarea>'+
+      '<div class="week-focus-tools"><button type="button" data-focus-edit>Изменить</button>'+
+      '<button type="button" data-focus-delete>Удалить</button></div>';
     const field=node.querySelector('textarea'),box=node.querySelector('input');
-    if(!index){
-      field.id='plannerWeekFocusText';field.name='focus';
-      field.placeholder='Что главное на этой неделе?';
-    }
+    const actions=node.querySelector('.week-focus-tools');
+    const edit=actions.querySelector('[data-focus-edit]'),remove=actions.querySelector('[data-focus-delete]');
     field.value=line.text;box.checked=checked;
-    const row={node,field,box,end:line.end};
+    const row={node,field,box,actions,edit,remove,end:line.end};
     draft.rows.splice(index,0,row);
     const list=get('plannerWeekFocusRows');
     list.insertBefore(node,list.children[index]||null);
     const live=()=>draft===focusDraft&&node.parentNode===list&&node.isConnected;
+    edit.onclick=()=>{
+      if(!live())return;
+      cancelRemoval(draft);placeCursor(row,field.value.length);
+    };
+    remove.onclick=()=>{if(live())askRemoval(draft,row);};
+    field.onfocus=()=>{if(live())cancelRemoval(draft);};
     box.onchange=()=>{
       if(!live()||box.disabled)return;
+      cancelRemoval(draft);
       if(!saveFocus())box.checked=!box.checked;
       if(live())updateLines();
     };
     field.oninput=()=>{
       if(!live())return;
       if(field.value.includes('\n'))return splitLine(draft,row,field.value,field.selectionStart);
-      if(box.checked)box.checked=false;
+      if(!field.value.trim())box.checked=false;
       fitLine(field);updateLines();focusMessage('');
     };
     field.onbeforeinput=event=>{
@@ -164,13 +179,8 @@
         event.preventDefault();
         if(event.ctrlKey||event.metaKey)saveFocus();
         else insertText(draft,row,'\n');
-      }else if(field.selectionStart===field.selectionEnd){
-        const i=draft.rows.indexOf(row);
-        if(event.key==='Backspace'&&!field.selectionStart&&i>0){
-          event.preventDefault();joinLines(draft,i-1);
-        }else if(event.key==='Delete'&&field.selectionEnd===field.value.length&&i<draft.rows.length-1){
-          event.preventDefault();joinLines(draft,i);
-        }
+      }else if(!field.value&&draft.rows.length>1&&(event.key==='Backspace'||event.key==='Delete')){
+        event.preventDefault();askRemoval(draft,row);
       }
     };
     return row;
@@ -201,11 +211,93 @@
     draft.rows.slice(at,at+lines.length).forEach(item=>fitLine(item.field));
     placeCursor(draft.rows[at+before.length-1],before[before.length-1].text.length);
   }
-  function joinLines(draft,index){
-    const first=draft.rows[index],second=draft.rows[index+1],pos=first.field.value.length;
-    first.box.checked=pos===0?second.box.checked:!second.field.value&&first.box.checked;
-    first.field.value+=second.field.value;first.end=second.end;
-    draft.rows.splice(index+1,1);second.node.remove();placeCursor(first,pos);
+  function cancelRemoval(draft,refocus=false){
+    const row=draft.pending;
+    if(!row)return;
+    draft.pending=null;
+    row.node.querySelector('.week-focus-confirm')?.remove();
+    row.actions.hidden=false;
+    if(refocus)row.remove.focus();
+  }
+  function askRemoval(draft,row){
+    cancelRemoval(draft);
+    draft.pending=row;
+    row.actions.hidden=true;
+    const prompt=document.createElement('div');
+    prompt.className='week-focus-confirm';
+    prompt.setAttribute('role','group');
+    const question='Удалить строку '+(draft.rows.indexOf(row)+1)+'?';
+    prompt.setAttribute('aria-label',question);
+    // A second tap in the same place should cancel, never confirm.
+    prompt.innerHTML='<span></span><div><button type="button" data-focus-confirm>Удалить</button>'+
+      '<button type="button" data-focus-cancel>Отмена</button></div>';
+    prompt.firstChild.textContent=question;
+    const stillOpen=()=>draft===focusDraft&&draft.pending===row&&prompt.isConnected;
+    const cancel=prompt.querySelector('[data-focus-cancel]');
+    cancel.onclick=()=>{if(stillOpen())cancelRemoval(draft,true);};
+    prompt.onkeydown=event=>{
+      if(event.key==='Escape'&&stillOpen()){
+        event.preventDefault();event.stopPropagation();cancelRemoval(draft,true);
+      }
+    };
+    prompt.querySelector('[data-focus-confirm]').onclick=()=>{
+      if(stillOpen())deleteLine(draft,row);
+    };
+    row.node.append(prompt);
+    cancel.focus();
+  }
+  function deleteLine(draft,row){
+    const index=draft.rows.indexOf(row);
+    if(index<0)return;
+    const prev=draft.rows[index-1],next=draft.rows[index+1],previousEnd=prev?.end;
+    const keep=draft.rows.filter(item=>item!==row);
+    // Validate the candidate before detaching anything from the current editor.
+    if(!saveFocus(keep))return;
+    cancelRemoval(draft);
+    row.node.remove();draft.rows=keep;
+    if(!next&&prev)prev.end='';
+    const placeholder=keep.length?null:makeLine(draft,{text:'',end:''},0);
+    updateLines();
+    const undo=document.createElement('button');
+    undo.type='button';undo.id='plannerWeekFocusUndo';undo.className='btn secondary';
+    undo.textContent='Отменить удаление';
+    get('plannerWeekFocusRecovery').replaceChildren(undo);
+    if(!draft.retry)focusMessage('Строка '+(index+1)+' удалена');
+    undo.onclick=()=>{
+      if(!undo.isConnected||draft!==focusDraft)return;
+      cancelRemoval(draft);
+      // Restore just this row. Later edits and checks on its neighbours stay put.
+      const empty=placeholder&&draft.rows.length===1&&!placeholder.field.value;
+      const rows=empty?[]:draft.rows.slice();
+      const at=next?rows.indexOf(next):prev?rows.indexOf(prev)+1:0;
+      const savedEnd=prev?.end;
+      if(prev&&!next)prev.end=previousEnd;
+      const oldEnd=row.end;
+      if(at<rows.length&&!row.end)row.end=savedEnd||'\n';
+      rows.splice(at,0,row);
+      if(!saveFocus(rows)){
+        if(prev)prev.end=savedEnd;
+        row.end=oldEnd;
+        return;
+      }
+      if(empty)placeholder.node.remove();
+      draft.rows=rows;
+      const list=get('plannerWeekFocusRows');
+      list.insertBefore(row.node,rows[at+1]?.node||null);
+      undo.remove();updateLines();fitLine(row.field);
+      row.edit.focus();
+      if(!draft.retry)focusMessage('Строка восстановлена');
+    };
+    undo.focus({preventScroll:true});
+  }
+  function serializeLines(rows){
+    return rows.map(({field,end},i)=>{
+      if(i===rows.length-1)return field.value;
+      // Removing a row between CR and LF must not turn two breaks into one.
+      const next=rows[i+1];
+      if(end==='\r'&&!next.field.value&&next.end==='\n')return field.value+'\r\n';
+      return field.value+(end||'\n');
+    }).join('');
   }
   function renderWeekFocus(){
     const {week}=dateInfo(),before=state.weeklyFocus?.[week]??null,checks=storedChecks(week);
@@ -214,25 +306,26 @@
     const raw=before??'',entry=state.weeklyFocusChecks?.[week];
     const done=new Set(entry?.stamp===focusStamp(raw)?entry.done:[]);
     get('plannerWeekFocusLabel').textContent='Неделя '+week.split('-').reverse().join('.');
+    get('plannerWeekFocusRecovery').replaceChildren();
     get('plannerWeekFocusRows').replaceChildren();
     focusDraft={...owner(),week,before,checks,rows:[]};
     focusLines(raw).forEach((line,i)=>makeLine(focusDraft,line,i,done.has(i)));
     updateLines();focusMessage('');
     focusDraft.rows.forEach(row=>fitLine(row.field));
   }
-  function saveFocus(){
+  function saveFocus(rows=focusDraft?.rows){
     try{
       const c=focusDraft;
       if(!current(c)||c.week!==dateInfo().week||(state.weeklyFocus?.[c.week]??null)!==c.before||storedChecks(c.week)!==c.checks)
         throw new Error('Неделя или запись изменилась. Открой фокус заново.');
-      const text=c.rows.map(r=>r.field.value+r.end).join('');
+      const text=serializeLines(rows);
       const done=[];
-      c.rows.forEach((r,i)=>{if(r.box.checked&&r.field.value.trim())done.push(i);});
+      rows.forEach((r,i)=>{if(r.box.checked&&r.field.value.trim())done.push(i);});
       const entry=done.length?{stamp:focusStamp(text),done}:null;
-      const editText=text!==(c.before??''),editChecks=JSON.stringify(entry)!==c.checks;
+      const editText=text!==(c.before??'')||(!rows.length&&c.before!==null),editChecks=JSON.stringify(entry)!==c.checks;
       if(!editText&&!editChecks&&!c.retry){focusMessage('Без изменений');return true;}
       const next={...state.weeklyFocus},marks={...state.weeklyFocusChecks};
-      if(editText){if(text)next[c.week]=text;else delete next[c.week];}
+      if(editText){if(rows.length)next[c.week]=text;else delete next[c.week];}
       if(entry)marks[c.week]=entry;else delete marks[c.week];
       validateFocus(next,marks);
       if(editText)state.weeklyFocus=next;
@@ -248,10 +341,11 @@
     }catch(error){focusMessage(error.message);return false;}
   }
   function initWeekFocus(){
-    get('plannerWeekFocusForm').onsubmit=event=>{event.preventDefault();saveFocus();};
+    get('plannerWeekFocusForm').onsubmit=event=>{event.preventDefault();if(focusDraft)cancelRemoval(focusDraft);saveFocus();};
     get('plannerWeekFocusAdd').onclick=()=>{
       const c=focusDraft;
       if(!current(c)||c.week!==dateInfo().week)return renderWeekFocus();
+      cancelRemoval(c);
       c.rows[c.rows.length-1].end='\n';
       placeCursor(makeLine(c,{text:'',end:''},c.rows.length),0);
     };
@@ -330,7 +424,7 @@
     focus.innerHTML='<div class="row-between"><h2>Фокус недели</h2><span id="plannerWeekFocusCount" class="small"></span><span id="plannerWeekFocusLabel" class="small"></span></div>'+
       '<form id="plannerWeekFocusForm"><div id="plannerWeekFocusRows"></div>'+
       '<div class="week-focus-actions"><button type="button" class="btn secondary" id="plannerWeekFocusAdd">+ Строка</button><button class="btn" type="submit">Сохранить</button></div>'+
-      '<span id="plannerWeekFocusMessage" class="small" role="status"></span></form>';
+      '<span id="plannerWeekFocusMessage" class="small" role="status"></span><div id="plannerWeekFocusRecovery"></div></form>';
     const habits=document.createElement('article');habits.id='plannerHabitsMonth';habits.className='card month-habits';habits.innerHTML='<div class="row-between"><div><h2>Привычки</h2><p id="plannerHabitsMonthTitle" class="small"></p></div><div class="month-habit-tools"><input id="plannerHabitsMonthPicker" type="month" min="1900-01" max="9998-12" aria-label="Месяц привычек"><button id="plannerHabitsMonthCurrent" class="btn ghost" type="button">Текущий месяц</button><button id="plannerHabitsMonthAdd" class="btn secondary" type="button">+ Привычка</button></div></div><div class="month-habits-scroll" tabindex="0" role="region" aria-label="Привычки по дням месяца"><table><thead id="plannerHabitsMonthHead"></thead><tbody id="plannerHabitsMonthRows"></tbody></table></div><p id="plannerHabitsEmpty" class="small">Добавь первую привычку и отмечай дни.</p><p id="plannerHabitsMessage" class="small" role="status"></p>';
     host.append(timer,focus,habits);
     const scheduleDialog=document.createElement('dialog');scheduleDialog.id='plannerHabitFrequencyDialog';scheduleDialog.className='week-dialog habit-frequency-dialog';scheduleDialog.innerHTML='<form id="plannerHabitFrequencyForm"><div class="row-between"><h2 id="plannerHabitFrequencyTitle">Расписание привычки</h2><button class="btn ghost" type="button" data-habit-frequency-close aria-label="Закрыть">×</button></div><label>Периодичность<select name="mode"><option value="daily">Ежедневно</option><option value="weekdays">По дням недели</option><option value="weekly">Несколько раз за неделю</option></select></label><fieldset id="plannerHabitWeekdays"><legend>Дни недели</legend>'+['Пн','Вт','Ср','Чт','Пт','Сб','Вс'].map((day,i)=>'<label><input type="checkbox" name="weekday" value="'+(i+1)+'">'+day+'</label>').join('')+'</fieldset><label id="plannerHabitTimes">Сколько раз за неделю<input name="times" type="number" min="1" max="7" step="1" value="3"></label><p class="small">Отметки сохраняются. Расписание меняет расчёт готовности во всех месяцах. Готовность учитывает плановые дни по сегодня; недельная цель считается за неделю целиком. Внеплановые выполненные дни видны отдельно.</p><p id="plannerHabitFrequencyError" class="small" role="status"></p><div class="row-between"><button class="btn ghost" type="button" data-habit-frequency-close>Отмена</button><button class="btn" type="submit">Сохранить расписание</button></div></form>';document.body.append(scheduleDialog);scheduleDialog.querySelectorAll('[data-habit-frequency-close]').forEach(button=>button.onclick=()=>scheduleDialog.close());scheduleDialog.addEventListener('close',()=>{frequencyDraft=null;});get('plannerHabitFrequencyForm').onsubmit=saveFrequency;get('plannerHabitFrequencyForm').elements.mode.onchange=frequencyFields;
@@ -355,7 +449,7 @@
     initWeekFocus();
     get('plannerHabitsMonthPicker').onchange=e=>{if(validDate(e.target.value+'-01')){monthMode=e.target.value;renderHabitsMonth();}else e.target.value=monthInfo().month;};get('plannerHabitsMonthCurrent').onclick=()=>{monthMode='';renderHabitsMonth();};get('plannerHabitsMonthAdd').onclick=()=>{get('addHabitBtn').click();renderHabitsMonth();const inputs=get('plannerHabitsMonthRows').querySelectorAll('[data-month-habit-name]');inputs[inputs.length-1]?.focus();};
     const previousRender=renderAll,previousRefresh=refreshOpenCabinet,previousSave=save;renderAll=function(){const result=previousRender.apply(this,arguments);render();return result;};refreshOpenCabinet=function(){const result=previousRefresh.apply(this,arguments);render();return result;};save=function(){const result=previousSave.apply(this,arguments);queue();return result;};
-    document.addEventListener('planner:scope-change',()=>{shortWeek=null;runtime=null;audioAllowed=false;if(audio){audio.close?.().catch(()=>{});audio=null;}frequencyDraft=null;scheduleDialog.close();focusDraft=null;configDraft=null;monthMode='';get('plannerWeekFocusRows').replaceChildren();get('plannerWeekFocusCount').textContent='';get('plannerWeekFocusLabel').textContent='';get('plannerFocusSettings').reset();get('plannerFocusStatus').textContent='';get('plannerWeekFocusMessage').textContent='';get('plannerHabitsMessage').textContent='';restoreTimer();drawTodayHabits();queue();});
+    document.addEventListener('planner:scope-change',()=>{shortWeek=null;runtime=null;audioAllowed=false;if(audio){audio.close?.().catch(()=>{});audio=null;}frequencyDraft=null;scheduleDialog.close();focusDraft=null;configDraft=null;monthMode='';get('plannerWeekFocusRecovery').replaceChildren();get('plannerWeekFocusRows').replaceChildren();get('plannerWeekFocusCount').textContent='';get('plannerWeekFocusLabel').textContent='';get('plannerFocusSettings').reset();get('plannerFocusStatus').textContent='';get('plannerWeekFocusMessage').textContent='';get('plannerHabitsMessage').textContent='';restoreTimer();drawTodayHabits();queue();});
     ready=true;restoreTimer();render();setInterval(()=>tick(),250);root.addEventListener('focus',()=>{render();tick();});
   }
   root.initPlannerFocusHabits=init;root.PlannerFocusHabits={render,renderHabitsMonth,renderWeekFocus,tick,remaining:()=>remaining(runtime,Date.now())};
