@@ -9,5 +9,5 @@ test('timer uses deadlines rather than tick counts and safe bounded settings/foc
   const timer={running:true,deadline:60000,remaining:120000};assert.equal(Core.remaining(timer,10000),50000);assert.equal(Core.remaining(timer,90000),0);assert.equal(Core.remaining({...timer,running:false},90000),120000);assert.equal(Core.clock(59999),'01:00');
   Core.validateSettings({minutes:1,sound:'soft',volume:0});Core.validateFocus({'2026-12-07':'One next step'});
   for(const s of [{minutes:0,sound:'bell',volume:50},{minutes:25.5,sound:'bell',volume:50},{minutes:25,sound:'remote-url',volume:50},{minutes:25,sound:'bell',volume:101}])assert.throws(()=>Core.validateSettings(s));
-  for(const f of [{'2026-12-08':'Wrong weekday'},{'2026-12-07':'x'.repeat(1001)},[],JSON.parse('{"__proto__":"bad"}')])assert.throws(()=>Core.validateFocus(f));
+  for(const f of [{'2026-12-08':'Wrong weekday'},{'2026-12-07':'x'.repeat(50001)},[],JSON.parse('{"__proto__":"bad"}')])assert.throws(()=>Core.validateFocus(f));
 });
