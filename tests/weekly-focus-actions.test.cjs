@@ -12,12 +12,15 @@ function remove(f,i){
   const before=stored(f).revision;
   button(f,i,'delete').click();
   assert.equal(stored(f).revision,before);
+  assert.equal(button(f,i,'confirm').textContent,'Удалить');
+  assert.equal(f.document.activeElement,button(f,i,'cancel'));
   button(f,i,'confirm').click();
 }
 const stored=f=>JSON.parse(f.window.localStorage.getItem('magic-planner:v5:state:local'));
 function undo(f){
   const control=f.document.querySelector('#plannerWeekFocusForm button#plannerWeekFocusUndo');
   assert.ok(control&&!control.hidden&&!control.disabled);
+  assert.equal(control.textContent,'Отменить удаление');
   control.click();
 }
 function show(f,date=week){
@@ -34,7 +37,10 @@ test('edit focuses only the chosen field and manual save preserves adjacent chec
       for(const [action,label] of [['edit','Изменить'],['delete','Удалить']]){
         const control=button(f,i,action);
         assert.ok(row.contains(control)&&control.type==='button'&&!control.hidden);
-        assert.match(control.getAttribute('aria-label')||control.textContent,new RegExp(label,'i'));
+        assert.equal(control.getAttribute('aria-label'),label+' строку '+(i+1));
+        assert.equal(control.title,label);
+        assert.equal(control.textContent.trim(),'');
+        assert.ok(control.querySelector('svg[aria-hidden="true"][focusable="false"] path[d]'));
       }
     }
     button(f,1,'delete').click();
@@ -67,6 +73,8 @@ test('delete and undo distinguish duplicate rows, persist the exact text and ret
     assert.deepEqual(stored(f).state.weeklyFocusChecks,before.weeklyFocusChecks);
     assert.deepEqual(marks(f),[false,false,false,true,false,false,false]);
     remove(f,2);
+    assert.equal(button(f,2,'edit').getAttribute('aria-label'),'Изменить строку 3');
+    assert.equal(button(f,2,'delete').getAttribute('aria-label'),'Удалить строку 3');
     saved=stored(f).state;
     assert.deepEqual(saved.weeklyFocus,seed(raw.replace('Повтор\r\n','')).weeklyFocus);
     assert.deepEqual(marks(f),[false,false,true,false,false,false]);
