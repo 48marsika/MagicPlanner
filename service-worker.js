@@ -1,4 +1,4 @@
-const BUILD='68';
+const BUILD='69';
 const CACHE='magic-planner-v'+BUILD;
 const scope=new URL(self.registration.scope);
 const shell=new URL('index.html?planner-build='+BUILD,scope);
@@ -6,13 +6,13 @@ const shell=new URL('index.html?planner-build='+BUILD,scope);
 // revision requested by the shell before this cache can take over.
 const controlsRelease=new Set(['planner-controls.js','planner-controls.css','pet-care.css','project-workspace.css','quarterly-budget.css']);
 function releaseFile(path){
-  const revision=path==='lesson-journal.js' ? BUILD : ['cloud.js','cabinet.js'].includes(path) ? '67' : path==='overview-compact.css' ? '66' : ['focus-habits.js','focus-habits.css'].includes(path) ? '65' : path==='persistence.js' ? '63' :
+  const revision=['spanish-daily.js','spanish-daily.css'].includes(path) ? BUILD : path==='lesson-journal.js' ? '68' : ['cloud.js','cabinet.js'].includes(path) ? '67' : path==='overview-compact.css' ? '66' : ['focus-habits.js','focus-habits.css'].includes(path) ? '65' : path==='persistence.js' ? '63' :
     ['window-back.js','window-back.css','review-seed.js'].includes(path) ? '62' : controlsRelease.has(path) ? '61' : '60';
   return [new URL(path+'?planner-build='+revision,scope),'/* Magic Planner build: '+revision+' */'];
 }
 const releaseAssets=[
   [shell,'data-planner-build="'+BUILD+'"'],
-  releaseFile('cabinet.css'),releaseFile('lesson-journal.js'),
+  releaseFile('cabinet.css'),releaseFile('lesson-journal.js'),releaseFile('spanish-daily.js'),releaseFile('spanish-daily.css'),
   ...['cabinet.js','planner.js','appearance.js','persistence.js','cloud.js','treasury-table.js','development.js','workspace.js','planner-sections.js','overview-floating.js','schedule.js','schedule-lesson-students.js','schedule-students.js','schedule-import.js','builder-blocks.js','sidebar-builder.js','review-seed.js','shell-design.js','mindmap.js','schedule-categories.js','work-panels.js','dashboard.js','workload.js','goal-links.js','print.js','appearance.css','treasury-table.css','development.css','workspace.css','planner-sections.css','overview-floating.css','schedule.css','schedule-lesson-students.css','schedule-students.css','schedule-import.css','builder-blocks.css','sidebar-builder.css','shell-design.css','mindmap.css','schedule-categories.css','work-panels.css','dashboard.css','workload.css','goal-links.css','print.css'].map(releaseFile)
 ];
 releaseAssets.push(...['planner-spaces.js','planner-spaces.css','workspace-tools.js','workspace-tools.css','finance-workspace.js','finance-workspace.css','overview-compact.js','overview-compact.css','focus-habits.js','focus-habits.css','personal-canvas.js','personal-canvas.css'].map(releaseFile));

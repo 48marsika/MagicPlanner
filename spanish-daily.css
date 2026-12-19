@@ -1,0 +1,20 @@
+/* Magic Planner build: 69 */
+#notebookSpanish.es-long > :not(.es-mode,.es-day){display:none!important}
+#notebookSpanish :is(.es-mode,.es-day,.es-level,.es-steps,.es-body,.es-news,.es-footer){
+ display:grid;gap:8px;min-width:0;overflow-wrap:anywhere;grid-template-columns:minmax(0,1fr)
+}
+#notebookSpanish :is(.es-mode,.es-footer,.es-steps){grid-template-columns:repeat(2,minmax(0,1fr))}
+#notebookSpanish .es-level{grid-template-columns:repeat(6,minmax(0,1fr));gap:3px}
+#notebookSpanish :is(.es-mode,.es-day) button{
+ font:inherit;font-weight:600;font-size:13px;border:1px solid color-mix(in srgb,var(--text) 19%,transparent);background:transparent;
+ color:var(--text);min-width:0;min-height:42px;border-radius:12px;padding:5px 3px;white-space:normal;cursor:pointer
+}
+#notebookSpanish :is(.es-mode,.es-day) button:is([aria-pressed=true],:hover),#notebookSpanish .es-footer button:first-child{background:var(--theme-soft);border-color:currentColor}
+#notebookSpanish .es-body{font-size:16px;line-height:1.55;padding:8px 0}
+#notebookSpanish .es-body>div:not(.es-news){display:flex;flex-wrap:wrap;gap:6px}
+#notebookSpanish .es-body button{font-size:15px;padding-inline:9px}
+#notebookSpanish .es-news a{display:block;color:inherit;padding:12px;background:var(--theme-soft);border-radius:12px;text-decoration:none}
+#notebookSpanish .es-news a:hover{text-decoration:underline}
+#notebookSpanish .es-news small{display:block;color:var(--muted);margin-bottom:5px}
+#notebookSpanish .es-day h3{font-size:21px}
+#notebookSpanish .es-body small:empty{display:none}
