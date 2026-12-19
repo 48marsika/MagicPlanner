@@ -1,4 +1,4 @@
-/* Magic Planner build: 67 */
+/* Magic Planner build: 68 */
 (()=>{
 'use strict';
 const db='https://firestore.googleapis.com/v1/projects/magicplanner-f19c1/databases/(default)/documents/';
@@ -182,7 +182,13 @@ css.textContent=`
 #lessonStats{display:grid;grid-template-columns:1.22fr 1fr 1fr;gap:3px;margin:9px 0;text-align:center}
 #lessonStats>*{border-radius:10px;background:var(--panel-strong);padding:8px 1px;display:flex;align-items:center;justify-content:space-between;flex-direction:column;font-size:clamp(11px,3vw,14px)}
 #lessonStats b{font-size:24px;line-height:39px}
-#lessonStats input{width:90%;text-align:center}
+#lessonStats .lessonTotal{display:flex;width:100%;gap:3px;align-items:center}
+#lessonStats input{min-width:0;flex:1;text-align:center;padding:8px 1px;appearance:textfield}
+#lessonStats input::-webkit-inner-spin-button{appearance:none}
+#lessonStats #addLessons{min-width:40px;padding:0;font-size:24px;line-height:1}
+#lessonPurchase{padding:10px;background:var(--panel-strong);border-radius:12px;margin:8px 0}
+#lessonPurchase input{margin:6px 0}
+#lessonPreview{display:block;font-weight:600;margin-bottom:8px}
 #lessonGrid{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:3px;text-align:center;margin:9px 0}
 #lessonGrid span{font-size:12px;padding:4px 0}
 #lessonGrid button{height:44px;min-width:0;background:var(--panel);color:inherit;border:1px solid var(--line);border-radius:9px;padding:0;font-size:15px}
@@ -214,11 +220,18 @@ function draw(data,previous,focus){
     <select aria-label="Ученик"></select>
     <form id="lessonForm">
     <div id="lessonStats">
-    <label>Абонемент · уроков<input aria-label="Абонемент · уроков" type="number" min="0" max="9999" inputmode="numeric" required></label>
+    <div><label for="lessonTotal">Абонемент · уроков</label><div class="lessonTotal"><input id="lessonTotal" aria-label="Абонемент · уроков" type="number" min="0" max="9999" inputmode="numeric" required>
+    <button class="btn" type="button" id="addLessons" aria-label="Добавить купленные уроки" aria-controls="lessonPurchase" aria-expanded="false">+</button></div></div>
     <div>Проведено<b id="used">${days.size}</b></div>
     <div>Осталось<b aria-live="polite" id="left">${journalLessonsRemaining(data.months,ym)??'—'}</b></div>
     </div>
-    <div hidden id="saveBar">Новые уроки за месяц <button class="btn">Сохранить</button> <button class="btn ghost" type="reset">Отмена</button></div>
+    <div hidden id="saveBar">Всего куплено за месяц <button class="btn">Сохранить</button> <button class="btn ghost" type="reset">Отмена</button></div>
+    </form>
+    <form id="lessonPurchase" hidden>
+      <label>Сколько уроков куплено?<input type="number" inputmode="numeric" enterkeyhint="done" min="1" step="1" required></label>
+      <output id="lessonPreview" aria-live="polite"></output>
+      <button class="btn" type="submit" disabled>Добавить</button>
+      <button class="btn ghost" type="reset">Отмена</button>
     </form>
     <div class="row-between"><button class="btn secondary" id="backMonth" aria-label="Предыдущий месяц">‹</button>
     <strong>${first.toLocaleDateString('ru',{month:'long',year:'numeric'})}</strong>
@@ -239,17 +252,47 @@ function draw(data,previous,focus){
     };
   }
   function save(next,focus){
+    if(panel.inert)return;
     if(!previous.rev&&!confirm('Перевести этого ученика в Планнер? Даты и остаток будут обновляться здесь. Личная ссылка останется прежней. Изменения в старом журнале больше не будут учитываться.'))return;
     sync({data:{...data,months:[...data.months.filter(r=>r.ym!==ym),next]},previous,focus});
   }
   const form=q('form'), input=q('input');
   input.value=row.subscription??'';
-  form.oninput=()=>{
-    q('#saveBar').hidden=false;
+  const plus=q('#addLessons'), purchase=q('#lessonPurchase'), quantity=q('#lessonPurchase input');
+  const bought=row.subscription??0;
+  const balance=journalLessonsRemaining(data.months,ym)??0;
+  quantity.max=String(9999-bought);
+  function lockContext(){
+    plus.disabled=true;
     q('#lessonGrid').inert=true;
     panel.querySelectorAll('.row-between button,select').forEach(b=>b.disabled=true);
+  }
+  form.oninput=()=>{
+    lockContext();
+    q('#saveBar').hidden=false;
   };
-  form.onreset=()=>draw(data,previous,'input');
+  form.onreset=()=>draw(data,previous,'#lessonTotal');
+  plus.onclick=()=>{
+    lockContext();
+    input.disabled=true;
+    purchase.hidden=false;
+    plus.setAttribute('aria-expanded','true');
+    quantity.focus();
+  };
+  quantity.oninput=()=>{
+    const valid=quantity.validity.valid;
+    q('#lessonPurchase [type=submit]').disabled=!valid;
+    q('#lessonPreview').textContent=valid
+      ? 'Куплено за месяц: '+(bought+quantity.valueAsNumber)+' · Останется: '+(balance+quantity.valueAsNumber)
+      : quantity.value ? 'Введите целое число от 1 до '+quantity.max : '';
+  };
+  purchase.onreset=()=>draw(data,previous,'#addLessons');
+  purchase.onsubmit=e=>{
+    e.preventDefault();
+    if(purchase.hidden||!quantity.validity.valid)return;
+    save({...row,subscription:bought+quantity.valueAsNumber},'#addLessons');
+  };
+  if(bought>=9999)plus.disabled=true;
   form.onsubmit=e=>{e.preventDefault();save({...row,subscription:input.valueAsNumber},'input');};
   for(let d=1;d<=new Date(y,m,0).getDate();d++){
     const date=ym+'-'+String(d).padStart(2,'0');
