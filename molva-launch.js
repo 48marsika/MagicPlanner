@@ -1,4 +1,4 @@
-/* Magic Planner build: 60 */
+/* Magic Planner build: 74 */
 /* One launch checklist for the existing MOLVA sidebar; no project or service actions. */
 (function(root){
  'use strict';
@@ -29,6 +29,7 @@
    if(!button){button=el('button','Чек-лист запуска','btn secondary molva-launch-open');button.type='button';button.dataset.molvaLaunchOpen=page.id;button.setAttribute('aria-haspopup','dialog');button.setAttribute('aria-controls','overviewWindow-molvaLaunch');button.onclick=()=>open(page.id);}
    if(button.parentElement!==toolbar)toolbar.insertBefore(button,toolbar.querySelector(':scope > .planner-more-actions'));
   }
+  root.PlannerMolvaMaterials?.decorate();
   if(sectionId&&(document.body.dataset.view!==sectionId||!molvaPage(get(sectionId)))){
    sectionId=null;epoch++;last=null;root.OverviewFloatingWindows.close('molvaLaunch');
   }

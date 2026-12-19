@@ -1,0 +1,34 @@
+/* Magic Planner build: 74 */
+.builder-section-toolbar [data-materials-open]{white-space:normal;max-width:100%}
+#molvaMaterials{container-type:inline-size;color:var(--text);overflow-wrap:anywhere;min-width:0;width:100%}
+#molvaMaterials [hidden]{display:none!important}
+#molvaMaterials :is(input,textarea,button){box-sizing:border-box;min-width:0;max-width:100%;white-space:normal}
+#molvaMaterials :is(input,textarea){width:100%;padding:7px 5px;color:var(--text);background:var(--panel-strong);border:1px solid var(--line);border-radius:10px}
+#molvaMaterials :is(input,textarea):focus-visible{outline:2px solid var(--accent)}
+.mm-tools{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin:8px 0}
+#molvaMaterials .mm-tools input{flex:1 1 170px}
+.mm-import,.mm-row{padding:12px 8px;border-radius:15px;background:var(--theme-soft);margin:10px 0}
+.mm-import code,.mm-import input,.mm-import textarea,.mm-import strong{display:block;margin:10px 0}
+.mm-import textarea{min-height:100px;resize:vertical}
+.mm-preview{border-top:1px solid var(--line);font-size:14px}
+.mm-status{font-size:14px;font-weight:600}
+.mm-status:empty{display:none}
+.mm-row{display:grid;grid-template-columns:minmax(125px,2fr) repeat(7,minmax(0,1fr));gap:6px}
+.mm-head{align-items:center;text-align:center;background:transparent;font-size:14px;padding-block:0}
+.mm-head strong:last-child,.mm-cell:last-child .mm-level{font-size:11px}
+.mm-folder,.mm-cell,.mm-cell label{display:flex;flex-direction:column;min-width:0;gap:4px;justify-content:center}
+.mm-cell label{font-size:11px;text-align:center}
+#molvaMaterials .mm-cell input{text-align:center;font-size:15px;min-height:36px}
+.mm-cell output{display:block;font-size:15px;font-variant-numeric:tabular-nums;font-weight:700}
+.mm-done{color:var(--muted)}
+.mm-level{display:none}
+#molvaMaterials summary{cursor:pointer;padding-block:12px}
+@container (max-width:650px){
+ .mm-row{display:block}
+ .mm-head{display:none}
+ .mm-level{display:block;font-size:14px}
+ .mm-cell{display:grid;grid-template-columns:minmax(45px,.9fr) repeat(3,minmax(0,1fr));align-items:center;padding:7px 0;border-top:1px solid var(--line)}
+ .mm-cell output{line-height:40px}
+ #molvaMaterials :is(.mm-cell input,input,textarea){font-size:16px;min-height:40px}
+ .mm-folder{margin-bottom:8px}
+}
