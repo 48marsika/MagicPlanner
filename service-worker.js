@@ -1,4 +1,4 @@
-const BUILD='70';
+const BUILD='71';
 const CACHE='magic-planner-v'+BUILD;
 const scope=new URL(self.registration.scope);
 const shell=new URL('index.html?planner-build='+BUILD,scope);
@@ -6,7 +6,7 @@ const shell=new URL('index.html?planner-build='+BUILD,scope);
 // revision requested by the shell before this cache can take over.
 const controlsRelease=new Set(['planner-controls.js','planner-controls.css','pet-care.css','project-workspace.css','quarterly-budget.css']);
 function releaseFile(path){
-  const revision=path==='notebook-additions.js' ? BUILD : ['spanish-daily.js','spanish-daily.css'].includes(path) ? '69' : path==='lesson-journal.js' ? '68' : ['cloud.js','cabinet.js'].includes(path) ? '67' : path==='overview-compact.css' ? '66' : ['focus-habits.js','focus-habits.css'].includes(path) ? '65' : path==='persistence.js' ? '63' :
+  const revision=path==='notebook-additions.js' ? '70' : ['spanish-daily.js','spanish-daily.css'].includes(path) ? BUILD : path==='lesson-journal.js' ? '68' : ['cloud.js','cabinet.js'].includes(path) ? '67' : path==='overview-compact.css' ? '66' : ['focus-habits.js','focus-habits.css'].includes(path) ? '65' : path==='persistence.js' ? '63' :
     ['window-back.js','window-back.css','review-seed.js'].includes(path) ? '62' : controlsRelease.has(path) ? '61' : '60';
   return [new URL(path+'?planner-build='+revision,scope),'/* Magic Planner build: '+revision+' */'];
 }

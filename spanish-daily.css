@@ -1,4 +1,4 @@
-/* Magic Planner build: 69 */
+/* Magic Planner build: 71 */
 #notebookSpanish.es-long > :not(.es-mode,.es-day){display:none!important}
 #notebookSpanish :is(.es-mode,.es-day,.es-level,.es-steps,.es-body,.es-news,.es-footer){
  display:grid;gap:8px;min-width:0;overflow-wrap:anywhere;grid-template-columns:minmax(0,1fr)
@@ -18,3 +18,8 @@
 #notebookSpanish .es-news small{display:block;color:var(--muted);margin-bottom:5px}
 #notebookSpanish .es-day h3{font-size:21px}
 #notebookSpanish .es-body small:empty{display:none}
+#notebookSpanish .es-body article{font:400 18px/1.65 Georgia,serif;max-width:60ch;color:var(--text);user-select:text}
+#notebookSpanish .es-body article p+p{margin-top:1em}
+#notebookSpanish .es-body details{border-radius:12px;padding:12px;background:var(--theme-soft)}
+#notebookSpanish .es-body summary{cursor:pointer;font-weight:600}
+#notebookSpanish .es-body details p{white-space:pre-line;padding-top:10px}
