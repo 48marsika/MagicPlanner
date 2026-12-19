@@ -169,3 +169,17 @@ test('a save callback that replaces the account cannot roll either feature into 
   }
 });
 
+
+test('named cats keep their coat in either card order and in the profile',async t=>{
+ const {f}=await seeded();
+ t.after(()=>f.window.close());
+ f.run("state.notebookAdditions.pets[0].name='Барсик';state.notebookAdditions.pets[1].name='Рыся';renderAll()");
+ const fur=selector=>f.document.querySelector(selector+' svg').style.getPropertyValue('--pet-fur');
+ for(let i=0;i<2;i++){
+  assert.equal(fur('[data-notebook-pet="qa-barsik"]'),'#9ba4ae');
+  assert.equal(fur('[data-notebook-pet="qa-rys"]'),'#ef973f');
+  f.run('state.notebookAdditions.pets.reverse();renderAll()');
+ }
+ f.document.querySelector('[data-notebook-pet="qa-barsik"] .pet-portrait').click();
+ assert.equal(fur('#petProfileSource .pet-preview'),'#9ba4ae');
+});
