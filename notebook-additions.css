@@ -1,4 +1,4 @@
-/* Magic Planner build: 60 */
+/* Magic Planner build: 73 */
 .notebook-panel{margin:14px 0;padding:16px}
 .notebook-strategy-grid,.notebook-pet-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(250px,1fr));gap:12px;margin:12px 0}
 .notebook-branch{border:1px solid var(--line);border-radius:16px;padding:12px;background:var(--panel)}
@@ -110,4 +110,36 @@ body .finance-dashboard-card{min-height:170px}
  #petProfileForm .pet-picture-actions .btn{min-height:44px}
  #petProfileForm .pet-fields{gap:9px}
  #petProfileSource .pet-preview{height:145px}
+}
+
+#notebookBooks{container-type:inline-size;color:var(--text);min-width:0}
+#notebookBooks .reading-head,#notebookBooks .reading-form,#notebookBooks .reading-row{display:grid;gap:10px;min-width:0;padding:14px 0;border-bottom:1px solid var(--line)}
+#notebookBooks .reading-head{padding-top:0;gap:16px}
+#notebookBooks .reading-summary{display:grid;grid-template-columns:1fr auto;align-items:center;gap:10px;padding:14px;background:var(--theme-soft);border-radius:16px;font-weight:650;font-size:14px}
+#notebookBooks .reading-summary strong{font-variant-numeric:tabular-nums;color:var(--accent);text-align:right}
+#notebookBooks progress{width:100%;height:9px;grid-column:1/-1;accent-color:var(--accent-dark);border:0;border-radius:10px;overflow:hidden;background:var(--line)}
+#notebookBooks progress::-webkit-progress-bar{background:var(--line)}
+#notebookBooks progress::-webkit-progress-value{background:var(--accent-dark);border-radius:10px}
+#notebookBooks :is(.reading-actions,.reading-tools,.reading-first){display:flex;align-items:center;gap:8px;justify-content:space-between;min-width:0}
+#notebookBooks :is(.reading-actions,.reading-tools){flex-wrap:wrap}
+#notebookBooks label{display:flex;align-items:center;gap:10px;font-weight:600;font-size:14px;color:var(--muted);margin:0;min-width:0}
+#notebookBooks .reading-check{cursor:pointer;flex-direction:row-reverse;min-height:44px;font-size:13px;gap:7px;flex-shrink:0}
+#notebookBooks input[type=checkbox]{width:21px;height:21px;margin:0;accent-color:var(--accent-dark)}
+#notebookBooks :is(input:not([type=checkbox]),select,textarea){min-height:41px;min-width:0;max-width:100%;font-size:16px;border-radius:11px}
+#notebookBooks select{width:auto;flex:0 1 235px}
+#notebookBooks .reading-tools select{flex:auto}
+#notebookBooks .reading-title{min-width:0;overflow-wrap:anywhere;white-space:normal;text-align:left;background:none;color:var(--text);box-shadow:none;padding:6px 0;border:none;font-size:16px;font-weight:730;line-height:1.4;cursor:pointer}
+#notebookBooks .reading-title:hover{text-decoration:underline}
+#notebookBooks .reading-row:has(:checked) .reading-title{color:var(--accent)}
+#notebookBooks .reading-legacy{margin-top:12px;padding:12px;border:1px solid var(--line);border-radius:14px}
+#notebookBooks summary{cursor:pointer;font-weight:650}
+#notebookBooks .reading-form details label{display:grid;margin-top:8px}
+#notebookBooks .reading-form[hidden]{display:none}
+#notebookBooks .reading-form:not([hidden])~*{opacity:.55}
+@container(max-width:355px){
+ #notebookBooks .reading-summary{padding:10px;font-size:13px;gap:6px}
+ #notebookBooks .reading-form .reading-first{display:grid;grid-template-columns:minmax(0,1fr)}
+ #notebookBooks .reading-form .reading-check{justify-self:end}
+ #notebookBooks .reading-tools :is(select,button){padding-inline:8px}
+ #notebookBooks .reading-check{font-size:12px}
 }

@@ -1,4 +1,4 @@
-/* Magic Planner build: 70 */
+/* Magic Planner build: 73 */
 const notebookCourseSeed=[{"name": "Linux и терминал", "month": "2027-01", "url": "https://stepik.org/course/73/promo", "notes": "Linux и терминал. [Введение в Linux](https://stepik.org/course/73/promo). Если вводную часть HTML/CSS ещё не прошла — выделим на неё первые несколько занятий.\nПрактика: Ориентироваться в папках, читать файлы и журналы, понимать права доступа, процессы, свободное место и память.", "context": "work", "priceCents": 0, "done": false}, {"name": "Сети и устройство веба", "month": "2027-02", "url": "https://stepik.org/course/303033/promo", "notes": "Сети и устройство веба. [«Просто о простом»: курс для начинающих сетевых специалистов](https://stepik.org/course/303033/promo). Основные темы: IP, DNS, порты, TCP, HTTP/HTTPS.\nПрактика: Объяснить путь от ввода адреса до открытия сайта. Различать проблему сети, недоступное приложение и ошибку отдельного запроса.", "context": "work", "priceCents": 0, "done": false}, {"name": "Git и первые Bash-скрипты", "month": "2027-03", "url": "https://stepik.org/course/282407/promo", "notes": "Git и первые Bash-скрипты. [Git для тестировщика](https://stepik.org/course/282407/promo) — несмотря на название, нужная нам база Git. Bash закрепляем по курсу Linux; пробелы — через [Основы командной строки](https://stepik.org/course/245048/promo).\nПрактика: Сделать ветку, прочитать изменения, сохранить версию, разрешить простой учебный конфликт и вернуть прежний код.", "context": "work", "priceCents": 0, "done": false}, {"name": "Python для автоматизации", "month": "2027-04", "url": "https://stepik.org/course/58852/promo", "notes": "Python для автоматизации. Выбранные разделы [«Поколение Python»: курс для начинающих](https://stepik.org/course/58852/promo): условия, циклы, строки, списки и функции. Затем файлы и JSON на собственной практике.\nПрактика: Написать скрипт, который проверяет папку, считает объём и контрольные суммы файлов, формирует отчёт.", "context": "work", "priceCents": 0, "done": false}, {"name": "SQL и PostgreSQL", "month": "2027-05", "url": "https://stepik.org/course/63054/promo", "notes": "SQL и PostgreSQL. [Интерактивный тренажёр по SQL](https://stepik.org/course/63054/promo), затем выбранные главы [PostgreSQL Tutorial](https://www.postgresql.org/docs/current/tutorial.html).\nПрактика: Создать учебные таблицы пользователей, уроков и результатов; написать запросы с фильтрами и связями; сделать первую копию учебной базы и восстановить её отдельно.", "context": "work", "priceCents": 0, "done": false}, {"name": "Основы JavaScript", "month": "2027-06", "url": "https://learn.javascript.ru/", "notes": "Основы JavaScript. [Современный учебник JavaScript](https://learn.javascript.ru/): функции, объекты, массивы, JSON, ошибки, Promise и async/await.\nПрактика: Читать небольшую функцию, объяснять её вход и результат, находить простую ошибку и проверять исправление.", "context": "work", "priceCents": 0, "done": false}, {"name": "Backend: Node.js, немного TypeScript и Fastify", "month": "2027-07", "url": "https://nodejs.org/learn/getting-started/introduction-to-nodejs", "notes": "Backend: Node.js, немного TypeScript и Fastify. [Node.js Learn](https://nodejs.org/learn/getting-started/introduction-to-nodejs) и [Fastify Getting Started](https://fastify.dev/docs/latest/Guides/Getting-Started/).\nПрактика: Сделать маленькую учебную API: получить уроки, записать результат, проверить входные данные. Разобраться в запросах, ответах, настройках и правах доступа.", "context": "work", "priceCents": 0, "done": false}, {"name": "Docker и Compose", "month": "2027-08", "url": "https://stepik.org/course/253174/promo", "notes": "Docker и Compose. [Знакомство с Docker](https://stepik.org/course/253174/promo), затем [официальный практикум Docker](https://docs.docker.com/learn/paths/get-started-with-docker-containers/).\nПрактика: Запустить учебное приложение и PostgreSQL вместе. Понимать образы, контейнеры, сети и тома; сохранять данные после перезапуска.", "context": "work", "priceCents": 0, "done": false}, {"name": "Развёртывание приложения", "month": "2027-09", "url": "https://nginx.org/ru/docs/beginners_guide.html", "notes": "Развёртывание приложения. [Nginx для начинающих](https://nginx.org/ru/docs/beginners_guide.html), затем [настройка HTTPS](https://nginx.org/ru/docs/http/configuring_https_servers.html).\nПрактика: Связать веб-сервер с приложением, проверить конфигурацию, прочитать ошибку проксирования и выполнить учебное обновление с возвратом к прежней версии.", "context": "work", "priceCents": 0, "done": false}, {"name": "CI/CD — автоматические проверки и доставка обновлений", "month": "2027-10", "url": "https://docs.github.com/en/actions/get-started/quickstart", "notes": "CI/CD — автоматические проверки и доставка обновлений. [GitHub Actions Quickstart](https://docs.github.com/en/actions/get-started/quickstart).\nПрактика: После изменения кода автоматически запускать тесты и сборку; читать причину неудачной проверки. Затем добавить управляемое обновление учебного стенда.", "context": "work", "priceCents": 0, "done": false}, {"name": "Мониторинг, резервирование и восстановление", "month": "2027-11", "url": "https://prometheus.io/docs/introduction/first_steps/", "notes": "Мониторинг, резервирование и восстановление. Выбранные части [Prometheus](https://prometheus.io/docs/introduction/first_steps/), [Grafana Fundamentals](https://grafana.com/tutorials/grafana-fundamentals/) и [резервирования PostgreSQL](https://www.postgresql.org/docs/current/backup.html).\nПрактика: Собрать небольшой дашборд, настроить одно уведомление, восстановить базу и файлы в новую папку/базу и проверить результат.", "context": "work", "priceCents": 0, "done": false}, {"name": "Итоговый проект и учебные аварии", "month": "2027-12", "url": "", "notes": "Итоговый проект и учебные аварии. Собираем всё изученное.\nПрактика: Развернуть учебную «мини-МОЛВУ», обновить её, найти несколько специально внесённых неисправностей, восстановить данные и написать понятную инструкцию.", "context": "work", "priceCents": 0, "done": false}, {"name": "British Council — How to adapt resources", "url": "https://www.teachingenglish.org.uk/training/courses/teachingenglish-how-adapt-resources", "month": "2027-01", "notes": "[British Council — How to adapt resources](https://www.teachingenglish.org.uk/training/courses/teachingenglish-how-adapt-resources), **9–12 часов**, английский\nПодбирать и переделывать материалы под уровень, интересы и темп подростка или взрослого. **Доступ объявлен до 31.03.2027.**", "context": "work", "priceCents": 0, "done": false}, {"name": "British Council — Feedback and error correction", "url": "https://www.teachingenglish.org.uk/training/courses/teachingenglish-feedback-and-error-correction", "month": "2027-02", "notes": "[British Council — Feedback and error correction](https://www.teachingenglish.org.uk/training/courses/teachingenglish-feedback-and-error-correction), **9–12 часов**, английский\nВыбирать, когда исправлять ошибку, как сохранять беглость речи и давать полезную обратную связь. **Доступ до 31.03.2027.**", "context": "work", "priceCents": 0, "done": false}, {"name": "Open University — Teaching secondary modern foreign languages", "url": "https://www.open.edu/openlearn/education-development/teaching-secondary-modern-foreign-languages/content-section-0", "month": "2027-03", "notes": "[Open University — Teaching secondary modern foreign languages](https://www.open.edu/openlearn/education-development/teaching-secondary-modern-foreign-languages/content-section-0), **11 часов**, английский\nМотивация, использование изучаемого языка на уроке, самостоятельность и творческие задания. Это методическая база, опубликованная в 2016 году.", "context": "work", "priceCents": 0, "done": false}, {"name": "Open University — Take your teaching online", "url": "https://www.open.edu/openlearn/education-development/education/take-your-teaching-online/content-section-overview", "month": "2027-04", "notes": "[Open University — Take your teaching online](https://www.open.edu/openlearn/education-development/education/take-your-teaching-online/content-section-overview), **ориентир 24–32 часа**, английский\nСвязывать цели, задания, взаимодействие и оценивание. Особенно пригодится для самостоятельных уроков МОЛВЫ и работы через Пересвет.", "context": "work", "priceCents": 0, "done": false}, {"name": "UNED — La traducción audiovisual y el aprendizaje de lenguas", "url": "https://iedra.uned.es/courses/course-v1:UNED%2BTraduccionAudiovisual_006%2B2025/about", "month": "2027-05", "notes": "[UNED — La traducción audiovisual y el aprendizaje de lenguas](https://iedra.uned.es/courses/course-v1:UNED%2BTraduccionAudiovisual_006%2B2025/about), **25 часов**, испанский\nПроектировать задания с субтитрами, дубляжом, озвучиванием и аудиодескрипцией. Обучение в режиме слушателя бесплатно; сертификат в план не включаем.", "context": "work", "priceCents": 0, "done": false}, {"name": "6 шагов к успешному выступлению", "url": "https://stepik.org/course/125804/promo", "month": "2027-06", "notes": "[6 шагов к успешному выступлению](https://stepik.org/course/125804/promo), **русский**, 6 модулей\nДыхание, техника речи, голос, структура объяснения, внимание аудитории и ответы на вопросы. Кроме 5,5 часа видео потребуется регулярная практика.", "context": "work", "priceCents": 0, "done": false}];
 (function(root){
 'use strict';
@@ -34,7 +34,141 @@ function renderProject(force=false){
  for(let day=1;day<=count;day++){const date=projectMonth+'-'+String(day).padStart(2,'0'),cell=el('div',undefined,'notebook-day');cell.append(el('strong',String(day)),field(data.calendar?.[date]||'',v=>editProject(board,d=>{d.calendar??={};if(v.trim())d.calendar[date]=v;else delete d.calendar[date]}),{multiline:true,label:'Задачи '+date,placeholder:'Что сделать'}));table.append(cell)}
  cal.append(table);host.append(cal);root.MarketingWorkspace?.mountProject(host,board);
 }
-function renderBooks(){const h=get('notebookBooks');h.replaceChildren();const rows=read().books||[];h.append(el('p','Мои книги · '+rows.length,'small'));const table=el('div',undefined,'notebook-table');const genres=['Художественная','Детектив','Фантастика','Фэнтези','История','Психология','Саморазвитие','Бизнес','Биография','Научпоп','Другое'];rows.forEach((r,i)=>{const row=el('div',undefined,'notebook-book-row');const set=(k,v)=>change(d=>{d.books[i][k]=v});const select=el('select');genres.forEach(g=>select.add(new Option(g,g)));select.value=r.genre||'Другое';select.onchange=()=>set('genre',select.value);row.append(label('Название',field(r.title,v=>set('title',v))),label('Жанр',select),label('Моя оценка',field(r.rating,v=>set('rating',v))),label('Заметки',field(r.notes,v=>set('notes',v),{multiline:true})),removeButton(()=>{change(d=>d.books.splice(i,1));renderBooks()}));table.append(row)});h.append(table,btn('+ Книга',()=>{change(d=>{d.books??=[];d.books.push({id:id(),title:'',genre:'Другое',rating:'',notes:''})});renderBooks()}))}
+const readingTypes=['Случайно','Англ. яз.','Исп. яз.','Развитие'];
+const readingYear=value=>/^\d{4}$/.test(String(value))&&Number(value)>=1000?Number(value):null;
+const readingTitle=book=>typeof book==='string'?book:String(book?.title??'');
+const readyBook=book=>readingYear(book?.year)&&readingTypes.includes(book.type)&&readingTitle(book).trim();
+let bookView=null;
+function renderBooks(){
+ const host=get('notebookBooks'),owner=state,account=scope(),current=Number(today().slice(0,4));
+ const rows=read().books??[];
+ if(!Array.isArray(rows)){
+  host.replaceChildren(el('p','Не удалось открыть список. Исходные записи сохранены без изменений.'));
+  return;
+ }
+ const snapshot=JSON.stringify(rows);
+ if(bookView?.owner===owner&&bookView.account===account&&bookView.snapshot===snapshot)return;
+ const year=bookView?.account===account?bookView.year:current;
+ const view=bookView={owner,account,snapshot,year};
+ const active=()=>bookView===view&&state===owner&&scope()===account&&!host.hidden;
+ function write(fn){
+  if(!active())return false;
+  if(JSON.stringify(read().books??[])!==view.snapshot){renderBooks();toast('Список обновился. Проверь книгу.');return false}
+  if(!change(d=>{d.books??=[];fn(d.books)}))return false;
+  view.snapshot=JSON.stringify(read().books);
+  return true;
+ }
+ function redraw(next=year){
+  view.snapshot=null;view.year=next;renderBooks();
+ }
+ function years(value){
+  const select=el('select');select.required=true;select.setAttribute('aria-label','Год');
+  const set=new Set([year,...rows.map(r=>readingYear(r?.year)).filter(Boolean)]);
+  for(let y=current-10;y<=current+10;y++)set.add(y);
+  if(!value)select.add(new Option('Выбери год',''));
+  for(const y of [...set].sort((a,b)=>a-b))select.add(new Option(String(y),String(y)));
+  select.value=value||'';return select;
+ }
+ function types(value){
+  const select=el('select');select.required=true;select.name='type';
+
+  for(const name of readingTypes)select.add(new Option(name,name));
+  select.value=readingTypes.includes(value)?value:'';return select;
+ }
+ const header=el('div',undefined,'reading-head'),choose=years(year);
+ const stats=el('strong'),bar=el('progress'),summary=el('div',undefined,'reading-summary');
+ stats.setAttribute('aria-live','polite');bar.setAttribute('aria-label','Готовность');bar.max=100;
+ function count(){
+  const planned=(read().books||[]).filter(r=>readyBook(r)&&Number(r.year)===year);
+  const total=planned.length,done=planned.filter(r=>r.read===true).length;
+  bar.value=total?Math.round(100*done/total):0;
+  stats.textContent=total?done+' / '+total+' · '+bar.value+'%':'Пока нет книг';
+ }
+ summary.append(el('span','Готовность'),stats,bar);
+ const add=btn('+ Книга',()=>edit(-1),'btn');add.id='readingAdd';
+ const tools=el('div',undefined,'reading-tools');tools.append(label('Год',choose),add);
+ header.append(summary,tools);
+ const editor=el('form',undefined,'reading-form'),list=el('div'),legacy=el('details',undefined,'reading-legacy');
+ editor.hidden=true;editor.id='readingEditor';
+ const missing=rows.filter(r=>!readyBook(r)).length;
+ legacy.append(el('summary','Дозаполнить · '+missing),el('p','Укажи название, год и тип. До этого книга не входит в годовой план.','small'));
+ const fragment=document.createDocumentFragment();fragment.append(header,editor);
+ if(missing)fragment.append(legacy);
+ fragment.append(list);
+ choose.onchange=()=>{if(active()&&readingYear(choose.value))redraw(Number(choose.value))};
+ function edit(index){
+  if(!active())return;
+  const fresh=index===-1,old=read().books?.[index],book=fresh?{}:typeof old==='string'?{title:old}:old||{};
+  const input=el('input');input.name='title';input.placeholder='Название книги';input.required=true;
+  input.setAttribute('aria-label','Название');input.value=readingTitle(book);
+  input.oninput=()=>input.setCustomValidity('');
+  const type=types(book.type),checked=el('input');checked.type='checkbox';checked.name='read';checked.checked=book.read===true;
+  const first=el('div',undefined,'reading-first'),check=label('Прочитано',checked);check.className='reading-check';
+  first.append(input,check);
+  const dest=fresh?null:years(readingYear(book.year));
+  const buttons=el('div',undefined,'reading-actions'),submit=el('button','Сохранить','btn');
+  submit.type='submit';
+  function close(){
+   editor.hidden=true;editor.replaceChildren();choose.disabled=add.disabled=false;
+   list.inert=legacy.inert=false;
+  }
+  buttons.append(submit,btn('Отмена',()=>{close();add.focus()},'btn ghost'));
+  if(!fresh)buttons.append(btn('Удалить',()=>{
+   if(active()&&confirm('Удалить книгу и её записи?')&&write(all=>all.splice(index,1)))redraw();
+  },'btn ghost'));
+  editor.replaceChildren(first,label('Тип',type));
+  if(dest)editor.append(label('Год',dest));
+  const extra=['genre','rating','notes'].filter(k=>book[k]!=null);
+  const controls={};
+  if(extra.length){
+   const info=el('details');info.append(el('summary','Прежние записи'));
+   for(const k of extra){
+    const value=controls[k]=el(k==='notes'?'textarea':'input');value.value=book[k];
+    info.append(label({genre:'Жанр',rating:'Моя оценка',notes:'Заметки'}[k],value));
+   }
+   editor.append(info);
+  }
+  editor.append(buttons);editor.hidden=false;choose.disabled=add.disabled=true;
+  list.inert=legacy.inert=true;
+  editor.onsubmit=e=>{
+   e.preventDefault();
+   const title=input.value.trim(),target=dest?readingYear(dest.value):year;
+   if(!title){input.setCustomValidity('Введи название книги');input.reportValidity();return}
+   if(!target||!readingTypes.includes(type.value)||editor.hidden)return;
+   const next={...book,id:book.id??id(),title,type:type.value,year:target,read:checked.checked};
+   for(const k of extra)if(controls[k].value!==String(book[k]))next[k]=controls[k].value;
+   if(write(all=>{if(fresh)all.push(next);else all[index]=next})){
+    redraw(target);get('readingAdd').focus({preventScroll:true});toast('Книга сохранена');
+   }
+  };
+  input.focus();editor.scrollIntoView?.({block:'nearest'});
+ }
+ rows.forEach((book,i)=>{
+  const title=readingTitle(book),complete=readyBook(book);
+  if(complete&&Number(book.year)!==year)return;
+  const row=el('div',undefined,'reading-row');
+  const open=btn(title||'Без названия',()=>edit(i),'reading-title');
+  open.setAttribute('aria-label','Изменить книгу · '+(title||'Без названия'));
+  const first=el('div',undefined,'reading-first');first.append(open);row.append(first);
+  if(!complete){
+   first.append(btn('Заполнить',()=>edit(i)));legacy.append(row);return;
+  }
+  const done=el('input');done.type='checkbox';done.checked=book.read===true;
+  const check=label('Прочитано',done);check.className='reading-check';first.append(check);
+  const type=types(book.type);row.append(label('Тип',type));
+  done.onchange=()=>{
+   if(!write(all=>{all[i].read=done.checked})){done.checked=!done.checked;return}
+   count();
+  };
+  type.onchange=()=>{
+   if(!readingTypes.includes(type.value)||!write(all=>{all[i].type=type.value})){type.value=read().books?.[i]?.type||book.type;return}
+
+  };
+  list.append(row);
+ });
+ host.replaceChildren(fragment);count();
+}
+
 const petSpecies=['Кот/кошка','Собака','Кролик','Хомяк','Морская свинка','Попугай','Рыбка','Черепаха','Хорёк','Другое'];
 const petOwner=()=>({snapshot:state,account:scope()});
 const currentOwner=c=>c.snapshot===state&&c.account===scope();
@@ -263,7 +397,7 @@ function init(){
  const before=openPlannerView;openPlannerView=function(...args){const result=before.apply(this,args);renderProject();if(args[0]==='pets')renderPets();return result};
  get('projectWorkspaceSelect')?.addEventListener('change',()=>renderProject(true));
  const boardRender=renderMolvaBoard;renderMolvaBoard=function(...args){const result=boardRender.apply(this,args);renderProject();return result};
- document.addEventListener('planner:scope-change',()=>{lastProject='';projectOwner=null;renderProject(true);renderPets();for(const key of ['notebookBooks','notebookDaily','developmentMap','notebookSpanish'])root.OverviewFloatingWindows.close(key)});
+ document.addEventListener('planner:scope-change',()=>{bookView=null;lastProject='';projectOwner=null;renderProject(true);renderPets();for(const key of ['notebookBooks','notebookDaily','developmentMap','notebookSpanish'])root.OverviewFloatingWindows.close(key)});
  renderProject(true);renderPets();
 }
 root.NotebookProjectRefresh=board=>{if(['molva','lipchanka'].includes(board)){activeProjectBoard=board;const select=get('projectWorkspaceSelect');if(select)select.value=board;}return renderProject(true);};

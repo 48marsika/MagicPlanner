@@ -10,7 +10,11 @@ test('notebook adds independent strategy calendars, books, pets and 2027 courses
   const day=f.document.querySelector('.notebook-day textarea');day.value='Пост';change(f,day);
   assert.ok(Object.values(f.state().notebookAdditions.projects.lipchanka.calendar).includes('Пост'));
   project.value='molva';change(f,project);assert.equal(f.document.querySelector('#smmLegacySource textarea').value,'');
-  f.run("openPlannerView('overview')");click(f,'[aria-label="Мои книги"]');click(f,'#notebookBooks button');assert.equal(f.state().notebookAdditions.books.length,1);
+  f.run("openPlannerView('overview')");click(f,'[aria-label="Мои книги"]');click(f,'#readingAdd');
+  assert.equal(f.state().notebookAdditions.books?.length||0,0);
+  const form=f.document.querySelector('#readingEditor');
+  form.elements.title.value='Книга QA';form.elements.type.value='Развитие';form.requestSubmit();
+  assert.equal(f.state().notebookAdditions.books.length,1);
   f.run("openPlannerView('pets')");click(f,'#notebookPets > button');
   const petName=f.document.querySelector('#petProfileForm [name="name"]');petName.value='Питомец QA';change(f,petName);
   click(f,'#petProfileSave');assert.equal(f.state().notebookAdditions.pets.length,1);
