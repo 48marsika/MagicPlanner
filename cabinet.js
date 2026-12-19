@@ -1,4 +1,4 @@
-/* Magic Planner build: 60 */
+/* Magic Planner build: 67 */
 /* Dashboard and the shared monthly plans table. */
 let cabinetPeriod;
 let cabinetDate;
@@ -995,9 +995,10 @@ async function refreshStudentBalance() {
   setStudentBalanceBusy(true);
   status.textContent = 'Обновляю данные из журнала…';
   try {
-    const records = await loadJournalBundle();
+    let archive;
+    const source = link=>window.PlannerLessons?.source(link,account,()=>archive??=loadJournalBundle()) ?? (archive??=loadJournalBundle());
     const rows = await Promise.all(links.map(async link=>{
-      try { return {id:link.id,student:await readJournalStudent(records,link)}; }
+      try { return {id:link.id,student:await readJournalStudent(await source(link),link)}; }
       catch { return {id:link.id,failed:true}; }
     }));
     if (account !== studentJournalAccount) return;
@@ -1078,7 +1079,7 @@ function initializeStudentBalance() {
     setStudentBalanceBusy(true);
     status.textContent = 'Проверяю ссылку…';
     try {
-      const records = await loadJournalBundle();
+      const records = await (window.PlannerLessons?.source(link,account,loadJournalBundle) ?? loadJournalBundle());
       const student = await readJournalStudent(records,link);
       if (account !== studentJournalAccount) return;
       const latest=readStudentBalanceLinks();

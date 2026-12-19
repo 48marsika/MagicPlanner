@@ -1,4 +1,4 @@
-/* Magic Planner build: 60 */
+/* Magic Planner build: 67 */
 /* Firebase is optional: the local application is initialized before this module. */
 const persistence=window.MagicPlannerPersistence;
 const core=window.PlannerPersistenceCore;
@@ -157,3 +157,12 @@ window.addEventListener('pagehide',()=>writeCloud());
 window.addEventListener('offline',()=>status('offline','Офлайн · изменения сохраняются на устройстве'));
 window.addEventListener('online',()=>{if(!auth)ensureConnection();else{queueStudentJournalSync();schedule(0);}});
 ensureConnection();
+
+// Keep journal requests tied to the active Planner login.
+window.plannerLessonToken=async uid=>{
+  const user=currentUser;
+  if(!user || user.uid!==uid)throw Error('Войдите в Планнер');
+  const token=await user.getIdToken();
+  if(user!==currentUser)throw Error('Аккаунт изменился');
+  return token;
+};
