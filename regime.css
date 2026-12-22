@@ -1,0 +1,51 @@
+/* Magic Planner build: 75 */
+#regime .regime-shell{display:grid;gap:14px}
+#regime .regime-heading{display:flex;justify-content:space-between;align-items:center;gap:10px;margin-bottom:12px}
+#regime .regime-heading h1,#regime h2,#regime h3{margin:0}
+#regime .regime-heading p{margin:3px 0 0}
+#regime .regime-stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(150px,100%),1fr));gap:10px}
+#regime .regime-stat{padding:14px;min-width:0;display:grid;gap:2px;background:var(--panel);border:1px solid var(--line);border-radius:16px;box-shadow:var(--shadow)}
+#regime .regime-stat strong{font-size:clamp(22px,6vw,32px);line-height:1.2;color:var(--accent);font-variant-numeric:tabular-nums}
+#regime .regime-card{margin:0;min-width:0;padding:14px}
+#regime .regime-card p{margin:4px 0 10px}
+#regime .regime-card h2{font-size:clamp(16px,3vw,21px)}
+#regime .regime-card>[data-regime-action]+[data-regime-action]{margin-left:8px}
+#regime .regime-bar,#regime .regime-controls{display:flex;gap:8px;align-items:center}
+#regime .regime-bar{justify-content:space-between;flex-wrap:wrap}
+#regime .regime-controls button{min-width:34px}
+#regime .regime-scroll{overflow:auto;max-width:100%;border-radius:12px}
+#regime .regime-table{border-collapse:separate;border-spacing:0;width:100%;min-width:320px;table-layout:fixed;margin:0;background:var(--panel)}
+#regime .regime-table th,#regime .regime-table td{padding:3px 1px;text-align:center;border:0;border-bottom:1px solid var(--line);height:43px;vertical-align:middle}
+#regime .regime-table th:first-child{width:26%;min-width:86px;text-align:left;padding-left:4px;font-size:clamp(11px,3.2vw,14px);overflow-wrap:anywhere;position:sticky;left:0;background:var(--panel)}
+#regime .regime-table thead th{background:var(--nav);font-size:12px}
+#regime .regime-table small{display:block;color:var(--muted);font-size:10px;line-height:1.2;margin-top:3px;font-weight:500}
+#regime .regime-table [data-today]{background:color-mix(in srgb,var(--accent) 10%,var(--panel))}
+#regime .regime-check{display:grid;place-items:center;min-height:36px;cursor:pointer}
+#regime .regime-check input,#regime .regime-editor-days input,#regime .regime-optional input{width:17px;height:17px;margin:0;accent-color:var(--accent)}
+#regime .regime-check input:disabled{opacity:.52}
+#regime .regime-empty{color:var(--muted);opacity:.7}
+#regime .regime-report{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(220px,100%),1fr));gap:8px;margin-top:10px}
+#regime .regime-progress{border:1px solid var(--line);border-radius:12px;padding:8px 10px;min-width:0}
+#regime .regime-progress-label{display:flex;gap:5px 12px;flex-wrap:wrap;justify-content:space-between;align-items:center;overflow-wrap:anywhere}
+#regime progress{display:block;height:8px;width:100%;margin:7px 0 0;accent-color:var(--accent)}
+#regime dialog{width:min(720px,calc(100vw - 20px));max-height:92dvh;background:var(--panel-strong);color:var(--text);border:1px solid var(--line);border-radius:20px;padding:0}
+#regime dialog::backdrop{background:rgba(17,26,34,.5)}
+#regime .regime-form{display:grid;grid-template-rows:auto minmax(0,1fr) auto;max-height:92dvh}
+#regime .regime-form-header,#regime .regime-form-footer{padding:10px 14px;background:var(--panel-strong)}
+#regime .regime-form-footer{border-top:1px solid var(--line)}
+#regime .regime-editor-body{overflow:auto;padding:5px 14px 14px;display:grid;gap:10px}
+#regime .regime-editor-grid{display:flex;flex-wrap:wrap;gap:8px;align-items:flex-end}
+#regime .regime-field{display:flex;flex:1 1 155px;min-width:0;flex-direction:column;gap:3px;font-size:12px}
+#regime .regime-field input:not([type=checkbox]),#regime .regime-field select{width:100%;min-width:0;padding:6px 9px;border-radius:10px;background:var(--panel);color:var(--text);border:1px solid var(--line)}
+#regime .regime-edit-row{margin:0;padding:10px;border:1px solid var(--line);border-radius:14px;display:grid;gap:7px}
+#regime .regime-optional,#regime .regime-editor-days label{display:flex;align-items:center;gap:6px;font-size:12px;min-height:28px}
+#regime .regime-editor-days{display:flex;flex-wrap:wrap;gap:8px}
+#regime [data-regime-error]:not(:empty){padding-bottom:6px;font-weight:700}
+@media(max-width:480px){
+  #regime .regime-card{padding:10px 7px}
+  #regime .regime-stats{grid-template-columns:repeat(2,minmax(0,1fr))}
+  #regime .regime-stat{padding:10px}
+  #regime .regime-table th:first-child{width:29%}
+  #regime .regime-bar{gap:4px}
+  #regime .regime-bar .btn{font-size:12px}
+}

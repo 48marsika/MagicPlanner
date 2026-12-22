@@ -681,6 +681,7 @@ body input[type=file]:focus-visible{outline:2px solid var(--accent);outline-offs
 <link rel="stylesheet" href="./workspace.css?planner-build=60">
 <link rel="stylesheet" href="./print.css?planner-build=60">
 <link rel="stylesheet" href="./planner-sections.css?planner-build=60">
+<link rel="stylesheet" href="./regime.css?planner-build=75">
 <link rel="stylesheet" href="./builder-blocks.css?planner-build=60">
 <link rel="stylesheet" href="./sidebar-builder.css?planner-build=60">
 <link rel="stylesheet" href="./overview-floating.css?planner-build=60">
@@ -733,7 +734,7 @@ body input[type=file]:focus-visible{outline:2px solid var(--accent);outline-offs
 <meta name="robots" content="noindex,nofollow">
 <link rel="stylesheet" href="./atelier.css?planner-build=72">
 </head>
-<body data-planner-build="74" data-theme="emerald" data-device="auto">
+<body data-planner-build="75" data-theme="emerald" data-device="auto">
 <div class="app">
   <div class="planner-masthead">
     <button id="cabinetHome" class="brand-button" type="button"><span aria-hidden="true">✦</span> Magic Planner</button>
@@ -760,6 +761,17 @@ body input[type=file]:focus-visible{outline:2px solid var(--accent);outline-offs
     <article class="card"><div class="row-between"><h2>Мой бюджет</h2><div class="helper-edit-actions"><button id="dashCategories" class="btn secondary" hidden>⚙ Категории</button><button id="dashExpense" class="btn">+ Расход</button></div></div><p class="small">План можно менять прямо в таблице. Доля — процент от общего плана расходов.</p><div class="scrollbox"><table class="budget-table dashboard-budget-table"><thead><tr><th>Категория</th><th>Группа</th><th>Доля</th><th>План, ₽</th><th>Факт</th><th>Остаток</th></tr></thead><tbody id="dashRows"></tbody></table></div></article>
     <div class="budget-dashboard-grid"><article class="card"><h2>Накопления</h2><div id="dashSavings"></div><button class="btn secondary" id="dashSavingsOpen">Мои копилки</button></article><article class="card"><h2>Кредит</h2><div id="dashDebt"></div><button id="dashDebtOpen" class="btn secondary">Трекер погашения</button></article></div>
     <article class="card"><h2>Годовой бюджет <span id="dashYear"></span></h2><div id="dashAnnual"></div></article>
+  </section>
+  <section id="regime" class="view" aria-labelledby="regimeTitle">
+    <div class="regime-heading"><div><h1 id="regimeTitle">Режим</h1><p class="small">Твой ритм на каждый день</p></div><button type="button" class="btn secondary" data-regime-action="edit">Настроить</button></div>
+    <div class="regime-shell" data-regime-content></div>
+    <dialog aria-labelledby="regimeEditorTitle">
+      <form class="regime-form">
+        <header class="regime-bar regime-form-header"><h2 id="regimeEditorTitle">Настройки режима</h2><button class="btn ghost" type="button" data-regime-action="close">Назад</button></header>
+        <div class="regime-editor-body" data-regime-editor-body></div>
+        <footer class="regime-form-footer"><div data-regime-error role="alert"></div><button class="btn" type="submit">Сохранить</button></footer>
+      </form>
+    </dialog>
   </section>
   <section id="overview" class="view active" aria-labelledby="cabinetTitle"><div id="cabinet">
     <div class="dashboard-heading">
@@ -1328,7 +1340,8 @@ if(window.PlannerReviewIsolation?.ready!==true){document.write('<plaintext>Не 
 <script src="./personal-calendar.js?planner-build=60"></script>
 <script src="./personal-workspace.js?planner-build=60"></script>
 <script src="./balance-wheel.js?planner-build=60"></script>
-<script src="./persistence.js?planner-build=63"></script>
+<script src="./regime-core.js?planner-build=75"></script>
+<script src="./persistence.js?planner-build=75"></script>
 <script src="./planner.js?planner-build=60"></script>
 <script src="./appearance.js?planner-build=60"></script>
 <script src="./treasury-table.js?planner-build=60"></script>
@@ -1343,7 +1356,8 @@ if(window.PlannerReviewIsolation?.ready!==true){document.write('<plaintext>Не 
 <script src="./schedule-students.js?planner-build=60"></script>
 <script src="./schedule-import.js?planner-build=60"></script>
 <script src="./builder-blocks.js?planner-build=60"></script>
-<script src="./sidebar-builder.js?planner-build=60"></script>
+<script src="./sidebar-builder.js?planner-build=75"></script>
+<script src="./regime.js?planner-build=75"></script>
 <script src="./print.js?planner-build=60"></script>
 <script src="./shell-design.js?planner-build=60"></script>
 <script src="./work-panels.js?planner-build=60"></script>
@@ -1367,6 +1381,7 @@ initScheduleStudents();
 initPlannerScheduleImport();
 initBuilderBlocks();
 initSidebarBuilder();
+initPlannerRegime();
 initPlannerPrint();
 initPlannerAppearance();
 initPlannerShellDesign();

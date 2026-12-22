@@ -1,4 +1,4 @@
-const BUILD='74';
+const BUILD='75';
 const CACHE='magic-planner-v'+BUILD;
 const scope=new URL(self.registration.scope);
 const shell=new URL('index.html?planner-build='+BUILD,scope);
@@ -6,12 +6,13 @@ const shell=new URL('index.html?planner-build='+BUILD,scope);
 // revision requested by the shell before this cache can take over.
 const controlsRelease=new Set(['planner-controls.js','planner-controls.css','pet-care.css','project-workspace.css','quarterly-budget.css']);
 function releaseFile(path){
-  const revision=['planner-ux.js','molva-launch.js','molva-materials.js','molva-materials.css'].includes(path) ? BUILD : path==='atelier.css' ? '72' : ['notebook-additions.js','notebook-additions.css'].includes(path) ? '73' : ['spanish-daily.js','spanish-daily.css'].includes(path) ? '71' : path==='lesson-journal.js' ? '68' : ['cloud.js','cabinet.js'].includes(path) ? '67' : path==='overview-compact.css' ? '66' : ['focus-habits.js','focus-habits.css'].includes(path) ? '65' : path==='persistence.js' ? '63' :
+  const revision=['regime-core.js','regime.js','regime.css','persistence.js','sidebar-builder.js'].includes(path) ? BUILD : ['planner-ux.js','molva-launch.js','molva-materials.js','molva-materials.css'].includes(path) ? '74' : path==='atelier.css' ? '72' : ['notebook-additions.js','notebook-additions.css'].includes(path) ? '73' : ['spanish-daily.js','spanish-daily.css'].includes(path) ? '71' : path==='lesson-journal.js' ? '68' : ['cloud.js','cabinet.js'].includes(path) ? '67' : path==='overview-compact.css' ? '66' : ['focus-habits.js','focus-habits.css'].includes(path) ? '65' :
     ['window-back.js','window-back.css','review-seed.js'].includes(path) ? '62' : controlsRelease.has(path) ? '61' : '60';
   return [new URL(path+'?planner-build='+revision,scope),'/* Magic Planner build: '+revision+' */'];
 }
 const releaseAssets=[
   [shell,'data-planner-build="'+BUILD+'"'],
+  ...['regime-core.js','regime.js','regime.css'].map(releaseFile),
   releaseFile('atelier.css'),releaseFile('cabinet.css'),releaseFile('lesson-journal.js'),releaseFile('spanish-daily.js'),releaseFile('spanish-daily.css'),
   ...['cabinet.js','planner.js','appearance.js','persistence.js','cloud.js','treasury-table.js','development.js','workspace.js','planner-sections.js','overview-floating.js','schedule.js','schedule-lesson-students.js','schedule-students.js','schedule-import.js','builder-blocks.js','sidebar-builder.js','review-seed.js','shell-design.js','mindmap.js','schedule-categories.js','work-panels.js','dashboard.js','workload.js','goal-links.js','print.js','appearance.css','treasury-table.css','development.css','workspace.css','planner-sections.css','overview-floating.css','schedule.css','schedule-lesson-students.css','schedule-students.css','schedule-import.css','builder-blocks.css','sidebar-builder.css','shell-design.css','mindmap.css','schedule-categories.css','work-panels.css','dashboard.css','workload.css','goal-links.css','print.css'].map(releaseFile)
 ];

@@ -1,8 +1,8 @@
-/* Magic Planner build: 60 */
+/* Magic Planner build: 75 */
 (function(root){
   'use strict';
   const builtins=[
-    ['overview','Обзор','◈'],['myYear','Мой 2027','✦'],['planning','Кабинет','▦'],['work','Работа','◫'],['development','Моё развитие','✧'],
+    ['overview','Обзор','◈'],['regime','Режим','◴'],['myYear','Мой 2027','✦'],['planning','Кабинет','▦'],['work','Работа','◫'],['development','Моё развитие','✧'],
     ['self','Я','◉'],['treasury','Финансы','₽'],['projects','Проект','▤'],['personal','Личное','♡'],['misc','Дом','♧'],['pets','Питомцы','🐾'],['other','Прочее','▧'],['settings','Настройки','⚙']
   ];
   const builtinIds=new Set(builtins.map(item=>item[0]));
@@ -41,6 +41,7 @@
     const sorted=home?[home,...sections.filter(section=>section!==home)]:sections;
     // Place the new page second only for first use. Honour later custom reordering.
     if(!seen.has('myYear'))sorted.splice(1,0,sorted.splice(sorted.findIndex(x=>x.id==='myYear'),1)[0]);
+    if(!seen.has('regime'))sorted.splice(1,0,sorted.splice(sorted.findIndex(x=>x.id==='regime'),1)[0]);
     return {...copy(raw),version:1,sections:sorted,blocks};
   }
   function assertConfig(value){
@@ -186,6 +187,7 @@
       for(const section of config.sections){
         const page=document.getElementById(section.id);if(!page||!page.classList.contains('view')&&!floatingOnly(section.id))continue;
         const heading=page.querySelector('h1');if(heading)heading.textContent=section.title;
+        if(section.id==='regime')continue;
         const host=addTools(section,page);
         if(!host.contains(document.activeElement)||!document.activeElement?.matches('input,textarea,select,[contenteditable="true"]'))root.renderSectionBlocks?.(section,host);
       }

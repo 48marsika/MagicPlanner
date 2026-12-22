@@ -1,4 +1,4 @@
-/* Magic Planner build: 63 */
+/* Magic Planner build: 75 */
 (function (root) {
   'use strict';
   const VERSION=5, PREFIX='magic-planner:v5:', LOCAL='local';
@@ -16,6 +16,7 @@
     extensionChecks.push(['BalanceWheelCore','balance-wheel',value.balanceWheel!==undefined],['PersonalWishesCore','personal-wishes',value.personalLife!==undefined||taskExtras.some(x=>x&&(x.personalCategoryId!==undefined||x.personalWaiting!==undefined))],['PersonalCalendarCore','personal-calendar',value.settings?.personalCalendar!==undefined]);
     extensionChecks.push(['PetCareCore','pet-care',Array.isArray(value.notebookAdditions?.pets)&&value.notebookAdditions.pets.some(p=>p?.careDates!==undefined||p?.visitCompletedDate!==undefined||p?.visitTitle!==undefined)],['SpanishPracticeCore','spanish-practice',value.notebookAdditions?.spanishPractice!==undefined],['AnnualHealthCore','annual-health',value.notebookAdditions?.annualHealth!==undefined]);
     extensionChecks.push(['MolvaLaunchCore','molva-launch-core',value.notebookAdditions?.molvaLaunchChecklist!==undefined]);
+    extensionChecks.push(['PlannerRegimeCore','regime-core',value.regime!==undefined]);
     extensionChecks.push(['PlannerYearCore','my-year',value.notebookAdditions?.yearPlans!==undefined]);
     for(const [name,file,needed]of extensionChecks){if(!needed)continue;const core=root[name]||(typeof module!=='undefined'&&typeof require==='function'?require('./'+file+'.js'):null);if(!core?.validateState)throw new Error('Не загружена проверка новых разделов: '+file);core.validateState(value);}
 
@@ -119,7 +120,7 @@
     const fail=message=>{throw new Error('Некорректный конструктор разделов: '+message);};
     const safeId=value=>typeof value==='string'&&value.length<=160&&/^[A-Za-z0-9][A-Za-z0-9_.:-]*$/.test(value)&&!['__proto__','prototype','constructor'].includes(value);
     const text=(value,max)=>typeof value==='string'&&value.length<=max;
-    const builtins=new Set(['overview','myYear','planning','work','self','development','treasury','projects','personal','misc','pets','other','settings','week','month','cabinet']);
+    const builtins=new Set(['overview','regime','myYear','planning','work','self','development','treasury','projects','personal','misc','pets','other','settings','week','month','cabinet']);
     const sources=new Set(['today','goals','monthPlans','savings','credit','development','finance','priorities']);
     const unique=(list,label)=>{const ids=new Set();for(const item of list){if(!plain(item)||!safeId(item.id)||ids.has(item.id))fail(label+' содержит повторяющийся или недопустимый ID.');ids.add(item.id);}return ids;};
     const list=(value,max,label)=>{if(!Array.isArray(value)||value.length>max)fail(label+' должен быть списком допустимого размера.');return value;};
@@ -263,6 +264,7 @@
     group('Бюджет и платежи',[...new Set([...Object.keys(local),...Object.keys(other)])].filter(k=>/^(expense|salary|budget|utilit|credit|debt|ofz|income|finance)/i.test(k)));
     group('Копилки и казна',['treasury','savings52']);
     group('Развитие',['developmentItems','learningWorkspace','developmentTraining']);
+    group('Режим',['regime']);
     group('Привычки и цели',['habits','yearGoals','monthlyGoals']);
     group('Проекты',['peresvetCards','molvaCards','lipchankaCards','projectPlanning']);
     group('Дом',['homeRoutines','houseplants']);
