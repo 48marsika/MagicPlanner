@@ -1,4 +1,4 @@
-/* Magic Planner build: 75 */
+/* Magic Planner build: 76 */
 #regime .regime-shell{display:grid;gap:14px}
 #regime .regime-heading{display:flex;justify-content:space-between;align-items:center;gap:10px;margin-bottom:12px}
 #regime .regime-heading h1,#regime h2,#regime h3{margin:0}
@@ -49,3 +49,19 @@
   #regime .regime-bar{gap:4px}
   #regime .regime-bar .btn{font-size:12px}
 }
+#regime .regime-pane-tabs{display:flex;gap:6px;border-bottom:1px solid var(--line);padding-bottom:8px;margin-bottom:8px}
+#regime .regime-date{padding:3px 1px;line-height:1.05;min-height:34px;width:100%;border:0;font:inherit;color:inherit}
+#regime .regime-cell-mark{padding:2px;min-height:30px;font:inherit;color:var(--muted)}
+#regime .regime-day-list{display:grid;gap:6px;margin-top:8px}
+#regime .regime-day-row{display:flex;align-items:center;gap:6px;min-height:48px;padding:4px 8px;border:1px solid var(--line);border-radius:11px}
+#regime .regime-day-row [data-regime-action]{margin-left:auto;min-width:36px}
+#regime .regime-day-row>span:not(.regime-tag){flex:1}
+#regime .regime-day-row small{display:block;color:var(--muted);font-size:11px;margin-top:1px}
+#regime .regime-day-row .regime-check{display:flex;flex:1;align-items:center;gap:10px;justify-content:flex-start;line-height:1.24}
+#regime .regime-day-row input{flex:0 0 17px}
+#regime .regime-day-row[data-optional]{border-style:dashed}
+#regime .regime-tag{font-size:10px;color:var(--muted);white-space:nowrap}
+#regime .regime-day-actions{margin-top:8px;flex-wrap:wrap}
+#regime .regime-occurrence-form{padding:14px;display:grid;gap:6px}
+#regime .regime-action-dialog{max-width:min(420px,calc(100vw - 20px))}
+#regime .regime-move-fields{display:flex;align-items:flex-end;gap:8px;margin-top:4px}

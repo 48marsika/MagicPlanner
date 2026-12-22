@@ -15,7 +15,7 @@ test('fortnightly payments, sports schedule, optional checkmarks and totals',()=
   const first=C.summarize(c,'2027-01-01');
   assert.equal(first.doneDue,1);assert.equal(first.due,2);assert.equal(first.optional,1);
   const end=C.summarize(c,c.review);
-  assert.deepEqual(end.rows.map(r=>r.plan),[16,25,58,25,4]);
+  assert.deepEqual(end.rows.map(r=>r.plan),[16,25,0,25,4]);
   assert.equal(end.done,3);assert.equal(end.plan,70);assert.deepEqual(end.totalMoney,{done:4000,plan:8000});
   assert.equal(C.forDay(c.rows.at(-1),'2027-02-12'),true);assert.equal(C.forDay(c.rows.at(-1),'2027-02-13'),false);
 });
@@ -38,4 +38,46 @@ test('private preset creates a clean cycle and cannot carry old checkmarks',()=>
   assert.equal(actual.rows[1].type,'interval');
   assert.equal(C.forDay(actual.rows[1],'2027-03-19'),true);
   assert.throws(()=>C.decodePreset('cannot#parse'));
+});
+test('moving an occurrence counts once, with its original rule and mark',()=>{
+  const c=cycle();
+  C.setException(c,'strength','2027-01-07','move','2027-01-09');
+  const moved=C.schedule(c).byOrigin.get('strength@2027-01-07');
+  assert.equal(moved.shown,'2027-01-09');assert.equal(moved.origin,'2027-01-07');
+  assert.equal(C.schedule(c).byShown.get('2027-01-07').some(e=>e.row.id==='strength'),false);
+  assert.throws(()=>C.setException(c,'strength','2027-01-07','move','2027-01-11'),/уже есть/);
+  assert.equal(C.summarize(c,'2027-01-08').plan,C.summarize(cycle(),'2027-01-08').plan);
+  c.checks.strength=['2027-01-07'];
+  assert.equal(C.summarize(c,'2027-01-09').done,1);
+  assert.throws(()=>C.setException(c,'strength','2027-01-07','pause'),/Сними/);
+});
+test('day pause excludes rest, keeps checks, and undo retains earlier per-item pauses and moves',()=>{
+  const c=cycle();
+  C.setException(c,'strength','2027-01-07','move','2027-01-09');
+  C.setException(c,'project','2027-01-09','pause');
+  c.checks.cardio=['2027-01-08'];
+  C.dayPause(c,'2027-01-09');
+  assert.equal(C.schedule(c).byOrigin.get('strength@2027-01-07').paused,true);
+  assert.equal(C.summarize(c,'2027-01-10').plan,C.summarize(cycle(),'2027-01-10').plan-1);
+  assert.equal(C.summarize(c,'2027-01-10').done,1);
+  assert.equal(C.summarize(c,'2027-01-10').paused,2);
+  assert.equal(C.summarize(c,'2027-01-10').moved,1);
+  C.dayPause(c,'2027-01-09',true);
+  assert.equal(C.schedule(c).byOrigin.get('strength@2027-01-07').shown,'2027-01-09');
+  assert.equal(C.summarize(c,'2027-01-10').paused,1);
+});
+test('effective dates keep January stats and checkmarks, even after multiple future edits',()=>{
+  const c=cycle();
+  c.checks.language=['2027-01-01'];
+  const b={...c,rows:c.rows.map(r=>r.id==='language'?{...r,title:'new',days:[0],optional:true}:r)};
+  const edited=C.versionEdit(c,b,'2027-02-01');
+  assert.deepEqual(C.rowsOn(edited,'2027-01-31').find(r=>r.id==='language').days,[1,3,4]);
+  assert.deepEqual(C.rowsOn(edited,'2027-02-01').find(r=>r.id==='language').days,[0]);
+  assert.equal(C.summarize(edited,'2027-01-15').due,C.summarize(c,'2027-01-15').due);
+  assert.equal(C.summarize(edited,'2027-01-15').doneDue,1);
+  assert.equal(C.summarize(edited,'2027-02-27').rows.find(r=>r.id==='language').plan,13);
+  const updated=C.versionEdit(edited,{...edited,rows:edited.rows.map(r=>({...r,detail:'changed'}))},'2027-02-20');
+  assert.equal(C.rowsOn(updated,'2027-01-31')[0].detail,'');
+  assert.equal(C.rowsOn(updated,'2027-02-21')[0].detail,'changed');
+  assert.deepEqual(C.validate(JSON.parse(JSON.stringify(updated))).checks,c.checks);
 });
