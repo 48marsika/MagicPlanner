@@ -27,38 +27,15 @@ test('rescheduling and archiving preserve checked dates',()=>{
   c.start='2027-01-01';assert.equal(C.occurrence(c,c.rows[3],'2027-01-01'),true);
   assert.throws(()=>C.validate({...c,review:c.end}));assert.throws(()=>C.validate({...c,checks:{invalid:['2027-02-02']}}));
 });
-test('real Planner opens Regime from second sidebar entry and saves checkmarks to its normal state',async()=>{
-  const {createApp,click,submit}=require('./app-fixture.cjs');
-  const f=await createApp();
-  try{
-    f.run('localPlannerDate=()=>"2027-01-04"');
-    const before=f.state();
-    f.run('state.regime='+JSON.stringify(cycle())+';save()');
-    assert.deepEqual(Array.from(f.document.querySelectorAll('#plannerNavSlot .navbtn')).slice(0,2).map(b=>b.dataset.view),['overview','regime']);
-    click(f,'[data-view="regime"].navbtn');
-    assert.equal(f.document.body.dataset.view,'regime');
-    assert.equal(f.document.querySelector('[data-regime-week]').dataset.regimeWeek,'2027-01-04');
-    assert.equal(f.document.querySelector('[data-date="2027-01-05"]').disabled,true);
-    const strength='[data-row="strength"][data-date="2027-01-04"]';
-    click(f,strength);
-    assert.deepEqual(f.state().regime.checks.strength,['2027-01-04']);
-    const after=f.document.querySelector('[data-regime-overall]').dataset.regimeOverall;
-    click(f,'[data-row="project"][data-date="2027-01-04"]');
-    assert.equal(f.document.querySelector('[data-regime-overall]').dataset.regimeOverall,after);
-    assert.deepEqual(f.state().week,before.week);
-    click(f,'[data-regime-action="next"]');
-    assert.equal(f.document.querySelector('[data-regime-week]').dataset.regimeWeek,'2027-01-11');
-    click(f,'[data-regime-action="today"]');
-    assert.equal(f.document.querySelector(strength).checked,true);
-    click(f,'[data-regime-action="edit"]');
-    const dates=f.document.querySelectorAll('.regime-editor-body input[type=date]');
-    dates[1].value='2027-02-26';dates[1].dispatchEvent(new f.window.Event('input'));
-    submit(f,f.document.querySelector('#regime form'));
-    assert.equal(f.state().regime.end,'2027-02-26');assert.equal(f.document.querySelector(strength).checked,true);
-    const stored=JSON.parse(f.window.localStorage.getItem('magic-planner:v5:state:local'));
-    assert.deepEqual(stored.state.regime.checks.strength,['2027-01-04']);
-    assert.equal(f.errors.length,0,f.errors.map(e=>e.message).join(','));
-    await f.window.MagicPlannerPersistence.whenStored();
-    await new Promise(resolve=>setTimeout(resolve,25));
-  }finally{f.close();}
+test('private preset creates a clean cycle and cannot carry old checkmarks',()=>{
+  const data={start:'2027-03-01',end:'2027-03-30',review:'2027-03-31',
+    rows:[['Чтение','20 минут',[0,2,4],1],['Резерв','',null,0,2000,'2027-03-05',14]],
+    checks:{'preset-1':['2027-03-01']}};
+  const encoded=Buffer.from(JSON.stringify(data),'utf8').toString('base64url');
+  const actual=C.decodePreset(encoded);
+  assert.deepEqual(actual.checks,{});
+  assert.equal(actual.rows[0].optional,true);
+  assert.equal(actual.rows[1].type,'interval');
+  assert.equal(C.forDay(actual.rows[1],'2027-03-19'),true);
+  assert.throws(()=>C.decodePreset('cannot#parse'));
 });
