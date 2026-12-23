@@ -1,4 +1,4 @@
-/* Magic Planner build: 75 */
+/* Magic Planner build: 77 */
 (function (root) {
   'use strict';
   const VERSION=5, PREFIX='magic-planner:v5:', LOCAL='local';
@@ -16,6 +16,7 @@
     extensionChecks.push(['BalanceWheelCore','balance-wheel',value.balanceWheel!==undefined],['PersonalWishesCore','personal-wishes',value.personalLife!==undefined||taskExtras.some(x=>x&&(x.personalCategoryId!==undefined||x.personalWaiting!==undefined))],['PersonalCalendarCore','personal-calendar',value.settings?.personalCalendar!==undefined]);
     extensionChecks.push(['PetCareCore','pet-care',Array.isArray(value.notebookAdditions?.pets)&&value.notebookAdditions.pets.some(p=>p?.careDates!==undefined||p?.visitCompletedDate!==undefined||p?.visitTitle!==undefined)],['SpanishPracticeCore','spanish-practice',value.notebookAdditions?.spanishPractice!==undefined],['AnnualHealthCore','annual-health',value.notebookAdditions?.annualHealth!==undefined]);
     extensionChecks.push(['MolvaLaunchCore','molva-launch-core',value.notebookAdditions?.molvaLaunchChecklist!==undefined]);
+    extensionChecks.push(['PlannerCushionCore','cushion',value.safetyCushion!==undefined]);
     extensionChecks.push(['PlannerRegimeCore','regime-core',value.regime!==undefined]);
     extensionChecks.push(['PlannerYearCore','my-year',value.notebookAdditions?.yearPlans!==undefined]);
     for(const [name,file,needed]of extensionChecks){if(!needed)continue;const core=root[name]||(typeof module!=='undefined'&&typeof require==='function'?require('./'+file+'.js'):null);if(!core?.validateState)throw new Error('Не загружена проверка новых разделов: '+file);core.validateState(value);}
@@ -263,6 +264,7 @@
     group('Недельные задачи',['week','inbox','scheduledWeekTasks','weekStart']);
     group('Бюджет и платежи',[...new Set([...Object.keys(local),...Object.keys(other)])].filter(k=>/^(expense|salary|budget|utilit|credit|debt|ofz|income|finance)/i.test(k)));
     group('Копилки и казна',['treasury','savings52']);
+    group('Подушка безопасности',['safetyCushion']);
     group('Развитие',['developmentItems','learningWorkspace','developmentTraining']);
     group('Режим',['regime']);
     group('Привычки и цели',['habits','yearGoals','monthlyGoals']);

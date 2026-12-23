@@ -1,0 +1,21 @@
+/* Magic Planner build: 77 */
+#cushionSource{display:grid;gap:12px;min-width:0;color:var(--text)}
+#cushionSource[hidden]{display:none}
+#overviewWindow-safetyCushion{width:min(560px,calc(100vw - 24px))}
+.cushion-hero{border:1px solid var(--line);border-radius:20px;padding:15px;background:linear-gradient(132deg,color-mix(in srgb,var(--accent) 15%,var(--panel)),var(--panel))}
+.cushion-bar{display:flex;align-items:center;justify-content:space-between;gap:7px;min-width:0}
+.cushion-badge{border:1px solid var(--line);border-radius:999px;padding:3px 11px;background:var(--panel);color:var(--accent-dark)}
+.cushion-total{font-weight:850;font-size:clamp(1.7rem,6vw,2.4rem);margin-block:2px 6px;font-variant-numeric:tabular-nums}
+.cushion-hero progress{width:100%;height:13px;border:0;border-radius:20px;appearance:none;color:var(--accent);background:var(--line);overflow:hidden}
+.cushion-hero progress::-webkit-progress-bar{background:var(--line);border-radius:20px}
+.cushion-hero progress::-webkit-progress-value{background:var(--accent);border-radius:20px}
+.cushion-hero progress::-moz-progress-bar{background:var(--accent);border-radius:20px}
+.cushion-month{padding-inline:3px}.cushion-month strong{text-transform:capitalize}.cushion-month .btn{font-size:1.55rem}
+.cushion-month-total{margin:0;color:var(--muted);font-size:.92em}.cushion-rows{display:grid;gap:7px}
+.cushion-line{display:grid;grid-template-columns:minmax(0,1fr) auto auto;align-items:center;gap:4px;padding:4px 5px 4px 9px;border:1px solid var(--line);border-radius:12px;background:var(--panel)}
+.cushion-check{display:flex;align-items:center;gap:9px;min-height:44px;min-width:0;cursor:pointer;overflow-wrap:anywhere}
+.cushion-check span{min-width:0}.cushion-check small{display:block;color:var(--muted);font-size:.87em}.cushion-check input{flex:none;width:19px;height:19px;accent-color:var(--accent)}
+.cushion-line .btn,.cushion-month .btn{min-width:42px;min-height:42px;padding:4px}
+.cushion-editor{display:grid;gap:9px;border:1px solid var(--line);border-radius:13px;padding:12px;background:var(--panel)}
+.cushion-editor label{display:grid;gap:4px}.cushion-editor input,.cushion-editor textarea{width:100%;min-width:0;box-sizing:border-box;font-size:16px}
+.cushion-editor [role=alert]:empty{display:none}.cushion-editor p{margin:0}.cushion-actions{display:flex;gap:6px;flex-wrap:wrap}
