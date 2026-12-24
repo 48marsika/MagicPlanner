@@ -1,4 +1,4 @@
-/* Magic Planner build: 60 */
+/* Magic Planner build: 78 */
 /* Body and mind share the monthly plans used by the rest of the planner. */
 const developmentAreas = {body:'Тело', mind:'Мозг', general:'Общее'};
 let developmentPeriod = '';
@@ -343,7 +343,7 @@ function renderDevelopment() {
     const selected=date===measurementLabel;
     if (selected)hasCurrentMeasurement=true;
     row.hidden=!developmentShowAllMeasurements&&!selected&&![...row.querySelectorAll('input')].some(input=>input.value.trim()!=='');
-    [...row.cells].forEach((cell,index)=>{cell.dataset.label=labels[index];const input=cell.querySelector('input');if(input)input.setAttribute('aria-label',`${labels[index]} · ${date}`);});
+    [...row.cells].forEach((cell,index)=>{const label=cell.dataset.label||labels[index];cell.dataset.label=label;const input=cell.querySelector('input');if(input)input.setAttribute('aria-label',`${label} · ${date}`);});
   });
   document.getElementById('developmentAddMeasurement').hidden=hasCurrentMeasurement;
   const allMeasurements=document.getElementById('developmentMeasurementsAll');

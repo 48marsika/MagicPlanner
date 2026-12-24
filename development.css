@@ -1,4 +1,4 @@
-/* Magic Planner build: 60 */
+/* Magic Planner build: 78 */
 #development { --development-body:#1f8468; --development-mind:#6470bc; }
 #development .development-heading { gap:16px;flex-wrap:wrap }
 #development h1 { margin:0 }
@@ -84,8 +84,8 @@ body[data-theme="graphite"] #development { --development-body:#75d8b8; --develop
 #development #body { display:block }
 #development #body .card { margin-top:10px }
 #development #bodyNotes { min-height:88px }
-#development .body-table input { width:100%;min-width:62px }
-#development .body-table tr[hidden] { display:none }
+:is(#development,#overviewWindow-bodyMeasurements) .body-table input { width:100%;min-width:62px }
+:is(#development,#overviewWindow-bodyMeasurements) .body-table tr[hidden] { display:none }
 @media(max-width:760px) {
   .development-plan-list { grid-template-columns:1fr }
   .development-training-scroll { overflow:visible }
@@ -109,12 +109,20 @@ body[data-theme="graphite"] #development { --development-body:#75d8b8; --develop
   .development-actions .btn { font-size:11px }
   .development-form { grid-template-columns:1fr }
   .development-form label { grid-column:1/-1 }
-  #development .body-table,#development .body-table tbody,#development .body-table tr { display:block;width:100% }
-  #development .body-table thead { display:none }
-  #development .body-table tr { margin:0 0 12px;border:1px solid var(--line);border-radius:12px;padding:9px }
-  #development .body-table td { display:grid;grid-template-columns:minmax(86px,.85fr) minmax(0,1fr);align-items:center;gap:10px;padding:5px 0;border:0;min-width:0 }
-  #development .body-table td::before { content:attr(data-label);font-size:12px;color:var(--muted) }
-  #development .body-table td:first-child { font-weight:700 }
-  #development .body-table input { min-width:0 }
-  #development #body .scrollbox { overflow:visible }
+  :is(#development,#overviewWindow-bodyMeasurements) .body-table,:is(#development,#overviewWindow-bodyMeasurements) .body-table tbody,:is(#development,#overviewWindow-bodyMeasurements) .body-table tr { display:block;width:100% }
+  :is(#development,#overviewWindow-bodyMeasurements) .body-table thead { display:none }
+  :is(#development,#overviewWindow-bodyMeasurements) .body-table tr { margin:0 0 12px;border:1px solid var(--line);border-radius:12px;padding:9px }
+  :is(#development,#overviewWindow-bodyMeasurements) .body-table td { display:grid;grid-template-columns:minmax(86px,.85fr) minmax(0,1fr);align-items:center;gap:10px;padding:5px 0;border:0;min-width:0 }
+  :is(#development,#overviewWindow-bodyMeasurements) .body-table td::before { content:attr(data-label);font-size:12px;color:var(--muted) }
+  :is(#development,#overviewWindow-bodyMeasurements) .body-table td:first-child { font-weight:700 }
+  :is(#development,#overviewWindow-bodyMeasurements) .body-table input { min-width:0 }
+  :is(#development,#overviewWindow-bodyMeasurements) #body .scrollbox { overflow:visible }
 }
+
+/* Shared measurements table in its Cabinet window. */
+.planner-measurement-open{display:inline-grid;place-items:center;min-width:44px;min-height:44px;padding:7px}
+#overviewWindow-bodyMeasurements #developmentBodyHost{margin:0;min-width:0}
+#overviewWindow-bodyMeasurements #body .sub{display:none}
+#overviewWindow-bodyMeasurements #body .scrollbox{max-width:100%}
+#overviewWindow-bodyMeasurements #body .body-table input{max-width:100%;min-width:0}
+#overviewWindow-bodyMeasurements #bodyNotes{min-height:88px}

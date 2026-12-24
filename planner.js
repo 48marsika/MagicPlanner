@@ -1,4 +1,4 @@
-/* Magic Planner build: 60 */
+/* Magic Planner build: 78 */
 const KEY='yuliaPlannerV3';
 const OLDKEY='yuliaPlannerV2';
 const days=['Понедельник','Вторник','Среда','Четверг','Пятница','Суббота','Воскресенье'];
@@ -1218,23 +1218,33 @@ function renderTreasury(){
 document.querySelectorAll('[data-treasury-tab]').forEach(button=>button.onclick=()=>selectTreasuryPanel(button.dataset.treasuryTab));
 
 /* BODY */
+const bodyColumns=[['weight','Вес, кг'],['chest','Грудь, см'],['waist','Талия, см'],['belly','Живот, см'],['hips','Бёдра, см']];
 function renderBody(){
-  document.getElementById('bodyNotes').value=state.body.notes||'';
-  const tb=document.getElementById('bodyRows');tb.innerHTML='';
-  bodyDates.forEach(d=>{
-    state.body.rows[d.label]=state.body.rows[d.label]||{weight:'',chest:'',waist:'',belly:'',hips:''};
-    const v=state.body.rows[d.label];
-    const tr=document.createElement('tr');
-    tr.innerHTML=`<td>${d.label}</td>
-      <td><input data-k="weight" inputmode="decimal" value="${esc(v.weight||'')}"></td>
-      <td><input data-k="chest" inputmode="decimal" value="${esc(v.chest||'')}"></td>
-      <td><input data-k="waist" inputmode="decimal" value="${esc(v.waist||'')}"></td>
-      <td><input data-k="hips" inputmode="decimal" value="${esc(v.hips||'')}"></td>`;
-    tr.querySelectorAll('input').forEach(inp=>inp.oninput=e=>{v[e.target.dataset.k]=e.target.value;save()});
+  const owner=state, saved=owner.body?.rows||{};
+  document.getElementById('bodyNotes').value=owner.body?.notes||'';
+  const columns=bodyColumns.filter(([key])=>key!=='belly'||Object.values(saved).some(row=>String(row?.belly??'').trim()!==''));
+  const tb=document.getElementById('bodyRows'), head=tb.closest('table').tHead?.rows[0];tb.replaceChildren();
+  if(head)head.innerHTML='<th>Дата</th>'+columns.map(([,label])=>'<th>'+label+'</th>').join('');
+  const dates=new Set(bodyDates.map(d=>d.label));
+  for(const label of Object.keys(saved)){
+    const parts=/^(\d{2})\.(\d{2})\.(\d{4})$/.exec(label);if(!parts)continue;
+    const [,d,m,y]=parts, iso=y+'-'+m+'-'+d, date=new Date(iso+'T00:00:00Z');
+    if(Number(y)>=1900&&Number(y)<=9998&&Number.isFinite(date.getTime())&&date.toISOString().slice(0,10)===iso)dates.add(label);
+  }
+  const key=label=>label.split('.').reverse().join('-');
+  for(const label of [...dates].sort((a,b)=>key(a).localeCompare(key(b)))){
+    const v=saved[label]||{},tr=document.createElement('tr');
+    tr.innerHTML='<td>'+esc(label)+'</td>'+columns.map(([field,name])=>'<td data-label="'+name+'"><input data-k="'+field+'" inputmode="decimal" aria-label="'+name+' · '+label+'" value="'+esc(String(v[field]??''))+'"></td>').join('');
+    tr.querySelectorAll('input').forEach(inp=>inp.oninput=e=>{
+      if(owner!==state||!inp.isConnected)return;
+      const body=owner.body??={notes:'',rows:{}}, rows=body.rows??={};
+      const row=rows[label]??={};
+      row[e.target.dataset.k]=e.target.value;save();
+    });
     tb.appendChild(tr);
-  });
+  }
 }
-document.getElementById('bodyNotes').oninput=e=>{state.body.notes=e.target.value;save()}
+document.getElementById('bodyNotes').oninput=e=>{(state.body??={notes:'',rows:{}}).notes=e.target.value;save()}
 
 /* SETTINGS */
 const monthlyArtNames=["january","february","march","april","may","june","july","august","september","october","november","december"];
