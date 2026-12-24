@@ -1,4 +1,4 @@
-/* Magic Planner build: 78 */
+/* Magic Planner build: 79 */
 #development { --development-body:#1f8468; --development-mind:#6470bc; }
 #development .development-heading { gap:16px;flex-wrap:wrap }
 #development h1 { margin:0 }
@@ -126,3 +126,14 @@ body[data-theme="graphite"] #development { --development-body:#75d8b8; --develop
 #overviewWindow-bodyMeasurements #body .scrollbox{max-width:100%}
 #overviewWindow-bodyMeasurements #body .body-table input{max-width:100%;min-width:0}
 #overviewWindow-bodyMeasurements #bodyNotes{min-height:88px}
+
+.measure-actions{display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin-top:12px}
+.measure-actions [role="status"]{flex:1;min-width:130px}
+#body .body-table .measure-date{width:125px;max-width:100%;padding:5px;text-align:left;color:var(--text);color-scheme:inherit}
+#body .body-table .measure-color{width:104px;max-width:100%;padding:6px;border-radius:8px;border:1px solid var(--line);background:var(--panel-strong);color:var(--text);font:inherit}
+#body .body-table tr[data-measure-colored] td{background:color-mix(in srgb,var(--measurement-color) 20%,var(--panel));border-color:color-mix(in srgb,var(--measurement-color) 40%,var(--line))}
+#body .body-table tr[data-measure-colored] .measure-date{background:color-mix(in srgb,var(--measurement-color) 32%,var(--panel-strong));border-color:color-mix(in srgb,var(--measurement-color) 70%,var(--line))}
+#body .body-table tr[data-measure-colored] td:first-child{box-shadow:inset 4px 0 var(--measurement-color)}
+#body .body-table :is(input,select):focus-visible{outline:2px solid var(--accent);outline-offset:1px}
+#overviewWindow-bodyMeasurements #body .body-table{min-width:650px}
+@media(max-width:520px){#overviewWindow-bodyMeasurements #body .body-table{min-width:0}#body .body-table .measure-date,#body .body-table .measure-color{width:100%}}

@@ -1,4 +1,4 @@
-/* Magic Planner build: 78 */
+/* Magic Planner build: 79 */
 const KEY='yuliaPlannerV3';
 const OLDKEY='yuliaPlannerV2';
 const days=['Понедельник','Вторник','Среда','Четверг','Пятница','Суббота','Воскресенье'];
@@ -1218,31 +1218,120 @@ function renderTreasury(){
 document.querySelectorAll('[data-treasury-tab]').forEach(button=>button.onclick=()=>selectTreasuryPanel(button.dataset.treasuryTab));
 
 /* BODY */
-const bodyColumns=[['weight','Вес, кг'],['chest','Грудь, см'],['waist','Талия, см'],['belly','Живот, см'],['hips','Бёдра, см']];
+const bodyColumns=[['weight','Вес, кг'],['chest','Грудь, см'],['waist','Талия, см'],['hips','Бёдра, см']];
+const bodyDrafts=new Map(),bodyExtraDates=new Set();
+let bodyDraftOwner=null,bodySaveMessage='';
+function bodyISO(label){return /^\d{2}\.\d{2}\.\d{4}$/.test(label)?label.split('.').reverse().join('-'):'';}
+function bodyValidDate(iso){
+  if(!/^(?:19\d{2}|[2-9]\d{3})-\d{2}-\d{2}$/.test(iso)||iso>'9998-12-31')return false;
+  const date=new Date(iso+'T00:00:00Z');return Number.isFinite(date.getTime())&&date.toISOString().slice(0,10)===iso;
+}
+function bodyColorOptions(){
+  const p=window.PlannerAppearance;
+  const custom=[['Акцент Планнера',state.settings.customColors?.accent],['Фон Планнера',state.settings.customColors?.background]].filter(([,v])=>/^#[0-9a-f]{6}$/i.test(v||''));
+  const unique=new Map([['','Без цвета'],['theme','Цвет темы']]);
+  for(const [name,value] of [...(p?.accents||[]),...(p?.backgrounds||[]),...custom])if(!unique.has(value.toUpperCase()))unique.set(value.toUpperCase(),name);
+  return unique;
+}
+function bodySafeColor(value){return value==='theme'||/^#[0-9a-f]{6}$/i.test(value||'')?value:'';}
+function bodySavedDate(label,row){return Object.values(row||{}).some(v=>v!=null&&v!=='');}
+function bodyOwnDraft(){
+  if(bodyDraftOwner===state)return;
+  bodyDraftOwner=state;bodyDrafts.clear();bodyExtraDates.clear();bodySaveMessage='';
+}
+function bodyPaintRow(tr,value){
+  const color=bodySafeColor(value);
+  tr.toggleAttribute('data-measure-colored',!!color);
+  if(color)tr.style.setProperty('--measurement-color',color==='theme'?'var(--accent)':color);
+  else tr.style.removeProperty('--measurement-color');
+}
+function bodyShowSave(message){
+  if(message!==undefined)bodySaveMessage=message;
+  const btn=document.getElementById('bodySave'),reset=document.getElementById('bodyReset');
+  if(btn)btn.disabled=!bodyDrafts.size;
+  if(reset)reset.hidden=!bodyDrafts.size;
+  const status=document.getElementById('bodySaveStatus');
+  if(status)status.textContent=bodySaveMessage||(bodyDrafts.size?'Есть несохранённые изменения.':'');
+}
+function bodyUpdateDraft(owner,label,value,field,row){
+  if(owner!==state||!row.isConnected)return;
+  bodyOwnDraft();
+  const original=state.body?.rows?.[label]||{};
+  const edit={date:bodyISO(label),color:bodySafeColor(original.rowColor),values:Object.fromEntries(bodyColumns.map(([k])=>[k,String(original[k]??'')])),...bodyDrafts.get(label)};
+  if(field==='date'||field==='color')edit[field]=value;
+  else edit.values={...edit.values,[field]:value};
+  const changed=edit.date!==bodyISO(label)||edit.color!==bodySafeColor(original.rowColor)||bodyColumns.some(([k])=>edit.values[k]!==String(original[k]??''));
+  if(changed)bodyDrafts.set(label,edit);else bodyDrafts.delete(label);
+  row.toggleAttribute('data-measure-draft',changed);
+  row.dataset.measureDate=edit.date?edit.date.split('-').reverse().join('.'):label;
+  bodyPaintRow(row,edit.color);bodyShowSave('');
+}
+function bodySaveDrafts(){
+  bodyOwnDraft();
+  if(!bodyDrafts.size)return;
+  const body=state.body||{notes:'',rows:{}},current=body.rows||{},targets=new Set(),moves=[];
+  for(const [from,edit] of bodyDrafts){
+    if(!bodyValidDate(edit.date)){bodyShowSave('Проверь дату замера. Изменения не сохранены.');return;}
+    const to=edit.date.split('-').reverse().join('.');
+    if(targets.has(to)||(to!==from&&!bodyDrafts.has(to)&&bodySavedDate(to,current[to]))){
+      bodyShowSave('На '+to+' уже есть замер. Выбери другую дату, чтобы не потерять запись.');return;
+    }
+    targets.add(to);moves.push({from,to,edit});
+  }
+  const rows={...current};
+  for(const {from,to} of moves)if(from!==to)delete rows[from];
+  for(const {from,to,edit} of moves){
+    const row={...current[from],...edit.values};
+    if(edit.color)row.rowColor=bodySafeColor(edit.color);else delete row.rowColor;
+    rows[to]=row;
+  }
+  const previous=state.body;state.body={...body,rows};
+  if(save()===false){state.body=previous;bodyShowSave('Не удалось сохранить. Черновик остался в таблице.');return;}
+  bodyDrafts.clear();bodyExtraDates.clear();bodySaveMessage='Замеры сохранены.';
+  renderBody();if(typeof renderDevelopment==='function')renderDevelopment();
+}
+function bodyAddDraftMonth(period){
+  bodyOwnDraft();
+  const iso=period+'-01';if(!bodyValidDate(iso))return;
+  const label=iso.split('-').reverse().join('.');bodyExtraDates.add(label);
+  renderBody();if(typeof renderDevelopment==='function')renderDevelopment();
+  [...document.querySelectorAll('#bodyRows tr')].find(row=>row.dataset.measureDate===label)?.querySelector('[data-k]')?.focus();
+}
 function renderBody(){
-  const owner=state, saved=owner.body?.rows||{};
+  bodyOwnDraft();
+  const owner=state,saved=state.body?.rows||{};
   document.getElementById('bodyNotes').value=owner.body?.notes||'';
-  const columns=bodyColumns.filter(([key])=>key!=='belly'||Object.values(saved).some(row=>String(row?.belly??'').trim()!==''));
-  const tb=document.getElementById('bodyRows'), head=tb.closest('table').tHead?.rows[0];tb.replaceChildren();
-  if(head)head.innerHTML='<th>Дата</th>'+columns.map(([,label])=>'<th>'+label+'</th>').join('');
-  const dates=new Set(bodyDates.map(d=>d.label));
-  for(const label of Object.keys(saved)){
-    const parts=/^(\d{2})\.(\d{2})\.(\d{4})$/.exec(label);if(!parts)continue;
-    const [,d,m,y]=parts, iso=y+'-'+m+'-'+d, date=new Date(iso+'T00:00:00Z');
-    if(Number(y)>=1900&&Number(y)<=9998&&Number.isFinite(date.getTime())&&date.toISOString().slice(0,10)===iso)dates.add(label);
+  const tb=document.getElementById('bodyRows'),head=tb.closest('table').tHead?.rows[0];
+  const toolbar=document.getElementById('bodyMeasureActions');
+  if(!toolbar.dataset.ready){
+    toolbar.dataset.ready='true';
+    document.getElementById('bodySave').onclick=bodySaveDrafts;
+    document.getElementById('bodyReset').onclick=()=>{bodyDrafts.clear();bodyExtraDates.clear();bodySaveMessage='Изменения отменены.';renderBody();if(typeof renderDevelopment==='function')renderDevelopment();};
   }
-  const key=label=>label.split('.').reverse().join('-');
-  for(const label of [...dates].sort((a,b)=>key(a).localeCompare(key(b)))){
-    const v=saved[label]||{},tr=document.createElement('tr');
-    tr.innerHTML='<td>'+esc(label)+'</td>'+columns.map(([field,name])=>'<td data-label="'+name+'"><input data-k="'+field+'" inputmode="decimal" aria-label="'+name+' · '+label+'" value="'+esc(String(v[field]??''))+'"></td>').join('');
-    tr.querySelectorAll('input').forEach(inp=>inp.oninput=e=>{
-      if(owner!==state||!inp.isConnected)return;
-      const body=owner.body??={notes:'',rows:{}}, rows=body.rows??={};
-      const row=rows[label]??={};
-      row[e.target.dataset.k]=e.target.value;save();
-    });
-    tb.appendChild(tr);
+  tb.replaceChildren();
+  if(head)head.innerHTML='<th>Дата</th>'+bodyColumns.map(([,label])=>'<th>'+label+'</th>').join('')+'<th>Цвет</th>';
+  const labels=Object.keys(saved).filter(label=>bodyValidDate(bodyISO(label)));
+  const monthsWithRows=new Set(labels.filter(label=>bodySavedDate(label,saved[label])).map(label=>label.slice(3)));
+  const dates=new Set([...bodyDates.map(d=>d.label),...labels,...bodyExtraDates,...bodyDrafts.keys()].filter(label=>!monthsWithRows.has(label.slice(3))||bodySavedDate(label,saved[label])||bodyExtraDates.has(label)||bodyDrafts.has(label)));
+  for(const label of [...dates].sort((a,b)=>bodyISO(a).localeCompare(bodyISO(b)))){
+    const v=saved[label]||{},d=bodyDrafts.get(label),tr=document.createElement('tr');
+    const iso=d?.date??bodyISO(label),color=d?.color??bodySafeColor(v.rowColor);
+    tr.dataset.measureDate=iso?iso.split('-').reverse().join('.'):label;
+    tr.toggleAttribute('data-measure-draft',!!d);
+    tr.toggleAttribute('data-measure-stored',bodySavedDate(label,v));
+    tr.innerHTML='<td data-label="Дата"><input type="date" class="measure-date" min="1900-01-01" max="9998-12-31" aria-label="Дата замера · '+esc(label)+'" value="'+esc(iso)+'"></td>'+
+      bodyColumns.map(([field,name])=>'<td data-label="'+name+'"><input data-k="'+field+'" inputmode="decimal" aria-label="'+name+' · '+esc(label)+'" value="'+esc(String(d?.values?.[field]??v[field]??''))+'"></td>').join('')+
+      '<td data-label="Цвет"><select class="measure-color" aria-label="Цвет строки · '+esc(label)+'"></select></td>';
+    const palette=bodyColorOptions();if(color&&!palette.has(color))palette.set(color,'Сохранённый цвет');
+    const select=tr.querySelector('select');
+    for(const [value,name] of palette){const op=document.createElement('option');op.value=value;op.textContent=name;select.append(op);}
+    select.value=color;
+    tr.querySelector('.measure-date').oninput=e=>bodyUpdateDraft(owner,label,e.target.value,'date',tr);
+    select.onchange=e=>bodyUpdateDraft(owner,label,e.target.value,'color',tr);
+    tr.querySelectorAll('[data-k]').forEach(inp=>inp.oninput=e=>bodyUpdateDraft(owner,label,e.target.value,e.target.dataset.k,tr));
+    bodyPaintRow(tr,color);tb.appendChild(tr);
   }
+  bodyShowSave();
 }
 document.getElementById('bodyNotes').oninput=e=>{(state.body??={notes:'',rows:{}}).notes=e.target.value;save()}
 

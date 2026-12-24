@@ -1,4 +1,4 @@
-/* Magic Planner build: 78 */
+/* Magic Planner build: 79 */
 /* Body and mind share the monthly plans used by the rest of the planner. */
 const developmentAreas = {body:'Тело', mind:'Мозг', general:'Общее'};
 let developmentPeriod = '';
@@ -188,6 +188,7 @@ function developmentRegisterBodyDates() {
   bodyDates.sort((a,b)=>a.y-b.y||a.m-b.m);
 }
 function developmentAddMeasurement() {
+  if(typeof bodyAddDraftMonth==='function'){bodyAddDraftMonth(developmentPeriod);return;}
   const [year,month]=developmentPeriod.split('-');
   const label='01.'+month+'.'+year;
   state.body ||= {notes:'',rows:{}};
@@ -339,11 +340,11 @@ function renderDevelopment() {
   const measurementLabel='01.'+developmentPeriod.slice(5)+'.'+developmentPeriod.slice(0,4);
   let hasCurrentMeasurement=false;
   document.querySelectorAll('#bodyRows tr').forEach(row=>{
-    const date=row.cells[0]?.textContent||'';
-    const selected=date===measurementLabel;
+    const date=row.dataset.measureDate||row.cells[0]?.textContent||'';
+    const selected=date.slice(3)===measurementLabel.slice(3);
     if (selected)hasCurrentMeasurement=true;
-    row.hidden=!developmentShowAllMeasurements&&!selected&&![...row.querySelectorAll('input')].some(input=>input.value.trim()!=='');
-    [...row.cells].forEach((cell,index)=>{const label=cell.dataset.label||labels[index];cell.dataset.label=label;const input=cell.querySelector('input');if(input)input.setAttribute('aria-label',`${label} · ${date}`);});
+    row.hidden=!developmentShowAllMeasurements&&!selected&&!row.hasAttribute('data-measure-draft')&&!row.hasAttribute('data-measure-stored')&&![...row.querySelectorAll('input:not(.measure-date)')].some(input=>input.value.trim()!=='');
+    [...row.cells].forEach((cell,index)=>{const label=cell.dataset.label||labels[index];cell.dataset.label=label;const input=cell.querySelector('input');if(input&&!input.matches('.measure-date'))input.setAttribute('aria-label',`${label} · ${date}`);});
   });
   document.getElementById('developmentAddMeasurement').hidden=hasCurrentMeasurement;
   const allMeasurements=document.getElementById('developmentMeasurementsAll');
