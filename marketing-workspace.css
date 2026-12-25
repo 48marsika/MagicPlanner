@@ -1,4 +1,4 @@
-/* Magic Planner build: 60 */
+/* Magic Planner build: 83 */
 /* Scoped presentation for independent SMM template instances and their shared floating editor. */
 .smm-dashboard {
   display:grid;grid-template-columns:minmax(0,1fr);gap:12px;width:100%;min-width:0;white-space:normal;
@@ -227,3 +227,21 @@ body[data-device=phone] #smmEditorSource :is(input:not([type=checkbox]),textarea
  .smm-dashboard .smm-table-scroll td:last-child{justify-content:end}
  .smm-dashboard .smm-table-scroll table:not(:has(tr td)) {display:none}
 }
+
+/* Keep urgent project tasks separate from the marketing grid. */
+.smm-project-urgent{display:grid;grid-template-columns:minmax(0,1fr);gap:10px}
+.smm-dashboard .smm-project-urgent .smm-card[data-role=urgent]{
+  --urgent-red:#c23850;
+  grid-column:1/-1;
+  min-height:0;
+  border-color:var(--urgent-red);
+  border-left-width:5px;
+  background:linear-gradient(120deg,color-mix(in srgb,var(--urgent-red) 16%,var(--panel)),color-mix(in srgb,var(--urgent-red) 8%,var(--panel)));
+  box-shadow:0 3px 12px color-mix(in srgb,var(--urgent-red) 18%,transparent);
+}
+.smm-dashboard .smm-project-urgent .smm-card-title{font-size:1.04em}
+.smm-dashboard .smm-project-urgent .smm-card-body{max-height:max(150px,calc(var(--smm-card-height,200px) - 48px))}
+.smm-focus-archive{border-top:1px solid var(--line);padding:8px 0;color:var(--muted);font-size:.86em;min-width:0}
+.smm-focus-archive summary{cursor:pointer;width:fit-content}
+.smm-focus-archive strong{display:block;color:var(--text);margin-top:8px;overflow-wrap:anywhere}
+.smm-focus-archive p{margin:2px 0 8px;white-space:pre-wrap;overflow-wrap:anywhere}

@@ -24,11 +24,13 @@ function chooseProject(f,board){
 }
 function canonicalExtras(f){return {treasury:f.state().treasury,week:f.state().week,scheduleEntries:f.state().scheduleEntries,developmentItems:f.state().developmentItems};}
 
-test('SMM project views and template preview are read-only; the empty template has all twelve agreed sections',async()=>{
+test('project views show a separate urgent card without duplicate focus notes and do not write data',async()=>{
   const f=await createApp();try{
     const before=f.state(),revision=f.window.MagicPlannerPersistence.getRecord().revision;
-    const host=chooseProject(f,'molva');assert.ok(host);assert.equal(host.querySelectorAll('.smm-card[data-smm-section]').length,12);
-    for(const role of ['urgent','focus-week','focus-month','focus-quarter','focus-year','audience','strategy','calendar','funnel','analytics','ideas','competitors'])assert.ok(card(host,role),role+' must exist');
+    const host=chooseProject(f,'molva');assert.ok(host);assert.equal(host.querySelectorAll('.smm-card[data-smm-section]').length,8);
+    for(const role of ['urgent','audience','strategy','calendar','funnel','analytics','ideas','competitors'])assert.ok(card(host,role),role+' must exist');
+    assert.equal(host.firstElementChild.className,'smm-project-urgent');assert.equal(card(host,'urgent').parentElement,host.firstElementChild);
+    assert.equal(host.querySelector('[data-role^=focus-]'),null);assert.equal(host.querySelector('.smm-focus-archive'),null);
     assert.ok(host.querySelectorAll('textarea[data-smm-date]').length>=28);
     for(const input of host.querySelectorAll('textarea[data-smm-date],textarea[data-smm-note],input[data-smm-row]'))assert.equal(input.value,'','Starter fields must contain no invented entries');
     chooseProject(f,'lipchanka');f.window.PlannerWorkspaceTools.openTemplates('other');const select=get(f,'workspaceTemplateSelect');select.value='smm-marketing';change(f,select);get(f,'workspaceTemplateDialog').close();
@@ -196,15 +198,15 @@ test('a custom sidebar can add an independent SMM template through its actual Ad
   }finally{f.close();}
 });
 
-test('named custom project sidebars expose twelve read-only SMM cards and edit the existing independent canonical calendars',async()=>{
+test('named custom project sidebars expose eight non-duplicate SMM cards and edit the existing independent canonical calendars',async()=>{
   const f=await createApp();let reloaded=null;try{
     const d=date(f),molvaId='custom-qa-molva',lipchankaId='custom-qa-lipchanka';
     f.run(`state.notebookAdditions={projects:{molva:{calendar:{'${d}':'Прежний контент МОЛВЫ'},extension:{keep:'molva'}},lipchanka:{calendar:{'${d}':'Прежний контент Липчанки'},extension:{keep:'lipchanka'}}}};PlannerBuilder.mutate(config=>{config.sections.find(s=>s.id==='projects').hidden=true;config.sections.push({id:'${molvaId}',title:'МОЛВÁ',builtin:false,hidden:false,blocks:[]},{id:'${lipchankaId}',title:'Липчанка Онлайн',builtin:false,hidden:false,blocks:[]});});`);
     const before=f.state(),revision=f.window.MagicPlannerPersistence.getRecord().revision;assert.equal(f.document.querySelector('.navbtn[data-view="projects"]').hidden,true);
     const custom=(app,id,board)=>get(app,id).querySelector('.smm-project-custom[data-smm-sidebar="'+id+'"][data-smm-project="'+board+'"]');
-    click(f,'.navbtn[data-view="'+molvaId+'"]');let host=custom(f,molvaId,'molva');assert.ok(host);assert.equal(host.closest('.builder-custom-view').id,molvaId);assert.equal(host.querySelectorAll('.smm-card[data-smm-section]').length,12);assert.equal(host.querySelector('textarea[data-smm-date="'+d+'"]').value,'Прежний контент МОЛВЫ');
+    click(f,'.navbtn[data-view="'+molvaId+'"]');let host=custom(f,molvaId,'molva');assert.ok(host);assert.equal(host.closest('.builder-custom-view').id,molvaId);assert.equal(host.querySelectorAll('.smm-card[data-smm-section]').length,8);assert.equal(host.querySelector('textarea[data-smm-date="'+d+'"]').value,'Прежний контент МОЛВЫ');
     host.querySelector('[data-smm-action="legacy"]').click();assert.equal(get(f,'overviewWindow-smmLegacy').open,true);assert.equal(get(f,'overviewWindow-smmLegacy').querySelector('textarea[aria-label="Задачи '+d+'"]').value,'Прежний контент МОЛВЫ');f.window.OverviewFloatingWindows.close('smmLegacy');
-    click(f,'.navbtn[data-view="'+lipchankaId+'"]');assert.equal(custom(f,lipchankaId,'lipchanka').querySelectorAll('.smm-card[data-smm-section]').length,12);assert.equal(custom(f,lipchankaId,'lipchanka').querySelector('textarea[data-smm-date="'+d+'"]').value,'Прежний контент Липчанки');
+    click(f,'.navbtn[data-view="'+lipchankaId+'"]');assert.equal(custom(f,lipchankaId,'lipchanka').querySelectorAll('.smm-card[data-smm-section]').length,8);assert.equal(custom(f,lipchankaId,'lipchanka').querySelector('textarea[data-smm-date="'+d+'"]').value,'Прежний контент Липчанки');
     custom(f,lipchankaId,'lipchanka').querySelector('[data-smm-action="legacy"]').click();assert.equal(get(f,'overviewWindow-smmLegacy').open,true);assert.equal(get(f,'overviewWindow-smmLegacy').querySelector('textarea[aria-label="Задачи '+d+'"]').value,'Прежний контент Липчанки');f.window.OverviewFloatingWindows.close('smmLegacy');
     assert.deepEqual(f.state(),before);assert.equal(f.window.MagicPlannerPersistence.getRecord().revision,revision);assert.equal(f.state().notebookAdditions.projects.molva.marketing,undefined);assert.equal(f.state().notebookAdditions.projects.lipchanka.marketing,undefined);
     click(f,'.navbtn[data-view="'+molvaId+'"]');edit(f,custom(f,molvaId,'molva').querySelector('textarea[data-smm-date="'+d+'"]'),'Правка из своего sidebar');
@@ -220,9 +222,32 @@ test('custom project names and saved section IDs keep ownership while renamed, s
     const custom=id=>get(f,id)?.querySelector('.smm-project-custom[data-smm-sidebar="'+id+'"]');assert.equal(custom(unrelatedId),null);assert.equal(f.state().notebookAdditions?.projects?.molva?.marketing,undefined);
     click(f,'.navbtn[data-view="'+molvaId+'"]');const beforeRename=custom(molvaId).querySelector('textarea[data-smm-date="'+d+'"]');f.run(`PlannerBuilder.mutate(config=>{config.sections.find(s=>s.id==='${molvaId}').title='Другие заметки';});`);assert.equal(custom(molvaId),null);
     let before=f.state(),revision=f.window.MagicPlannerPersistence.getRecord().revision;edit(f,beforeRename,'Ввод после переименования без связи');assert.deepEqual(f.state(),before);assert.equal(f.window.MagicPlannerPersistence.getRecord().revision,revision);
-    f.run(`PlannerBuilder.mutate(config=>{config.sections.find(s=>s.id==='${molvaId}').title='МОЛВÁ';});`);click(f,'.navbtn[data-view="'+molvaId+'"]');edit(f,card(custom(molvaId),'focus-week').querySelector('textarea[data-smm-note]'),'Фокус из личного раздела');assert.equal(f.state().notebookAdditions.projects.molva.marketing.sidebarSectionId,molvaId);
-    f.run(`PlannerBuilder.mutate(config=>{config.sections.find(s=>s.id==='${molvaId}').title='Мой маркетинг';});`);assert.equal(custom(molvaId).dataset.smmProject,'molva');assert.equal(card(custom(molvaId),'focus-week').querySelector('textarea[data-smm-note]').value,'Фокус из личного раздела');
+    f.run(`PlannerBuilder.mutate(config=>{config.sections.find(s=>s.id==='${molvaId}').title='МОЛВÁ';});`);click(f,'.navbtn[data-view="'+molvaId+'"]');edit(f,custom(molvaId).querySelector('textarea[data-smm-date="'+d+'"]'),'Запись из личного раздела');assert.equal(f.state().notebookAdditions.projects.molva.marketing.sidebarSectionId,molvaId);
+    f.run(`PlannerBuilder.mutate(config=>{config.sections.find(s=>s.id==='${molvaId}').title='Мой маркетинг';});`);assert.equal(custom(molvaId).dataset.smmProject,'molva');assert.equal(custom(molvaId).querySelector('textarea[data-smm-date="'+d+'"]').value,'Запись из личного раздела');
     const beforeSwitch=custom(molvaId).querySelector('textarea[data-smm-date="'+d+'"]');click(f,'.navbtn[data-view="'+lipchankaId+'"]');before=f.state();revision=f.window.MagicPlannerPersistence.getRecord().revision;edit(f,beforeSwitch,'Запоздавший ввод другой страницы');assert.deepEqual(f.state(),before);assert.equal(f.window.MagicPlannerPersistence.getRecord().revision,revision);assert.equal(f.state().notebookAdditions.projects.lipchanka?.calendar?.[d],undefined);
     click(f,'.navbtn[data-view="'+molvaId+'"]');const beforeDelete=custom(molvaId).querySelector('textarea[data-smm-date="'+d+'"]');f.run(`PlannerBuilder.mutate(config=>{config.sections=config.sections.filter(s=>s.id!=='${molvaId}');});`);assert.equal(get(f,molvaId),null);before=f.state();revision=f.window.MagicPlannerPersistence.getRecord().revision;edit(f,beforeDelete,'Ввод удалённой страницы');assert.deepEqual(f.state(),before);assert.equal(f.window.MagicPlannerPersistence.getRecord().revision,revision);assert.deepEqual(f.errors,[]);
+  }finally{f.close();}
+});
+
+test('urgent task dates and checkmarks stay editable while saved legacy focus notes remain intact in an archive',async()=>{
+  const f=await createApp();try{
+    const id='qa-project-urgent',d=date(f,9);
+    f.run(`const oldMarketing=MarketingTemplateCore.make(BuilderBlocksCore).marketing;
+    oldMarketing.sections.find(s=>s.role==='focus-week').body='Сохранённая <заметка>';
+    state.notebookAdditions={projects:{molva:{marketing:oldMarketing}}};
+    PlannerBuilder.mutate(c=>c.sections.push({id:'${id}',title:'МОЛВÁ',builtin:false,hidden:false,blocks:[]}));`);
+    click(f,'.navbtn[data-view="'+id+'"]');const host=get(f,id).querySelector('.smm-project-custom'),before=f.state();
+    assert.equal(host.querySelectorAll('.smm-project-urgent [data-role="urgent"]').length,1);
+    assert.equal(host.querySelector('.smm-grid [data-role="urgent"],.smm-grid [data-role^="focus-"]'),null);
+    const archive=host.querySelector('.smm-focus-archive');assert.equal(archive.open,false);assert.equal(archive.querySelector('p').textContent,'Сохранённая <заметка>');archive.open=true;
+    card(host,'urgent').querySelector('[data-smm-action="add-row"]').click();
+    edit(f,card(host,'urgent').querySelector('[type="text"]'),'Срочная проверка');
+    edit(f,card(host,'urgent').querySelector('[type="date"]'),d);
+    const check=card(host,'urgent').querySelector('[type="checkbox"]');check.checked=true;change(f,check);
+    const saved=f.state().notebookAdditions.projects.molva.marketing.sections;
+    assert.deepEqual(saved.find(s=>s.role==='focus-week'),before.notebookAdditions.projects.molva.marketing.sections.find(s=>s.role==='focus-week'));
+    assert.deepEqual(Object.values(saved.find(s=>s.role==='urgent').table.rows[0].cells),['Срочная проверка',d,true]);
+    assert.equal(host.querySelector('.smm-focus-archive').open,true);
+    assert.deepEqual(f.errors,[]);
   }finally{f.close();}
 });
