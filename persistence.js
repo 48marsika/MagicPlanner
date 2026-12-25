@@ -1,4 +1,4 @@
-/* Magic Planner build: 77 */
+/* Magic Planner build: 80 */
 (function (root) {
   'use strict';
   const VERSION=5, PREFIX='magic-planner:v5:', LOCAL='local';
@@ -16,6 +16,7 @@
     extensionChecks.push(['BalanceWheelCore','balance-wheel',value.balanceWheel!==undefined],['PersonalWishesCore','personal-wishes',value.personalLife!==undefined||taskExtras.some(x=>x&&(x.personalCategoryId!==undefined||x.personalWaiting!==undefined))],['PersonalCalendarCore','personal-calendar',value.settings?.personalCalendar!==undefined]);
     extensionChecks.push(['PetCareCore','pet-care',Array.isArray(value.notebookAdditions?.pets)&&value.notebookAdditions.pets.some(p=>p?.careDates!==undefined||p?.visitCompletedDate!==undefined||p?.visitTitle!==undefined)],['SpanishPracticeCore','spanish-practice',value.notebookAdditions?.spanishPractice!==undefined],['AnnualHealthCore','annual-health',value.notebookAdditions?.annualHealth!==undefined]);
     extensionChecks.push(['MolvaLaunchCore','molva-launch-core',value.notebookAdditions?.molvaLaunchChecklist!==undefined]);
+    extensionChecks.push(['ProjectFocusCore','project-focus',value.projectFocus!==undefined]);
     extensionChecks.push(['PlannerCushionCore','cushion',value.safetyCushion!==undefined]);
     extensionChecks.push(['PlannerRegimeCore','regime-core',value.regime!==undefined]);
     extensionChecks.push(['PlannerYearCore','my-year',value.notebookAdditions?.yearPlans!==undefined]);
@@ -268,7 +269,7 @@
     group('Развитие',['developmentItems','learningWorkspace','developmentTraining']);
     group('Режим',['regime']);
     group('Привычки и цели',['habits','yearGoals','monthlyGoals']);
-    group('Проекты',['peresvetCards','molvaCards','lipchankaCards','projectPlanning']);
+    group('Проекты',['peresvetCards','molvaCards','lipchankaCards','projectPlanning','projectFocus']);
     group('Дом',['homeRoutines','houseplants']);
     group('Личное',['personalLife','mindmaps','balanceWheel']);
     group('Расположение окон',['cabinetLayout','dashboardLayout','sidebarCollapsed'],appearance);

@@ -1,0 +1,55 @@
+/* Magic Planner build: 80 */
+.project-focus-board{display:grid;gap:10px;margin:0 0 16px;min-width:0}
+.project-focus-tiles{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px}
+.project-focus-ideas{grid-template-columns:repeat(3,minmax(0,1fr))}
+.project-focus-tile{--tone:#ac8cdb;min-width:0;min-height:124px;display:grid;grid-template-rows:55px auto auto;align-content:center;justify-items:center;gap:4px;padding:8px 6px;border:1px solid color-mix(in srgb,var(--tone) 55%,var(--line));border-radius:16px;background:linear-gradient(155deg,color-mix(in srgb,var(--tone) 19%,var(--panel)),var(--panel) 95%);color:var(--text);cursor:pointer;text-align:center;font:inherit;line-height:1.2}
+.project-focus-tile:hover,.project-focus-tile[aria-expanded=true]{border-color:var(--tone);background:linear-gradient(155deg,color-mix(in srgb,var(--tone) 29%,var(--panel)),var(--panel) 100%)}
+.project-focus-tile[aria-expanded=true]{box-shadow:inset 0 0 0 1px var(--tone)}
+.project-focus-tile:focus-visible{outline:2px solid var(--tone);outline-offset:2px}
+.project-focus-tile[data-focus-kind=month]{--tone:#5eafad}
+.project-focus-tile[data-focus-kind=quarter]{--tone:#e6a674}
+.project-focus-tile[data-focus-kind=year]{--tone:#82a2dd}
+.project-focus-tile[data-focus-kind=games]{--tone:#c983b3}
+.project-focus-tile[data-focus-kind=season]{--tone:#82ae88}
+.project-focus-tile[data-focus-kind=materials]{--tone:#bca16a}
+[data-project-focus=lipchanka] .project-focus-tile[data-focus-kind=week]{--tone:#86acdb}
+[data-project-focus=lipchanka] .project-focus-tile[data-focus-kind=month]{--tone:#a494d3}
+[data-project-focus=lipchanka] .project-focus-tile[data-focus-kind=quarter]{--tone:#da929d}
+[data-project-focus=lipchanka] .project-focus-tile[data-focus-kind=year]{--tone:#6dbab3}
+[data-project-focus=lipchanka] .project-focus-tile[data-focus-kind=games]{--tone:#b492ca}
+[data-project-focus=lipchanka] .project-focus-tile[data-focus-kind=season]{--tone:#8cad9a}
+[data-project-focus=lipchanka] .project-focus-tile[data-focus-kind=materials]{--tone:#ddab7b}
+.project-focus-art{display:block;width:55px;height:55px;color:color-mix(in srgb,var(--tone) 80%,var(--text))}
+.project-focus-art svg{display:block;width:100%;height:100%}
+.project-focus-tile strong{font-size:.92em;overflow-wrap:anywhere}
+.project-focus-count{font-size:.77em;color:var(--muted);overflow-wrap:anywhere}
+.project-focus-panel{border:1px solid var(--line);border-radius:16px;background:var(--panel);padding:12px;min-width:0}
+.project-focus-heading,.project-focus-nav{display:flex;align-items:center;flex-wrap:wrap;gap:6px}
+.project-focus-heading{justify-content:space-between;margin-bottom:8px;gap:10px}
+.project-focus-heading h3{margin:0;font-size:1em}
+.project-focus-nav span{font-size:.84em;color:var(--muted);padding:0 4px}
+.project-focus-nav .btn{min-width:36px;padding:3px 8px}
+.project-focus-nav .btn[hidden]{display:none}
+.project-focus-list{display:grid;gap:4px;list-style:none;padding:0;margin:0 0 8px}
+.project-focus-list:empty{margin:0}
+.project-focus-row{display:flex;align-items:center;gap:7px;min-height:42px;border-bottom:1px solid var(--line);padding:3px 0}
+.project-focus-row input[type=checkbox]{flex:0 0 18px;width:18px;height:18px;min-height:0;padding:0;accent-color:var(--accent)}
+.project-focus-text{flex:1;min-width:0;overflow-wrap:anywhere;white-space:pre-wrap}
+.project-focus-text[data-done]{color:var(--muted);text-decoration:line-through}
+.project-focus-add,.project-focus-edit{display:flex;gap:6px;align-items:center;min-width:0}
+.project-focus-edit{flex:1;flex-wrap:wrap}
+.project-focus-add input,.project-focus-edit input{flex:1;min-width:0}
+.project-focus-edit input{min-width:min(100%,170px)}
+.project-focus-add .btn{white-space:nowrap}
+.project-focus-icon.btn{min-width:36px;min-height:36px;padding:0;font-size:1.1em}
+.project-focus-status{margin:0;color:var(--muted);font-size:.82em}
+.project-focus-status:empty{display:none}
+.project-focus-undo{margin-top:8px}
+@media(max-width:620px){
+ .project-focus-tiles{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+ .project-focus-ideas{grid-template-columns:repeat(3,minmax(0,1fr))}
+ .project-focus-tile{min-height:105px;grid-template-rows:44px auto auto}
+ .project-focus-art{width:44px;height:44px}
+ .project-focus-ideas .project-focus-tile{grid-template-rows:44px minmax(2.4em,auto) auto}
+ .project-focus-add input,.project-focus-edit input{font-size:16px}
+}
