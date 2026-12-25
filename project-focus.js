@@ -1,4 +1,4 @@
-/* Magic Planner build: 81 */
+/* Magic Planner build: 82 */
 (function(root){
   'use strict';
   const kinds=['week','month','quarter','year','games','season','materials'];
@@ -83,7 +83,7 @@
         const tile=btn('',()=>{const run=ui.active;if(!isCurrent(ui,run))return;ui.k=k;ui.selected=null;ui.editing=null;ui.undo=null;ui.msg.textContent='';draw(ui,true);ui.area.querySelector('.project-focus-new')?.focus({preventScroll:true});},'project-focus-tile');
         tile.dataset.focusKind=k;tile.style.setProperty('--focus-i',i);
         const pic=el('span','project-focus-art');pic.setAttribute('aria-hidden','true');
-        pic.innerHTML='<svg viewBox="0 0 240 80" preserveAspectRatio="xMidYMid slice">'+scenery+'<g transform="translate(88 8) scale(.8)"><circle cx="40" cy="40" r="36" fill="#fffdf3" opacity=".86"/><g fill="none" stroke="var(--art-ink)" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round">'+art[i]+'</g></g></svg>';
+        pic.innerHTML='<svg class="project-focus-landscape" viewBox="0 0 240 80" preserveAspectRatio="none">'+scenery+'</svg><svg class="project-focus-emblem" viewBox="0 0 80 80"><circle cx="40" cy="40" r="36" fill="#fffdf3" opacity=".86"/><g fill="none" stroke="var(--art-ink)" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round">'+art[i]+'</g></svg>';
         const title=el('strong','',labels[i]),count=el('span','project-focus-count'),preview=el('span','project-focus-preview');
         preview.hidden=true;
         tile.append(pic,title,count,preview);(i<4?focus:ideas).append(tile);ui.tiles[k]={tile,count,preview};

@@ -31,7 +31,7 @@ test('both sidebar views put seven distinct tiles before project content without
       assert.equal(p.nextElementSibling.matches('.smm-project-custom'),true);
       assert.equal(p.querySelector('.project-focus-tiles').children.length,4);
       assert.equal(p.querySelector('.project-focus-ideas').children.length,3);
-      assert.equal(new Set([...p.querySelectorAll('svg')].map(e=>e.innerHTML)).size,7);
+      assert.equal(new Set([...p.querySelectorAll('.project-focus-emblem')].map(e=>e.innerHTML)).size,7);
     }
     assert.equal(f.state().projectFocus,undefined);assert.equal(before.projectFocus,undefined);assert.deepEqual(f.errors,[]);
   }finally{f.close();}
