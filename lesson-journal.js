@@ -62,7 +62,14 @@ function safeData(data){
     if(dates.some(d=>typeof d!=='string'||!d.startsWith(r.ym+'-')||new Date(d).toISOString().slice(0,10)!==d))throw Error('Дата');
     return {ym:r.ym,subscription,dates};
   });
-  return {name:cleanJournalName(data.name),months};
+  const terms={};
+  for(const key of ["price","minutes","defaultQuantity"]){
+    const value=data[key];
+    if((typeof value==="number"||typeof value==="string")&&Number.isFinite(Number(value))&&Number(value)>0){
+      terms[key]=Number(value);
+    }
+  }
+  return {name:cleanJournalName(data.name),months,...terms};
 }
 async function sync(change){
   const n=++generation,link=roster[selected],uid=account;
