@@ -59,3 +59,33 @@ test('add, check, edit, remove, undo and reload without crossing projects or hor
     assert.deepEqual(f.state().weeklyFocus, before.weeklyFocus);assert.deepEqual(f.errors,[]);assert.deepEqual(n.errors,[]);
   }finally{f.close();n?.close();}
 });
+test('each card previews its first three entries and refreshes after edits, checking, deletion and period navigation',async()=>{
+  const f=await createApp();
+  try{
+    pages(f);
+    const preview=(p,k)=>p.querySelector('[data-focus-kind="'+k+'"] .project-focus-preview');
+    const contents=(p,k)=>[...preview(p,k).querySelectorAll('.project-focus-preview-text')].map(e=>e.textContent);
+    for(const id of [mid,lid]){
+      open(f,id);const p=panel(f,id);
+      for(const key of ['week','month','quarter','year','games','season','materials']){
+        tile(p,key);
+        assert.equal(preview(p,key).hidden,true);
+        for(let i=1;i<=4;i++)add(f,p,key+' '+i);
+        assert.deepEqual(contents(p,key),[1,2,3].map(i=>key+' '+i));
+        assert.equal(preview(p,key).querySelector('.project-focus-preview-more').textContent,'Ещё 1');
+      }
+      tile(p,'week');
+      const check=row(p).querySelector('input');check.checked=true;change(f,check);
+      assert.equal(preview(p,'week').querySelector('[data-done] .project-focus-preview-mark').textContent,'✓');
+      row(p).querySelector('[data-focus-edit]').click();
+      row(p).querySelector('input[type=text]').value='<тест> изменён';
+      submit(f,row(p).querySelector('form'));
+      assert.equal(contents(p,'week')[0],'<тест> изменён');
+      row(p).querySelector('[data-focus-delete]').click();
+      assert.deepEqual(contents(p,'week'),['week 2','week 3','week 4']);
+      p.querySelector('[data-focus-previous]').click();assert.equal(preview(p,'week').hidden,true);
+      p.querySelector('[data-focus-next]').click();assert.deepEqual(contents(p,'week'),['week 2','week 3','week 4']);
+    }
+    assert.deepEqual(f.errors,[]);
+  }finally{f.close();}
+});

@@ -1,4 +1,4 @@
-/* Magic Planner build: 80 */
+/* Magic Planner build: 81 */
 (function(root){
   'use strict';
   const kinds=['week','month','quarter','year','games','season','materials'];
@@ -44,14 +44,15 @@
   root.ProjectFocusCore=core;
   if(typeof document==='undefined')return;
   const art=[
-    '<path d="M22 64V20m0 4c12-12 20 9 35-2v24c-15 11-23-10-35 2M15 66h27"/><path d="m66 17 2 6 6 2-6 2-2 6-2-6-6-2 6-2z"/>',
-    '<rect x="17" y="23" width="48" height="43" rx="8"/><path d="M17 37h48M29 17v12m24-12v12m-23 23 7 7 14-14"/>',
-    '<path d="m40 14 25 14-25 14-25-14 25-14Z M15 40l25 14 25-14M15 52l25 14 25-14"/>',
-    '<circle cx="40" cy="40" r="25"/><path d="m47 33-4 12-10 4 4-12 10-4Z M40 11v9m0 40v9M11 40h9m40 0h9"/>',
-    '<path d="M27 29h26c8 0 11 8 14 22 2 10-4 15-12 8l-8-7H33l-8 7c-8 7-14 2-12-8 3-14 6-22 14-22zM24 42h14m-7-7v14m19-7h.1m8 5h.1"/><path d="m58 13 3 6 6 3-6 2-3 6-2-6-6-2 6-3z"/>',
-    '<path d="M39 63c-12-8-18-20-18-38 17 2 25 9 25 20 3-9 10-15 22-18-1 22-9 34-29 36Zm0 5c0-15 7-23 17-28M14 37l4 4m-5-14h3m38-8 4-5"/>',
-    '<path d="M16 23h21c8 0 11 4 11 10v34c-3-7-9-9-15-9H16z M48 33c0-6 3-10 9-10h9v35h-7c-6 0-9 3-11 9 M23 34h13m-13 9h15m17-1h12m-6-6v12"/>'
+    '<path d="M22 64V20m0 4c12-12 20 9 35-2v24c-15 11-23-10-35 2" fill="var(--art-pop)"/><path d="M15 66h27 M22 64V20"/><path d="m66 17 2 6 6 2-6 2-2 6-2-6-6-2 6-2z" fill="#fff3b1"/>',
+    '<rect x="17" y="23" width="48" height="43" rx="8" fill="#fff5df"/><path d="M17 37v-6a8 8 0 0 1 8-8h32a8 8 0 0 1 8 8v6Z" fill="var(--art-pop)"/><path d="M29 17v12m24-12v12m-23 23 7 7 14-14"/>',
+    '<path d="m40 39 25 14-25 14-25-14Z" fill="var(--art-mid)"/><path d="m40 27 25 14-25 14-25-14Z" fill="#ffe5ab"/><path d="m40 14 25 14-25 14-25-14Z" fill="var(--art-pop)"/>',
+    '<circle cx="40" cy="40" r="25" fill="#fff5df"/><circle cx="40" cy="40" r="19" fill="var(--art-pop)"/><path d="m50 28-6 16-14 8 6-16Z" fill="#fff5df"/><path d="m50 28-6 16-8-8Z" fill="#ff865b"/><path d="M40 11v9m0 40v9M11 40h9m40 0h9"/>',
+    '<path d="M27 29h26c8 0 11 8 14 22 2 10-4 15-12 8l-8-7H33l-8 7c-8 7-14 2-12-8 3-14 6-22 14-22z" fill="var(--art-pop)"/><path d="M24 42h14m-7-7v14"/><circle cx="49" cy="40" r="2.6" fill="#fff3b1"/><circle cx="56" cy="46" r="2.6" fill="#ffb5d1"/><path d="m58 13 3 6 6 3-6 2-3 6-2-6-6-2 6-3z" fill="#fff3b1"/>',
+    '<path d="M39 63c-12-8-18-20-18-38 17 2 25 9 25 20" fill="#fadb83"/><path d="M39 63c5-23 12-33 29-36-1 22-9 34-29 36Z" fill="var(--art-pop)"/><path d="M39 68c0-15 7-23 17-28M14 37l4 4m-5-14h3m38-8 4-5"/>',
+    '<path d="M16 23h21c8 0 11 4 11 10v34c-3-7-9-9-15-9H16z" fill="#fff3d4"/><path d="M48 33c0-6 3-10 9-10h9v35h-7c-6 0-9 3-11 9Z" fill="var(--art-pop)"/><path d="M23 34h13m-13 9h15m17-1h7m-3.5-4v8"/>'
   ];
+  const scenery='<path d="M0 64 36 27l28 22 20-12 36 34 31-23 37-30 52 41v23H0Z" fill="var(--art-mid)" opacity=".66"/><path d="M0 73 35 53l33 12 27-9 48 17 31-16 20 7 46-22v40H0Z" fill="var(--art-deep)" opacity=".83"/><path d="M0 80q48-20 92-8t84 0q25-12 64-9v19H0Z" fill="var(--art-deep)"/><circle cx="56" cy="22" r="9" fill="#fff6c1" opacity=".92"/><path d="M181 27h10m-5-5v10M77 21h6m-3-3v6M151 15h6m-3-3v6" stroke="#fff9e8" stroke-linecap="round" opacity=".84"/>';
   const el=(tag,cls,text)=>{const n=document.createElement(tag);if(cls)n.className=cls;if(text!=null)n.textContent=text;return n;};
   const btn=(text,action,cls='btn secondary')=>{const b=el('button',cls,text);b.type='button';b.onclick=action;return b;};
   const data=(b,k,d)=>state.projectFocus?.[b]?.[k]?.[d]||[];
@@ -82,8 +83,11 @@
         const tile=btn('',()=>{const run=ui.active;if(!isCurrent(ui,run))return;ui.k=k;ui.selected=null;ui.editing=null;ui.undo=null;ui.msg.textContent='';draw(ui,true);ui.area.querySelector('.project-focus-new')?.focus({preventScroll:true});},'project-focus-tile');
         tile.dataset.focusKind=k;tile.style.setProperty('--focus-i',i);
         const pic=el('span','project-focus-art');pic.setAttribute('aria-hidden','true');
-        pic.innerHTML='<svg viewBox="0 0 80 80" fill="none" stroke="currentColor" stroke-width="2.7" stroke-linecap="round" stroke-linejoin="round"><circle cx="40" cy="40" r="33" fill="currentColor" fill-opacity=".09" stroke-opacity=".16"/>'+art[i]+'</svg>';
-        const title=el('strong','',labels[i]),count=el('span','project-focus-count');tile.append(pic,title,count);(i<4?focus:ideas).append(tile);ui.tiles[k]={tile,count};
+        pic.innerHTML='<svg viewBox="0 0 240 80" preserveAspectRatio="xMidYMid slice">'+scenery+'<g transform="translate(88 8) scale(.8)"><circle cx="40" cy="40" r="36" fill="#fffdf3" opacity=".86"/><g fill="none" stroke="var(--art-ink)" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round">'+art[i]+'</g></g></svg>';
+        const title=el('strong','',labels[i]),count=el('span','project-focus-count'),preview=el('span','project-focus-preview');
+        preview.hidden=true;
+        tile.append(pic,title,count,preview);(i<4?focus:ideas).append(tile);ui.tiles[k]={tile,count,preview};
+
       }
     }
     ui.active=active;draw(ui);
@@ -107,6 +111,22 @@
       const tile=ui.tiles[type],list=data(ui.b,type,type===k?d:anchor(currentDate(),type));
       tile.tile.setAttribute('aria-expanded',String(type===k));
       tile.count.textContent=list.length?list.filter(r=>r.done).length+' из '+list.length:periodLabel(type,type===k?d:anchor(currentDate(),type));
+      const top=list.slice(0,3),more=list.length-top.length,previewKey=JSON.stringify([top,more]);
+      if(tile.previewKey!==previewKey){
+        tile.previewKey=previewKey;
+        tile.preview.hidden=top.length===0;
+        const items=top.map(row=>{
+          const item=el('span','project-focus-preview-row');
+          const mark=el('span','project-focus-preview-mark',row.done?'✓':'•');
+          mark.setAttribute('aria-hidden','true');
+          if(row.done)item.dataset.done='';
+          const text=el('span','project-focus-preview-text',row.text);text.title=row.text;
+          if(row.done)text.setAttribute('aria-label','Выполнено: '+row.text);
+          item.append(mark,text);return item;
+        });
+        if(more)items.push(el('span','project-focus-preview-more','Ещё '+more));
+        tile.preview.replaceChildren(...items);
+      }
     }
     if(!force&&ui.signature===signature)return;
     ui.signature=signature;ui.area.replaceChildren();
