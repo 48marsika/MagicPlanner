@@ -231,7 +231,7 @@ test('custom project names and saved section IDs keep ownership while renamed, s
 
 test('urgent task dates and checkmarks stay editable while saved legacy focus notes remain intact in an archive',async()=>{
   const f=await createApp();try{
-    const id='qa-project-urgent',d=date(f,9);
+    const id='custom-qa-project-urgent',d=date(f,9);
     f.run(`const oldMarketing=MarketingTemplateCore.make(BuilderBlocksCore).marketing;
     oldMarketing.sections.find(s=>s.role==='focus-week').body='Сохранённая <заметка>';
     state.notebookAdditions={projects:{molva:{marketing:oldMarketing}}};
