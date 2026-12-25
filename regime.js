@@ -1,4 +1,4 @@
-/* Magic Planner build: 76 */
+/* Magic Planner build: 84 */
 (function(root){
   'use strict';
   const C=root.PlannerRegimeCore;
@@ -76,16 +76,17 @@
     }
     actionSheet.append(form);actionSheet.showModal();
   }
-  function renderDay(board,c,calendar,t){
+  function renderDay(board,c,calendar,t,{quick=false}={}){
     const d=selectedDay&&inRange(selectedDay,c.start,c.end)?selectedDay:t<c.start?c.start:t>c.end?c.end:t;
     const head=$('div',null,'regime-bar');const title=$('h2',(d===t?'Сегодня · ':'')+pretty(d,{weekday:'long',day:'numeric',month:'long'}));title.dataset.regimeDay=d;
     const controls=$('div',null,'regime-controls'),before=button('‹','','ghost'),after=button('›','','ghost');
     before.ariaLabel='Предыдущий день';after.ariaLabel='Следующий день';
     before.disabled=d<=c.start;after.disabled=d>=c.end;before.onclick=()=>showDay(C.shift(d,-1));after.onclick=()=>showDay(C.shift(d,1));
-    controls.append(before,after);head.append(title,controls);board.append(head);
+    controls.append(before,after);head.append(title);if(!quick)head.append(controls);board.append(head);
     if(t<c.start)board.append($('p','Пока это просмотр. Галочки откроются с '+pretty(c.start)+'.','small'));
     const entries=calendar.byShown.get(d)||[];
     const moving=calendar.out.filter(e=>e.moved&&e.origin===d);
+    if(quick){const active=entries.filter(item=>!item.paused);if(active.length)board.append($('p','Отмечено '+ratio(active.filter(item=>item.checked).length,active.length),'small regime-quick-count'));}
     const list=$('div',null,'regime-day-list');
     for(const entry of [...entries.filter(e=>!e.row.optional),...entries.filter(e=>e.row.optional),...moving]){
       const {row,origin,shown,paused,moved}=entry;
@@ -95,11 +96,12 @@
         const label=$('span',row.title);label.append($('small',paused?'На паузе':'Перенесено на '+pretty(shown),'small'));line.append(label);
       }else line.append(renderCheck(entry,{daily:true}));
       if(row.optional)line.append($('span','по возможности','regime-tag'));
-      const opts=button('⋯','','ghost');opts.ariaLabel='Действия: '+row.title;opts.onclick=()=>showOccurrence(entry);line.append(opts);
+      const opts=button('⋯','','ghost');opts.ariaLabel='Действия: '+row.title;opts.onclick=()=>showOccurrence(entry);if(!quick)line.append(opts);
       list.append(line);
     }
     if(!list.children.length)list.append($('p','На этот день ничего не запланировано.','small'));
     board.append(list);
+    if(quick)return;
     const actions=$('div',null,'regime-controls regime-day-actions');
     const canPause=entries.some(e=>!e.paused&&!e.checked);
     const canUnpause=entries.some(e=>c.exceptions?.[e.row.id]?.[e.origin]?.bulk===true);
@@ -107,10 +109,29 @@
     if(canUnpause)actions.append(button('Отменить паузу дня','unpause-day','ghost'));
     board.append(actions);
   }
+  const quickHash='#regime-today';
+  const baseTitle=document.title;
+  function quickMode(){return location.hash===quickHash;}
+  function syncTitle(active){document.title=active?'Режим · Сегодня':baseTitle;}
+  function renderQuick(c,t){
+    const board=$('section',null,'card regime-card regime-quick-card');
+    const full=$('a','Весь режим ↗','regime-quick-link');full.href='#regime';
+    if(c&&inRange(t,c.start,c.end)){
+      selectedDay=null;
+      renderDay(board,c,C.schedule(c),t,{quick:true});
+    }else{
+      const title=$('h2','Сегодня · '+pretty(t,{weekday:'long',day:'numeric',month:'long'}));
+      title.dataset.regimeDay=t;
+      board.append(title,$('p',!c?'Если режим уже настроен, войди в свой профиль Планнера через настройки.':t<c.start?'Режим начнётся '+pretty(c.start,{day:'numeric',month:'long'})+'. Галочки появятся в день старта.':'Этот период режима завершён. Итоги доступны в полном режиме.','small'));
+    }
+    board.append(full);view.append(board);
+  }
   function render(){
     if(!view||document.body.dataset.view!=='regime')return;
     view.replaceChildren();
     const c=current(),t=today();lastDate=t;
+    const quick=quickMode();page.toggleAttribute('data-regime-quick',quick);
+    if(quick){renderQuick(c,t);return;}
     if(preset&&!c){
       const invitation=$('div',null,'card regime-card');
       invitation.append($('h2','Готовое расписание'),$('p',range(preset.start,preset.end)+' · итог '+pretty(preset.review)+'. Сохрани в открытом профиле Планнера.','small'));
@@ -267,16 +288,23 @@
     if(location.hash.startsWith('#regime-setup='))history.replaceState(null,'',location.pathname+location.search+'#regime');
   }
   function setupFromHash(){
+    syncTitle(quickMode());
+    if(quickMode()){pane=null;openPlannerView('regime');return;}
     if(location.hash.startsWith('#regime-setup=')){
       try{preset=C.decodePreset(location.hash.slice('#regime-setup='.length));}catch(error){root.toast?.('Ссылка на расписание не прочиталась.');}
       openPlannerView('regime');render();
-    }else if(location.hash==='#regime')openPlannerView('regime');
+    }else if(location.hash==='#regime'){pane=null;openPlannerView('regime');}
+    else if(page?.hasAttribute('data-regime-quick'))render();
   }
   root.initPlannerRegime=function(){
     if(page)return;
     page=document.getElementById('regime');view=page.querySelector('[data-regime-content]');editor=page.querySelector('dialog');editorBody=editor.querySelector('[data-regime-editor-body]');notice=editor.querySelector('[data-regime-error]');
     actionSheet=$('dialog');actionSheet.className='regime-action-dialog';actionSheet.setAttribute('aria-labelledby','regimeActionTitle');page.append(actionSheet);
-    const open=openPlannerView;openPlannerView=function(id){open(id);if(id==='regime'){week=null;selectedDay=null;render();}};
+    const open=openPlannerView;openPlannerView=function(id){
+      open(id);
+      if(id==='regime'){syncTitle(quickMode());week=null;selectedDay=null;render();}
+      else if(quickMode())syncTitle(false);
+    };
     const workspace=renderWorkspace;renderWorkspace=function(){workspace();render();};
     page.addEventListener('click',e=>{
       const action=e.target.closest('[data-regime-action]')?.dataset.regimeAction;
@@ -307,7 +335,9 @@
     });
     view.addEventListener('change',e=>{
       const input=e.target.closest('input[data-row][data-date]');if(!input||input.disabled)return;
+      if(!current())return;
       const c=copy(current()),id=input.dataset.row,origin=input.dataset.origin,shown=input.dataset.date;
+      if(quickMode()&&shown!==today()){render();return;}
       const entry=C.schedule(c).byOrigin.get(id+'@'+origin);
       if(!entry||entry.paused||entry.shown!==shown||shown>today())return;
       const checked=new Set(c.checks[id]||[]);if(input.checked)checked.add(origin);else checked.delete(origin);

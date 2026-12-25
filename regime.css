@@ -1,4 +1,4 @@
-/* Magic Planner build: 76 */
+/* Magic Planner build: 84 */
 #regime .regime-shell{display:grid;gap:14px}
 #regime .regime-heading{display:flex;justify-content:space-between;align-items:center;gap:10px;margin-bottom:12px}
 #regime .regime-heading h1,#regime h2,#regime h3{margin:0}
@@ -65,3 +65,14 @@
 #regime .regime-occurrence-form{padding:14px;display:grid;gap:6px}
 #regime .regime-action-dialog{max-width:min(420px,calc(100vw - 20px))}
 #regime .regime-move-fields{display:flex;align-items:flex-end;gap:8px;margin-top:4px}
+
+#regime[data-regime-quick]{max-width:620px;width:100%;margin-inline:auto}
+#regime[data-regime-quick]>.regime-heading{display:none}
+#regime .regime-quick-card{padding:clamp(14px,4vw,25px);background:linear-gradient(145deg,var(--panel),color-mix(in srgb,var(--accent) 7%,var(--panel)))}
+#regime .regime-quick-card h2{font-size:clamp(20px,5vw,27px);line-height:1.28}
+#regime .regime-quick-count{margin:.5em 0;color:var(--muted)}
+#regime .regime-quick-card .regime-day-row{min-height:54px}
+#regime .regime-quick-card .regime-check{min-height:48px;width:100%}
+#regime .regime-quick-card .regime-check input{flex:0 0 24px;width:24px;height:24px}
+#regime .regime-quick-card .regime-check input:focus-visible{outline:2px solid var(--accent);outline-offset:3px}
+#regime .regime-quick-link{display:inline-flex;align-items:center;min-height:44px;margin-top:8px;color:var(--accent);font-weight:650}

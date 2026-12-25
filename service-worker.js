@@ -1,4 +1,4 @@
-const BUILD='83';
+const BUILD='84';
 const CACHE='magic-planner-v'+BUILD;
 const scope=new URL(self.registration.scope);
 const shell=new URL('index.html?planner-build='+BUILD,scope);
@@ -6,7 +6,7 @@ const shell=new URL('index.html?planner-build='+BUILD,scope);
 // revision requested by the shell before this cache can take over.
 const controlsRelease=new Set(['planner-controls.js','planner-controls.css','pet-care.css','project-workspace.css','quarterly-budget.css']);
 function releaseFile(path){
-  const revision=['marketing-workspace.js','marketing-workspace.css'].includes(path) ? BUILD : ['project-focus.js','project-focus.css'].includes(path) ? '82' : path==='persistence.js' ? '80' : ['planner.js','development.js','development.css'].includes(path) ? '79' : path==='notebook-additions.js' ? '78' : ['cushion.js','cushion.css','persistence.js'].includes(path) ? '77' : ['regime-core.js','regime.js','regime.css'].includes(path) ? '76' : path==='sidebar-builder.js' ? '75' : ['planner-ux.js','molva-launch.js','molva-materials.js','molva-materials.css'].includes(path) ? '74' : path==='atelier.css' ? '72' : ['notebook-additions.js','notebook-additions.css'].includes(path) ? '73' : ['spanish-daily.js','spanish-daily.css'].includes(path) ? '71' : path==='lesson-journal.js' ? '68' : ['cloud.js','cabinet.js'].includes(path) ? '67' : path==='overview-compact.css' ? '66' : ['focus-habits.js','focus-habits.css'].includes(path) ? '65' :
+  const revision=['regime.js','regime.css'].includes(path) ? BUILD : ['marketing-workspace.js','marketing-workspace.css'].includes(path) ? '83' : ['project-focus.js','project-focus.css'].includes(path) ? '82' : path==='persistence.js' ? '80' : ['planner.js','development.js','development.css'].includes(path) ? '79' : path==='notebook-additions.js' ? '78' : ['cushion.js','cushion.css','persistence.js'].includes(path) ? '77' : path==='regime-core.js' ? '76' : path==='sidebar-builder.js' ? '75' : ['planner-ux.js','molva-launch.js','molva-materials.js','molva-materials.css'].includes(path) ? '74' : path==='atelier.css' ? '72' : ['notebook-additions.js','notebook-additions.css'].includes(path) ? '73' : ['spanish-daily.js','spanish-daily.css'].includes(path) ? '71' : path==='lesson-journal.js' ? '68' : ['cloud.js','cabinet.js'].includes(path) ? '67' : path==='overview-compact.css' ? '66' : ['focus-habits.js','focus-habits.css'].includes(path) ? '65' :
     ['window-back.js','window-back.css','review-seed.js'].includes(path) ? '62' : controlsRelease.has(path) ? '61' : '60';
   return [new URL(path+'?planner-build='+revision,scope),'/* Magic Planner build: '+revision+' */'];
 }
